@@ -65,7 +65,7 @@
 
 .dismissButton:hover {
     background-color: var(--color-error-main);
-    color: var(--color-background);
+    color: var(--color-on-error, var(--color-background));
 }
 
 /* Container for button controls - split into two sections */

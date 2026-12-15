@@ -1110,6 +1110,10 @@ body[data-theme="pastel"] {
     --color-error-high: rgb(var(--color-error-high-rgb));
     --color-error-contrast-rgb: 0, 0, 0;
     --color-error-contrast: rgb(var(--color-error-contrast-rgb));
+    /* Text on an error-colored fill. Only Pastel sets it: its cream
+       background is too light on the pink error color (2.1:1). Other themes
+       fall back to --color-background where it is used. */
+    --color-on-error: var(--color-error-contrast);
 
     --color-warning-main-rgb: 255, 187, 137;
     --color-warning-main: rgb(var(--color-warning-main-rgb));

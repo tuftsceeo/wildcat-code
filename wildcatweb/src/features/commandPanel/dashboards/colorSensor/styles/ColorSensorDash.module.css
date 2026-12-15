@@ -89,7 +89,7 @@
 
 .dismissButton:hover {
     background-color: var(--color-error-main);
-    color: var(--color-background);
+    color: var(--color-on-error, var(--color-background));
     transform: var(--button-scale-hover);
 }
 

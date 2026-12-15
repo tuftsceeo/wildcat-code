@@ -60,7 +60,7 @@
 
 .dismissButton:hover {
     background-color: var(--color-error-main);
-    color: var(--color-background);
+    color: var(--color-on-error, var(--color-background));
 }
 
 /* Motor picture on the left, bars on the right */
@@ -159,7 +159,7 @@
 
 .stopBar.active {
     background-color: var(--color-error-main);
-    color: var(--color-background);
+    color: var(--color-on-error, var(--color-background));
     outline: none;
     box-shadow: var(--glow-error);
 }

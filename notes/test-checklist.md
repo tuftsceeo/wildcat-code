@@ -297,8 +297,10 @@ Screenshots in `notes/screenshots-display/`.
 | 10.41 | Full names + captions + names | "MOTOR A TO ¼", "HUB LIGHT RED", "PRESSED BUTTON C", "COLOR SENSOR D WAIT FOR BLUE"; Wait shows "WAIT FOR" | pass | |
 | 10.42 | Wait in the middle panel | No number with Dots (the blocks show it); "SECONDS" only with Words | pass | |
 | 10.43 | Reduce motion on: the 9 transition presets in `tokens.css` (`--transition-selection`, `-color`, `-position`, `-standard`, `-fast`, `-slow`, `-bounce`, `-spring`, `-pulse`) | Each reads `0ms` | pass (sim) | Was 150–500 ms: the presets resolve `var()` on `:root`, so zeroing the durations on `body` missed them. Used by the color sensor and hub light dashboards |
+| 10.44 | Pastel: text on error-colored fills (active STOP bars, the Motor Stop bar, Button and Color Sensor error buttons) | Readable | pass (sim) | Was cream on pink, 2.09:1. Now the theme's `--color-error-contrast` (black), 9.64:1, through a new Pastel-only `--color-on-error`. Retro (4.17) and Modern (5.15) unchanged; high contrast unchanged (red fill, white or dark text). Screenshot `9-pastel-stop-contrast.png` |
 
 ## Anything else noticed
 
+- Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel. Below 4.5:1 in all themes and below 3:1 in Modern and Pastel. Not changed: it is the "not chosen" look, a design decision.
 - `--transition-normal` is used in the Bluetooth overlay, the Bluetooth menu and the Run Menu but defined nowhere, so those transitions are off today. Defining it would turn them on (it must also be zeroed under reduce motion). Left as is: it changes how things move.
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).
