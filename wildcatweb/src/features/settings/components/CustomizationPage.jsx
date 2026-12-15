@@ -5,7 +5,7 @@
  * @author Jennifer Cross with support from Claude
  */
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { X, Type, Palette, Volume2, Layers, Globe, Accessibility, UserRound, SlidersHorizontal, MessageCircleMore, Users, ChevronDown, Zap, Eye } from "lucide-react";
 import Portal from "../../../common/components/Portal";
 import { useCustomization } from "../../../context/CustomizationContext";
@@ -34,52 +34,67 @@ import styles from "../styles/CustomizationPage.module.css";
 const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
     // State for the active tab index
     const [activeTab, setActiveTab] = useState(0);
-    const [isScrollable, setIsScrollable] = useState(false);
-    const [isAtBottom, setIsAtBottom] = useState(false);
+    const [showMoreHint, setShowMoreHint] = useState(false);
 
-    // Create refs for the panel and content
+    // Create refs for the panel and the scrolling content
     const panelRef = useRef(null);
-    const contentRef = useRef(null);
+    const scrollElRef = useRef(null);
+    const updateHintRef = useRef(() => {});
+    const observerRef = useRef(null);
 
-    // Check if content is scrollable
-    useEffect(() => {
-        const checkScrollable = () => {
-            if (contentRef.current) {
-                const { scrollHeight, clientHeight } = contentRef.current;
-                setIsScrollable(scrollHeight > clientHeight);
-            }
-        };
-
-        // Check initially and after content changes
-        checkScrollable();
-        const observer = new ResizeObserver(checkScrollable);
-        if (contentRef.current) {
-            observer.observe(contentRef.current);
+    // "More below" hint: shown only while content remains below the visible
+    // area of the scrolling .settingsContent div. A callback ref is used
+    // because Portal renders its children after its own effect runs, so the
+    // element does not exist yet when this component's effects first run.
+    const cleanupRef = useRef(null);
+    const settingsContentRef = useCallback((el) => {
+        if (cleanupRef.current) {
+            cleanupRef.current();
+            cleanupRef.current = null;
         }
+        scrollElRef.current = el;
+        if (!el) return;
 
-        return () => observer.disconnect();
-    }, [activeTab]); // Recheck when tab changes
-
-    // Check if we're at the bottom of the content
-    useEffect(() => {
-        const handleScroll = () => {
-            const contentElement = contentRef.current?.querySelector(`.${styles.settingsContent}`);
-            if (contentElement) {
-                const { scrollTop, scrollHeight, clientHeight } = contentElement;
-                // More reliable bottom detection that works with zoom
-                const isBottom = scrollHeight - scrollTop <= clientHeight + 1;
-                setIsAtBottom(isBottom);
-            }
+        const update = () => {
+            const { scrollHeight, scrollTop, clientHeight } = el;
+            setShowMoreHint(scrollHeight - scrollTop - clientHeight > 2);
         };
+        updateHintRef.current = update;
 
-        const contentElement = contentRef.current?.querySelector(`.${styles.settingsContent}`);
-        if (contentElement) {
-            contentElement.addEventListener("scroll", handleScroll);
-            // Check initial position
-            handleScroll();
-            return () => contentElement.removeEventListener("scroll", handleScroll);
+        el.addEventListener("scroll", update, { passive: true });
+        let observer = null;
+        if (typeof ResizeObserver !== "undefined") {
+            observer = new ResizeObserver(update);
+            observer.observe(el);
+            Array.from(el.children).forEach((child) => observer.observe(child));
         }
+        observerRef.current = observer;
+        update();
+
+        cleanupRef.current = () => {
+            el.removeEventListener("scroll", update);
+            if (observer) observer.disconnect();
+            observerRef.current = null;
+        };
     }, []);
+
+    // Recheck when the tab changes: new content, scroll back to the top
+    useEffect(() => {
+        const el = scrollElRef.current;
+        if (!el) return;
+        el.scrollTop = 0;
+        // Watch the new tab's content for size changes
+        const observer = observerRef.current;
+        if (observer) {
+            observer.disconnect();
+            observer.observe(el);
+            Array.from(el.children).forEach((child) => observer.observe(child));
+        }
+        updateHintRef.current();
+        // Content of the new tab may render a frame later
+        const id = requestAnimationFrame(() => updateHintRef.current());
+        return () => cancelAnimationFrame(id);
+    }, [activeTab]);
 
     // Define all settings tabs with their properties
     const tabs = [
@@ -253,11 +268,18 @@ const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
 
                     {/* Content area for the active tab */}
                     <div
-                        ref={contentRef}
-                        className={`${styles.settingsContentWrapper} ${isScrollable ? styles.scrollable : ""} ${isAtBottom ? styles.atBottom : ""}`}
+                        className={`${styles.settingsContentWrapper} ${showMoreHint ? styles.moreBelow : ""}`}
                     >
-                        <div className={styles.settingsContent}>{renderTabContent()}</div>
-                        <div className={styles.gradientOverlay}>
+                        <div
+                            ref={settingsContentRef}
+                            className={styles.settingsContent}
+                        >
+                            {renderTabContent()}
+                        </div>
+                        <div
+                            className={styles.gradientOverlay}
+                            aria-hidden="true"
+                        >
                             <ChevronDown
                                 size={24}
                                 color="var(--panel-text)"
