@@ -86,17 +86,20 @@
     /* border-right: 1px solid var(--color-gray-medium); */
 }
 
+/* The two choices on top, the live-state box under them, so both choices
+   always have the full width */
 .visualsContainer {
     width: 100%;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
+    gap: var(--spacing-2);
     margin-top: var(--spacing-2);
 }
 
 /* Live state section - theme adaptive */
 .liveStateSection {
-    flex: 1;
+    flex: none;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -552,13 +555,20 @@
    check. */
 .choiceGroup {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--spacing-3);
-    flex: 2;
+    width: 100%;
+    min-width: 0;
     justify-content: center;
 }
 
+/* Side by side when both fit; the second stacks under the first when not.
+   A choice is never narrower than its picture and word. */
 .choice {
     position: relative;
+    flex: 1 1 0;
+    min-width: max-content;
+    max-width: calc(var(--spacing-6) * 6);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -609,6 +619,11 @@
 .choice .sensorContainer,
 .choice .sensorContainer > span {
     display: block;
+}
+
+/* Choice pictures: 80 px wide instead of 100 */
+.choice .sensorContainer {
+    width: 80px;
 }
 
 .choiceWord {

@@ -149,12 +149,33 @@
     box-shadow: var(--glow-warning);
 }
 
-/* Stop: dashed and gray for KEEP GOING, solid red for STOP */
+/* Stop: a switch. Off is gray (the motor keeps going), with the knob at the
+   left edge; on is stop-sign red with white text and the knob at the right.
+   The off colors keep text at 4.5:1 or more in every theme. */
 .stopBar {
-    background-color: var(--color-transparent);
-    color: var(--color-gray-medium);
-    outline: 3px dashed var(--color-gray-medium);
-    outline-offset: -3px;
+    position: relative;
+    justify-content: center;
+    background-color: var(--color-gray-subtle);
+    color: var(--color-gray-extreme);
+    outline: var(--border-width-thin) solid var(--color-gray-medium);
+    outline-offset: calc(var(--border-width-thin) * -1);
+    font-family: var(--font-family-active);
+}
+
+.stopKnob {
+    position: absolute;
+    top: 50%;
+    left: var(--spacing-1);
+    width: var(--font-size-base);
+    height: var(--font-size-base);
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    transform: translateY(-50%);
+    transition: left var(--transition-position);
+}
+
+.stopBar.active .stopKnob {
+    left: calc(100% - var(--font-size-base) - var(--spacing-1));
 }
 
 .stopBar.active {
@@ -209,6 +230,6 @@
 }
 
 :global(body.high-contrast) .stopBar:not(.active) {
-    outline: 3px dashed var(--color-text);
+    outline: var(--border-width-thin) solid var(--color-text);
     color: var(--color-text);
 }

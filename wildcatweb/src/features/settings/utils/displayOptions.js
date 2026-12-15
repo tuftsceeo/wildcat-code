@@ -8,7 +8,7 @@
  * Every change and every loaded value goes through normalizeDisplayOptions.
  *
  * Critical sight words have no "hide" option and always show: PORT with the
- * port letter, PRESSED / RELEASED on the Button step, STOP / KEEP GOING on the
+ * port letter, PRESSED / RELEASED on the Button step, STOP on every bar of the
  * Stop step. They tell a student, and an adult helping, which state is
  * chosen. Older saved stop.words and button.words values are dropped.
  */

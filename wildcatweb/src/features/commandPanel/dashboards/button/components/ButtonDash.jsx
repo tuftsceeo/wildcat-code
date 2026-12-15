@@ -21,14 +21,13 @@ import styles from "../styles/ButtonDash.module.css";
  * @param {Object} props.configuration - Current configuration for this button
  * @param {boolean} props.isDisconnected - Whether the button is disconnected
  * @param {Function} props.onDismiss - Callback to dismiss a disconnected button
- * @param {boolean} props.showLabels - Whether to show labels
  * @param {boolean} props.isMissionMode - Whether running in mission mode
  * @param {Function} props.dispatchTaskEvent - Function to dispatch task events
  * @param {number} props.currSlotNumber - Current active slot number
  * @returns {JSX.Element} Single button dashboard
  */
 const SingleButtonDash = memo(
-    ({ port, onUpdate, configuration, isDisconnected, onDismiss, showLabels = true, isMissionMode = false, dispatchTaskEvent = null, currSlotNumber }) => {
+    ({ port, onUpdate, configuration, isDisconnected, onDismiss, isMissionMode = false, dispatchTaskEvent = null, currSlotNumber }) => {
         // Initialize state from props or defaults
         const [waitCondition, setWaitCondition] = useState(configuration?.waitCondition || "pressed");
 

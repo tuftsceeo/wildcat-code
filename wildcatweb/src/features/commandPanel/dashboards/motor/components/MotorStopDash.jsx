@@ -1,9 +1,9 @@
 /**
  * @file MotorStopDash.jsx
- * @description Stop step (#36). One bar per motor: STOP stops that motor,
- * KEEP GOING leaves it running. The words always show: they are critical
- * sight words, and the bar's look alone doesn't tell an adult helping which
- * state is chosen.
+ * @description Stop step (#36). One bar per motor, drawn as a switch: on
+ * (stop-sign red, knob at the right) stops that motor; off (gray, knob at the
+ * left) leaves it running. The word STOP always shows on every bar: it is a
+ * critical sight word. Screen readers hear "Stop motor A, switch, on/off".
  */
 
 import React, { memo } from "react";
@@ -50,20 +50,32 @@ export const MotorStopDash = ({ onUpdate, configuration }) => {
                                 tone="stopped"
                             />
                             <div className={styles.bars}>
+                                {/* A switch: off is gray with the knob at the left,
+                                    on is stop-sign red with the knob at the right.
+                                    The word STOP always shows. */}
                                 <button
                                     type="button"
+                                    role="switch"
                                     className={`${styles.bar} ${styles.stopBar} ${isStop ? styles.active : ""}`}
                                     onClick={() => setPortConfig(port, isStop ? null : { port, stop: true })}
                                     disabled={disconnected}
-                                    aria-pressed={isStop}
+                                    aria-checked={isStop}
                                     aria-label={`Stop motor ${port}`}
-                                    title={isStop ? "Stop" : "Keep going"}
                                 >
+                                    <span
+                                        className={styles.stopKnob}
+                                        aria-hidden="true"
+                                    />
                                     <CircleStop
                                         className={styles.barIcon}
                                         aria-hidden="true"
                                     />
-                                    <span className={styles.stopText}>{isStop ? "Stop" : "Keep going"}</span>
+                                    <span
+                                        className={styles.stopText}
+                                        aria-hidden="true"
+                                    >
+                                        Stop
+                                    </span>
                                 </button>
                             </div>
                         </div>

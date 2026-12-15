@@ -348,7 +348,7 @@ Screenshots: `notes/screenshots-display/14-button-choices.png`, `15-auto-wait-su
 
 ## 13. Design review feedback round: branch `features-council-picks` (2026-12-15)
 
-Plan: `notes/design-review-plan.md`, Groups A–I. The paused `features-sight-words` edits named in the plan's Setup were not available in this session (no local or remote branch), so that work is rebuilt in Groups B and C.
+Plan: `notes/design-review-plan.md`, Groups A–I. The paused sight-words work arrived as the user's WIP commit `3f22f55` (sight words always shown, clock-hand Position icon), merged before Group B. Groups B and C build on it.
 
 ### Group A: "More below" fade
 
@@ -363,7 +363,26 @@ Screenshots: `notes/screenshots-display/17a-more-below-top.png`, `17b-more-below
 | 13.A5 | Change tab while scrolled to the bottom | New tab opens at the top, hint rechecked | pass (sim) | New: the shared scroll position used to carry over between tabs |
 | 13.A6 | Jest, build, hardcoded colors | 103/103 pass; no new build warnings (72 lines before and after); no hex, `white`, `black` or `rgba(` added | pass | |
 
+### Group B: sight words, Button fit, Stop as a switch
+
+Builds on `3f22f55` (removed `button.words` and `stop.words`). `position.leaveOut` (plan B1) moves to Group C, so it goes out together with the Position reset mark that replaces the ✕.
+
+Screenshots: `notes/screenshots-display/18a-button-fit-1024.png`, `18b-button-fit-768.png`, `19a-stop-switch.png`, `19b-stop-switch-modern-hc.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.B1 | Button choices at 1000×800, 1280×800, 1920×1080, 768×1024 (side by side) and 1024×768 (stacked) | Both choices fully inside the panel | pass (sim) | Choices wrap instead of overflowing; the live-state box sits under them |
+| 13.B2 | PRESSED / RELEASED words | Always shown; no hide switch in Settings | pass (sim) | |
+| 13.B3 | Stop step, 2 motors | Both bars start off: gray, knob left, word STOP | pass (sim) | |
+| 13.B4 | Off-bar text contrast | ≥ 4.5:1 in every theme | pass | Retro 7.17, Modern 9.30, Pastel 5.27; with high contrast 16.67, 21.00, 9.28 |
+| 13.B5 | Turn bar A on (click and Space) | Stop-sign red rgb(200,16,46), knob right, STOP stays; bar B stays off | pass (sim) | 5.88:1 in all 6 theme modes |
+| 13.B6 | Screen reader semantics | `role="switch"`, `aria-checked`, `aria-label="Stop motor A"` | pass (DOM) | Replaces aria-pressed and the tooltip |
+| 13.B7 | Program end Stop step in the Code Track | STOP word kept | pass (sim) | Not changed by this group |
+| 13.B8 | Motor Stop step block in the Code Track | — | open: design decision | Shows the motor face at speed 0 with PORT A, no STOP word. It never had one. Add STOP there? |
+| 13.B9 | Jest, build, hardcoded colors | 104/104 pass; no new build warnings; no hex, `white`, `black` or `rgba(` added | pass | One `80px` picture width, matching the existing 100×80 picture size |
+| 13.B10 | Robot: Stop step with A on, B off | A stops, B keeps running | user to run | |
+
 ## Anything else noticed
 
-- Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel. Below 4.5:1 in all themes and below 3:1 in Modern and Pastel. Not changed: it is the "not chosen" look, a design decision.
+- ~~Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel.~~ Resolved in Group B (13.B4): the off bar now uses `--color-gray-extreme` on `--color-gray-subtle`.
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).
