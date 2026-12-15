@@ -1,6 +1,8 @@
 # Plan: design review feedback round (sight words, reading presets, delays, settings layout, micro-animations)
 
 ## Context
+**Who the app serves:** students build and run the programs; teachers set it up in Settings; paras (paraprofessionals) help students as they work. Notes about teachers' or paras' needs come from the design lead, describing those users.
+
 The design lead (a robotics and educational technology design expert) reviewed `features-council-picks` and gave 11 items of feedback, recorded in `notes/feedback-2026-12-15.md`. The reading-level table is in `notes/reading-presets-plan.md`. Problems found:
 - Critical sight words can be hidden.
 - Button choices are cut off.
