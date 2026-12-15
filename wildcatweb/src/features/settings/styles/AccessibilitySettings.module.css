@@ -1,51 +1,34 @@
+/* More tab: a grid of cards, shared heading styles (SettingsLayout) */
 .container {
-    padding: var(--spacing-4);
+    composes: page from "./SettingsLayout.module.css";
     color: var(--panel-text);
 }
 
 .title {
-    font-size: var(--font-size-xl);
-    margin-bottom: var(--spacing-6);
-    color: var(--color-primary-high);
-    text-align: center;
+    composes: pageTitle from "./SettingsLayout.module.css";
+    margin-bottom: var(--spacing-3);
+}
+
+.grid {
+    composes: cardGrid from "./SettingsLayout.module.css";
 }
 
 .section {
-    margin-bottom: var(--spacing-6);
-    padding: var(--spacing-4);
-    border: var(--border-width-standard) solid var(--panel-border);
-    border-radius: var(--radius-md);
-    background-color: var(--panel-bg);
+    composes: card from "./SettingsLayout.module.css";
 }
 
 .sectionTitle {
-    font-size: var(--font-size-lg);
-    margin-bottom: var(--spacing-4);
-    color: var(--color-secondary-high);
+    composes: sectionTitle from "./SettingsLayout.module.css";
+    margin-top: 0;
 }
 
-.setting {
-    margin-bottom: var(--spacing-4);
-}
-
-.label {
+.volumeLabel {
     display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    font-size: var(--font-size-base);
-    cursor: pointer;
-}
-
-.checkbox {
-    width: 20px;
-    height: 20px;
-    cursor: pointer;
-}
-
-.description {
-    margin-top: var(--spacing-2);
+    flex-direction: column;
+    margin-top: var(--spacing-3);
     font-size: var(--font-size-sm);
-    color: var(--color-gray-medium);
+    font-family: var(--font-family-active);
+    color: var(--panel-text);
 }
 
 .volumeControl {
@@ -87,20 +70,10 @@
     min-width: 48px;
     text-align: right;
     font-size: var(--font-size-sm);
-    color: var(--color-gray-medium);
-}
-
-/* Game-like hover effects */
-.setting:hover .checkbox {
-    transform: var(--button-scale-hover);
-}
-
-.setting:hover .range::-webkit-slider-thumb {
-    transform: var(--button-scale-hover);
+    color: var(--color-gray-bold);
 }
 
 /* Accessibility focus states */
-.checkbox:focus-visible,
 .range:focus-visible {
     outline: 2px solid var(--color-primary-high);
     outline-offset: 2px;
@@ -116,21 +89,19 @@
 }
 
 /* Reduced motion adjustments */
-:global(body[data-reduce-motion="true"]) .setting:hover .checkbox,
-:global(body[data-reduce-motion="true"]) .setting:hover .range::-webkit-slider-thumb {
-    transform: none;
-}
 
 /* Sound Preview Section */
 .soundPreview {
-    margin-top: var(--spacing-6);
+    margin-top: var(--spacing-3);
     padding-top: var(--spacing-4);
     border-top: var(--border-width-thin) solid var(--panel-border);
 }
 
 .previewTitle {
-    font-size: var(--font-size-base);
-    color: var(--color-secondary-high);
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family-active);
+    color: var(--panel-text);
     margin-bottom: var(--spacing-3);
 }
 
@@ -207,7 +178,7 @@
     background: linear-gradient(
         45deg,
         transparent,
-        rgba(255, 255, 255, 0.1),
+        var(--button-selected-bg),
         transparent
     );
     transform: translateX(-100%);

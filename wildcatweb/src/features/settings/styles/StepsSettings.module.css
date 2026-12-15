@@ -1,21 +1,29 @@
 /* StepsSettings.module.css - Refactored with design token system */
 
 .container {
+    composes: page from "./SettingsLayout.module.css";
     display: flex;
     flex-direction: column;
     align-items: center;
     animation: fadeIn 0.3s ease;
 }
 
+/* Two columns: step count on one side, navigation and end of run on the other */
+.columns {
+    composes: twoColumns from "./SettingsLayout.module.css";
+    width: 100%;
+    align-items: start;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+}
+
 .title {
-    font-size: var(--font-size-xl);
-    color: var(--color-text);
-    text-align: center;
-    margin-bottom: var(--spacing-2);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wider);
-    font-family: var(--font-family-active);
+    composes: pageTitle from "./SettingsLayout.module.css";
 }
 
 .missionModeWarning {
@@ -43,11 +51,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: var(--spacing-8);
-    padding: var(--spacing-8);
+    margin-bottom: var(--spacing-4);
+    padding: var(--spacing-4);
     border-radius: var(--radius-md);
     width: 100%;
-    max-width: 500px;
 }
 
 .stepButton {
@@ -145,7 +152,6 @@
 
 .description {
     text-align: center;
-    max-width: 500px;
     color: var(--panel-text);
     line-height: var(--line-height-relaxed);
     font-family: var(--font-family-active);
@@ -176,7 +182,6 @@
     border-radius: var(--radius-md);
     padding: var(--spacing-6);
     width: 90%;
-    max-width: 500px;
     box-shadow: var(--glow-warning);
     animation: slideIn 0.2s ease;
     font-family: var(--font-family-active);
@@ -295,10 +300,9 @@
 
 /* Toggle section styling */
 .toggleSection {
-    margin-top: var(--spacing-8);
-    margin-bottom: var(--spacing-8);
+    margin-top: 0;
+    margin-bottom: var(--spacing-5);
     width: 100%;
-    max-width: 500px;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-4);
@@ -306,14 +310,9 @@
 }
 
 .toggleSectionTitle {
-    font-size: var(--font-size-lg);
-    color: var(--color-text);
+    composes: sectionTitle from "./SettingsLayout.module.css";
+    margin-top: 0;
     text-align: center;
-    margin-bottom: var(--spacing-4);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wider);
-    font-family: var(--font-family-active);
 }
 
 .toggleOption {
@@ -346,7 +345,7 @@
 }
 
 .toggleDescription {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--color-gray-bold);
     font-family: var(--font-family-active);
     line-height: var(--line-height-relaxed);
@@ -443,9 +442,9 @@ body.high-contrast .toggleSlider:before {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-1);
-    padding: var(--spacing-2);
-    border: var(--border-width-standard) solid var(--panel-border);
-    border-radius: var(--radius-sm);
+    padding: var(--spacing-3);
+    border: var(--border-width-thin) solid var(--panel-border);
+    border-radius: var(--radius-md);
     background-color: var(--panel-bg);
     color: var(--color-text);
     font-family: var(--font-family-active);

@@ -207,6 +207,7 @@ const VoiceSettings = () => {
                 </div>
             </div>
 
+            <div className={styles.columns}>
             <div className={styles.volumeControl}>
                 <h3 className={styles.sectionTitle}>
                     {isSpanish ? "Volumen" : "Volume"}
@@ -276,6 +277,7 @@ const VoiceSettings = () => {
                         onToggle={() => setFunSounds(!funSounds)}
                     />
                 </div>
+            </div>
             </div>
         </div>
     );

@@ -237,6 +237,8 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
                 </div>
             )}
 
+            <div className={styles.columns}>
+            <div className={styles.column}>
             <div className={styles.stepCountControl}>
                 <button
                     className={`${styles.stepButton} ${
@@ -276,25 +278,6 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
                 </button>
             </div>
 
-            {/* New toggle section for step behavior options */}
-            <div className={styles.toggleSection}>
-                <div className={styles.toggleSectionTitle}>Step Navigation Options</div>
-                
-                <ToggleSwitch 
-                    label="Require Sequential Completion"
-                    description="When enabled, each step can only be accessed after previous steps are completed"
-                    value={requireSequentialCompletion}
-                    onChange={handleSequentialToggle}
-                />
-                
-                <ToggleSwitch 
-                    label="Use Command Labels"
-                    description="When enabled, completed steps show command names instead of 'Step 1', 'Step 2', etc."
-                    value={useCommandLabels}
-                    onChange={handleCommandLabelsToggle}
-                />
-            </div>
-
             {/* When the program ends (End of run board) */}
             <div className={styles.toggleSection}>
                 <div className={styles.toggleSectionTitle} id="end-of-run-title">When the Program Ends</div>
@@ -326,6 +309,31 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
                         </label>
                     ))}
                 </div>
+            </div>
+
+            </div>
+
+            <div className={styles.column}>
+            {/* Step behavior options */}
+            <div className={styles.toggleSection}>
+                <div className={styles.toggleSectionTitle}>Step Navigation Options</div>
+                
+                <ToggleSwitch 
+                    label="Require Sequential Completion"
+                    description="When enabled, each step can only be accessed after previous steps are completed"
+                    value={requireSequentialCompletion}
+                    onChange={handleSequentialToggle}
+                />
+                
+                <ToggleSwitch 
+                    label="Use Command Labels"
+                    description="When enabled, completed steps show command names instead of 'Step 1', 'Step 2', etc."
+                    value={useCommandLabels}
+                    onChange={handleCommandLabelsToggle}
+                />
+            </div>
+
+            </div>
             </div>
 
             <div className={styles.description}>

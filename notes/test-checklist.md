@@ -467,6 +467,34 @@ Screenshots: `notes/screenshots-display/23a-pause-open-1280.png`, `23b-pause-del
 
 Also fixed in passing: the Actions tab subtitle was printed twice.
 
+### Group G: settings layout (teacher-facing)
+
+Screenshots: `notes/screenshots-display/24-before-1280-<tab>.png` and `24-after-<1280|1024>-<tab>.png` for all 8 tabs; theme spot checks `24-theme-pastel-1280-reading.png`, `24-theme-hc-1280-actions.png`, `24-theme-hc-768-steps.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.G1 | Shared styles | One page title, one section heading, card grid (22rem columns), body sm, hints xs, all tabs | pass (sim) | New `styles/SettingsLayout.module.css`; tabs use `composes:` |
+| 13.G2 | Actions and Sense | Step cards in a grid, each with its switch and options | pass (sim) | 2 columns at 1280 and 1024, 1 at 768 |
+| 13.G3 | Steps | Two columns | pass (sim) | Left: step count, Apply, When the Program Ends. Right: Step Navigation Options. Ends moved left to balance the columns |
+| 13.G4 | Voice | Voices in one row; Volume and Sounds side by side | pass (sim) | Voice cards now use the theme font (they used the browser font) |
+| 13.G5 | More | Grid of cards; switches for on/off; no checkboxes | pass (sim) | Motion, Undo, Color Choices, Sound Effects. Undo (3 choices) is a segmented control. Title is now "More Settings" |
+| 13.G6 | Theme | Accessibility and Reading Support side by side | pass (sim) | High contrast and OpenDyslexic are the same switch rows as other tabs |
+| 13.G7 | Reading | Full width; word cards in the card grid | pass (sim) | 760px caps removed; 2 word cards a row at 1280 |
+| 13.G8 | Language | Shared heading; languages in the card grid | pass (sim) | Not in the plan; done for one heading style across tabs |
+| 13.G9 | Choice tiles | Separate tiles, label line 1, sample line 2, same height, no wrapping | pass (sim) | Mixed groups keep an empty line 2 (Hidden 61 px = Fractions). Groups where no choice has a sample (Dial steps, Longest wait, Undo) are one line tall |
+| 13.G10 | Layout across themes and widths | No horizontal overflow, nothing outside the panel, equal tile heights, no wrap inside tiles | pass: 96/96 views | Retro, Modern+HC, Pastel, Retro+dyslexia × 1280, 1024, 768 × 8 tabs |
+| 13.G11 | Text contrast, all settings text | 4.5:1 or better | pass: min 4.97 | Fixes below in "Found and fixed" |
+| 13.G12 | Scroll height at 1280 (client 443) | Less scrolling | pass | Theme 819→603, Reading 805→746, Voice 881→496, Steps 1151→680, Actions 1073→737, More 1199→563 |
+| 13.G13 | Regressions | groupE.js, groupF.js | pass | 41/41, 36/36, no console errors |
+| 13.G14 | Jest, build, hardcoded colors | 115/115; no new warnings; none added | pass | Removed two old `rgba(…)` literals in Voice and More |
+| 13.G15 | Pastel selected outline | Readable selected tile | open: design check | Selected tile is now a heavy `--color-secondary-high` outline with bold theme text (3.11:1 non-text in Pastel). Lighter than the old fill. Confirm it reads as selected |
+| 13.G16 | Large text | — | not checked | Spacing tokens are still invalid in large text (see below) |
+
+Found and fixed in passing:
+- **Selected choice tile failed contrast**: white text on a green fill was 1.99:1 in Pastel. In high contrast the override never applied, because `body.high-contrast` inside a CSS module is renamed (1.35:1). Now an outline with theme text, and the HC rule uses `:global(body.high-contrast)`. Other `body.high-contrast` rules in `ActionSettings.module.css` and `StepsSettings.module.css` (switch sliders) have the same dead-selector bug; left alone because turning them on changes the switch look.
+- **Pastel `--color-gray-bold` darkened** from 138,127,109 (3.78:1) to 117,108,93 (4.97:1). It is used for hints across the app, so Pastel hints elsewhere get darker too.
+- **Language tab**: native names used `--color-gray-medium` (3.72 Retro, 2.03 Pastel), now `--color-gray-bold`. The "Hello!/¡Hola!" icons were 1.35–3.11 in HC and Pastel, now `--color-text`.
+
 ## Anything else noticed
 
 - **Large text mode: all spacing tokens are invalid.** `body.large-text` defines `--spacing-*` as `calc(… * var(--spacing-scale-factor))`, and `--spacing-scale-factor` is never defined (`--font-scale-factor` is defined only under the dyslexia font; `tokens.css` notes large text is unfinished). So every gap and padding collapses in large text. Since Group C, the Clockwise and Counterclockwise bars are flat there (24 px each): their heights use `--spacing-5`. Defining `--spacing-scale-factor: var(--scale-factor)` brings spacing back, but large-text spacing is about double, so the bars become 78–250 px tall. Left for when large text is finished.

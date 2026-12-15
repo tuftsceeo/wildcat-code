@@ -8,24 +8,14 @@
 }
 
 .title {
-    font-size: var(--font-size-xl);
-    color: var(--color-text);
-    text-align: center;
-    margin-bottom: var(--spacing-8);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wider);
-    font-family: var(--font-family-active);
+    composes: pageTitle from "./SettingsLayout.module.css";
+    margin-bottom: var(--spacing-4);
 }
 
+/* Languages side by side, like the other tabs' cards */
 .languageOptions {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--spacing-4);
-    margin-bottom: var(--spacing-8);
-    width: 100%;
-    max-width: 500px;
+    composes: cardGrid from "./SettingsLayout.module.css";
+    margin-bottom: var(--spacing-4);
 }
 
 .languageOption {
@@ -68,7 +58,7 @@
 .langIcon {
     width: 60px;
     height: 48px;
-    color: var(--button-default-text);
+    color: var(--color-text);
 }
 
 .langIcon path {
@@ -82,7 +72,7 @@
 
 /* Ensure the SVG inherits the button's text color */
 .activeLanguage .langIcon {
-    color: var(--button-selected-text);
+    color: var(--color-text);
 }
 
 .languageDetail {
@@ -98,7 +88,7 @@
 
 .nativeName {
     font-size: var(--font-size-sm);
-    color: var(--color-gray-medium);
+    color: var(--color-gray-bold);
 }
 
 .previewContainer {

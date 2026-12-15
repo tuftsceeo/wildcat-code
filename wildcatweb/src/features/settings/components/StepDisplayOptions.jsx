@@ -130,15 +130,13 @@ export const Segmented = ({ name, legend, choices, value, onChange }) => (
                         onChange={() => onChange(choice.value)}
                         className={styles.segmentInput}
                     />
-                    {choice.label}
-                    {choice.sample && (
-                        <span
-                            className={styles.segmentSample}
-                            aria-hidden="true"
-                        >
-                            {choice.sample}
-                        </span>
-                    )}
+                    <span className={styles.segmentLabel}>{choice.label}</span>
+                    <span
+                        className={styles.segmentSample}
+                        aria-hidden="true"
+                    >
+                        {choice.sample}
+                    </span>
                 </label>
             ))}
         </div>

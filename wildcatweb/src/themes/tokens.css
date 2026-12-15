@@ -1159,7 +1159,8 @@ body[data-theme="pastel"] {
     --color-gray-subtle: rgb(var(--color-gray-subtle-rgb));
     --color-gray-medium-rgb: 189, 177, 158;
     --color-gray-medium: rgb(var(--color-gray-medium-rgb));
-    --color-gray-bold-rgb: 138, 127, 109;
+    /* Darkened from 138, 127, 109 (3.78:1) to pass 4.5:1 on the background */
+    --color-gray-bold-rgb: 117, 108, 93;
     --color-gray-bold: rgb(var(--color-gray-bold-rgb));
     --color-gray-extreme-rgb: 90, 83, 74;
     --color-gray-extreme: rgb(var(--color-gray-extreme-rgb));
