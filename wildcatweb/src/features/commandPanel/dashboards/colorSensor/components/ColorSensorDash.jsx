@@ -12,6 +12,7 @@ import { useCustomization } from "../../../../../context/CustomizationContext";
 import { getDisplayColor, isMergedAway } from "../utils/colorGroups";
 import { displayGroup } from "../../../../settings/utils/displayOptions";
 import PortLabel from "../../../../settings/components/PortLabel";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 
 // Color options with their display names, values, and hex colors
 export const COLOR_OPTIONS = [
@@ -80,6 +81,13 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
     const visibleOptions = COLOR_OPTIONS.filter((option) => !isMergedAway(option.value, simplifyColors));
     const shownColor = getDisplayColor(selectedColor, simplifyColors);
 
+    // Micro-animation: a rainbow sweep on the sensor eye that settles on the
+    // chosen color; choosing "?" makes its mark dim and blink once instead
+    const [animKey, playAnim] = usePlayOnce();
+    const shownOption = COLOR_OPTIONS.find((option) => option.value === shownColor);
+    const sweepPlaying = animKey > 0 && shownOption && !shownOption.isUnknown;
+    const blinkPlaying = animKey > 0 && shownOption?.isUnknown;
+
     // Update connection state when port state changes
     useEffect(() => {
         const portState = portStates?.[port];
@@ -108,6 +116,7 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
     // Handle color selection
     const handleColorSelect = (colorValue) => {
         setSelectedColor(colorValue);
+        playAnim();
         if (onUpdate) {
             onUpdate(port, { color: colorValue });
         }
@@ -139,6 +148,14 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
                                             style={{ backgroundColor: getCurrentColorHex() }}
                                         ></div>
                                     )}
+                                    {sweepPlaying && (
+                                        <div
+                                            key={`sweep-${animKey}`}
+                                            className={styles.lensSweep}
+                                            style={{ "--sweep-color": shownOption.hex }}
+                                            aria-hidden="true"
+                                        ></div>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -166,7 +183,14 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
                             aria-label={`Select ${option.label} color`}
                             aria-pressed={shownColor === option.value}
                         >
-                            {option.isUnknown && <UnknownIcon />}
+                            {option.isUnknown && (
+                                <span
+                                    key={`unknown-${blinkPlaying ? animKey : 0}`}
+                                    className={`${styles.unknownMark} ${blinkPlaying ? styles.playBlink : ""}`}
+                                >
+                                    <UnknownIcon />
+                                </span>
+                            )}
                             {shownColor === option.value && <div className={styles.selectedIndicator}></div>}
                         </button>
                     ))}

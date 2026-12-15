@@ -328,3 +328,36 @@
 :global(body.high-contrast) .timeDot {
     background-color: var(--color-text);
 }
+
+/* Micro-animations (Group H): dots fill in, pop in, or shrink away. Once per
+   change, under 600 ms, never loop; off with Reduce motion or Little animations. */
+@keyframes dotFill {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+@keyframes dotPop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+@keyframes dotShrink {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playFill {
+        animation: dotFill 160ms ease-out 1 both;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playPop {
+        animation: dotPop 300ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playShrink {
+        animation: dotShrink 300ms ease-in 1 forwards;
+    }
+}

@@ -11,7 +11,7 @@
  * "Turn the dial" / "No change" line. Less is the default.
  */
 
-import React, { memo, useRef } from "react";
+import React, { memo, useRef, useState } from "react";
 import { useMotorPorts } from "./useMotorPorts";
 import { MotorRowHeader, MotorResetButton, MotorDashMessage } from "./DirectionDash";
 import { PositionDial } from "./PositionDial";
@@ -36,6 +36,9 @@ const pointerAngle = (event) => {
 
 const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss, display }) => {
     const dragging = useRef(false);
+    // Micro-animation: a tap or arrow key swings the face to the angle with a
+    // slight overshoot; dragging follows the finger without it
+    const [swing, setSwing] = useState(false);
     const step = DIAL_STEP_DEGREES[display.steps] || DIAL_STEP_DEGREES.eighth;
     const included = !!config && typeof config.position === "number";
     const shown = included ? toSignedPosition(config.position) : prior ?? 0;
@@ -49,16 +52,20 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
     const onPointerDown = (event) => {
         if (disconnected) return;
         dragging.current = true;
+        setSwing(true);
         event.currentTarget.setPointerCapture?.(event.pointerId);
         setAngle(pointerAngle(event));
     };
     const onPointerMove = (event) => {
-        if (dragging.current) setAngle(pointerAngle(event));
+        if (!dragging.current) return;
+        setSwing(false);
+        setAngle(pointerAngle(event));
     };
     const onPointerUp = () => {
         dragging.current = false;
     };
     const onKeyDown = (event) => {
+        setSwing(true);
         if (event.key === "ArrowRight" || event.key === "ArrowUp") {
             event.preventDefault();
             setAngle(shown + step);
@@ -120,6 +127,7 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
                     position={shown}
                     changed={changed}
                     wiggle={!included && !disconnected}
+                    swing={swing}
                     step={step}
                 />
             </div>

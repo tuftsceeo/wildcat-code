@@ -495,6 +495,28 @@ Found and fixed in passing:
 - **Pastel `--color-gray-bold` darkened** from 138,127,109 (3.78:1) to 117,108,93 (4.97:1). It is used for hints across the app, so Pastel hints elsewhere get darker too.
 - **Language tab**: native names used `--color-gray-medium` (3.72 Retro, 2.03 Pastel), now `--color-gray-bold`. The "Hello!/¡Hola!" icons were 1.35–3.11 in HC and Pastel, now `--color-text`.
 
+### Group H: micro-animations
+
+Rules: plays once per tap, under 600 ms, never loops. Off with Reduce motion, the new "Little animations" switch (More → Motion, default on) or the device's reduced-motion setting. Script `groupH.js`: checks the running CSS animations right after each tap. Mid-animation frames: `notes/screenshots-display/25-*.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.H1 | Button | Pressed: the plunger dips; Released: it pops up with a bounce; the arrow nudges | pass (sim) | 350 / 450 ms |
+| 13.H2 | Wait (TimeDash) | Dots fill in one by one on first view; + pops a dot in; − shrinks one away | pass (sim) | Fill ≤ 560 ms in all. The removed dot is drawn while it shrinks, then goes. Number display (over 10 s) does not animate |
+| 13.H3 | Wait (auto-wait box) | Same, when the box opens | pass (sim) | |
+| 13.H4 | Color sensor | Rainbow `hue-rotate` sweep on the eye, settling on the chosen color; "?" dims and blinks once | pass (sim) | The eye shows the live reading, so the sweep is a layer in the chosen color that fades back to the reading |
+| 13.H5 | Hub light | Rainbow sweep, then the color glows on; Off fades the old color | pass (sim) | Rainbow made from theme tokens (error, warning, success, info, primary) and hue-rotate. Dashboard picture only; the Code Track picture does not animate |
+| 13.H6 | Speed | The face spins at the chosen speed, then coasts to a stop | pass (sim) | Turn = what the speed covers in 560 ms (slow 67°, medium 101°, fast 202°), eased out |
+| 13.H7 | Clockwise / Counterclockwise | Short spin in that direction | pass (sim) | Same spin, signed by direction. Turning a level off does not spin |
+| 13.H8 | Dashboards no longer spin nonstop | Speed, Clockwise, Counterclockwise faces rest until tapped | pass (sim) | **Behavior change:** these faces used to spin forever ("never loops"). The Code Track motor blocks still spin nonstop: not changed, see 13.H14 |
+| 13.H9 | Position | Tap or arrow key swings the face with a slight overshoot; the wiggle is kept | pass (sim) | Dragging follows the finger without overshoot |
+| 13.H10 | Stop | No animation | pass | |
+| 13.H11 | Off switches | Nothing plays with Little animations off, Reduce motion on, or device reduced motion | pass: 75/75 + 4 auto-wait | Position falls back to its plain turn with Little animations off, and to no turn with Reduce motion |
+| 13.H12 | More → Little animations | Switch, on by default; saved; "Off while Reduce motion is on." | pass (sim) | `littleAnimations` in settings, `data-little-animations` on body. Screenshot `25-more-little-animations.png` |
+| 13.H13 | Jest, build, colors, regressions | Tests pass; no new warnings; no hardcoded colors; groupE/F/G | pass | groupE 41/41, groupF 36/36, groupG 96/96. Jest 118/118 (new `usePlayOnce.test.js`); build 72 warning lines (one fewer); none added |
+| 13.H14 | Code Track snap on save | The block snaps in when the step is saved | open: design question | Built (380 ms snap when the step in view changes in place), but the only save today is NEXT, which moves to the next step, so the snap is never seen. Options: snap the saved step's tile in the Run Menu, or show the saved block in the Code Track for a moment before moving on |
+| 13.H15 | Feel on a tablet | Timing and size feel right for students | open: design check | Sim only; please try on the classroom tablets |
+
 ## Anything else noticed
 
 - **Large text mode: all spacing tokens are invalid.** `body.large-text` defines `--spacing-*` as `calc(… * var(--spacing-scale-factor))`, and `--spacing-scale-factor` is never defined (`--font-scale-factor` is defined only under the dyslexia font; `tokens.css` notes large text is unfinished). So every gap and padding collapses in large text. Since Group C, the Clockwise and Counterclockwise bars are flat there (24 px each): their heights use `--spacing-5`. Defining `--spacing-scale-factor: var(--scale-factor)` brings spacing back, but large-text spacing is about double, so the bars become 78–250 px tall. Left for when large text is finished.

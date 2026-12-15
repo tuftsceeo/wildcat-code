@@ -6,13 +6,14 @@
  * the selected bar again) leaves that motor out of the step.
  */
 
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
 import { BluetoothSearching, Cable, Rabbit, Turtle, Snail, Undo2 } from "lucide-react";
 import DashMotorAnimation from "./DashMotorAnimation";
 import { useMotorPorts } from "./useMotorPorts";
 import { DIRECTION_LEVELS, directionSpeed, directionPictureSpeed, speedLevel } from "../utils/directionUtils";
 import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../styles/DirectionDash.module.css";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 
 const LEVEL_ICONS = { slow: Snail, medium: Turtle, fast: Rabbit };
 
@@ -61,7 +62,7 @@ export const MotorRowHeader = ({ port, disconnected, onDismiss, children }) => (
 /**
  * Picture of a motor. tone sets its color: "cw", "ccw" or "stopped".
  */
-export const MotorFace = ({ port, tone, pictureSpeed = 0, active = true }) => (
+export const MotorFace = ({ port, tone, pictureSpeed = 0, active = true, playKey = 0 }) => (
     <div
         className={`${styles.motorFace} ${styles[`tone_${tone}`] || ""}`}
         aria-hidden="true"
@@ -70,6 +71,7 @@ export const MotorFace = ({ port, tone, pictureSpeed = 0, active = true }) => (
             speed={pictureSpeed}
             active={active}
             port={port}
+            playKey={playKey}
         />
     </div>
 );
@@ -100,6 +102,9 @@ const DIRECTION_TEXT = { cw: "clockwise", ccw: "counterclockwise" };
 export const DirectionDash = ({ direction, onUpdate, configuration }) => {
     const { isConnected, rows, setPortConfig, dismiss } = useMotorPorts(configuration, onUpdate);
     const isCw = direction === "cw";
+    // Micro-animation: the tapped motor's face makes a short spin that way
+    const [animKey, playAnim] = usePlayOnce();
+    const [animPort, setAnimPort] = useState(null);
 
     if (!isConnected || rows.length === 0) {
         return (
@@ -136,6 +141,7 @@ export const DirectionDash = ({ direction, onUpdate, configuration }) => {
                                 tone={selected ? direction : "stopped"}
                                 pictureSpeed={selected ? directionPictureSpeed(direction, config.speed) : 0}
                                 active={!disconnected}
+                                playKey={animPort === port ? animKey : 0}
                             />
                             <div className={styles.bars}>
                                 {DIRECTION_LEVELS.map((level) => {
@@ -146,9 +152,13 @@ export const DirectionDash = ({ direction, onUpdate, configuration }) => {
                                             key={level}
                                             type="button"
                                             className={`${styles.bar} ${styles[`bar_${level}`]} ${isCw ? styles.cwBar : styles.ccwBar} ${isOn ? styles.active : ""}`}
-                                            onClick={() =>
-                                                setPortConfig(port, isOn ? null : { port, speed: directionSpeed(direction, level) })
-                                            }
+                                            onClick={() => {
+                                                if (!isOn) {
+                                                    setAnimPort(port);
+                                                    playAnim();
+                                                }
+                                                setPortConfig(port, isOn ? null : { port, speed: directionSpeed(direction, level) });
+                                            }}
                                             disabled={disconnected}
                                             aria-pressed={isOn}
                                             aria-label={`Motor ${port} ${level} ${DIRECTION_TEXT[direction]}`}

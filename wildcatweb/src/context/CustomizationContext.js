@@ -107,6 +107,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const [readAloud, setReadAloudState] = useState(null);
     // Voice tab: silly sounds for saving a step and finishing a run
     const [funSounds, setFunSoundsState] = useState(true);
+    // More tab: short animations when a choice is tapped (Group H)
+    const [littleAnimations, setLittleAnimationsState] = useState(true);
 
     // Setters that keep every value valid
     const setActionOptions = (value) => setActionOptionsState(normalizeActionOptions(value));
@@ -119,6 +121,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const setAutoWaitDefault = (value) => setAutoWaitDefaultState(AUTO_WAIT_DEFAULTS.includes(value) ? value : 1);
     const setReadAloud = (value) => setReadAloudState(typeof value === "boolean" ? value : null);
     const setFunSounds = (value) => setFunSoundsState(value !== false);
+    const setLittleAnimations = (value) => setLittleAnimationsState(value !== false);
 
     // Load settings from localStorage on mount
     useEffect(() => {
@@ -168,6 +171,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 setAutoWaitDefault(parsed.autoWaitDefault);
                 setReadAloud(parsed.readAloud);
                 setFunSounds(parsed.funSounds);
+                setLittleAnimations(parsed.littleAnimations);
             }
         } catch (error) {
             console.error("Error loading settings from localStorage:", error);
@@ -204,6 +208,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 autoWaitDefault,
                 readAloud,
                 funSounds,
+                littleAnimations,
             };
             localStorage.setItem("customizationSettings", JSON.stringify(settings));
         } catch (error) {
@@ -236,6 +241,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         autoWaitDefault,
         readAloud,
         funSounds,
+        littleAnimations,
     ]);
 
     // Apply theme and accessibility settings to document
@@ -271,7 +277,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         // Apply accessibility classes
         document.body.dataset.reduceMotion = reduceMotion;
         document.body.dataset.reduceSound = reduceSound;
-    }, [theme, useDyslexiaFont, highContrast, largeText, reduceMotion, reduceSound, colorScheme, borderThickness]);
+        document.body.dataset.littleAnimations = littleAnimations;
+    }, [theme, useDyslexiaFont, highContrast, largeText, reduceMotion, reduceSound, colorScheme, borderThickness, littleAnimations]);
 
     // Add effect to notify when step count changes
     useEffect(() => {
@@ -344,6 +351,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setAutoWaitDefault(1);
         setReadAloud(null);
         setFunSounds(true);
+        setLittleAnimations(true);
         setCustomColors({
             primary: "#00ff00",
             secondary: "#00bfff",
@@ -430,6 +438,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         readAloudOn: readAloud === null ? readingLevel === "icon_only" : readAloud,
         funSounds,
         setFunSounds,
+        littleAnimations,
+        setLittleAnimations,
+        // True when short animations may play (Little animations on, Reduce motion off)
+        animationsOn: littleAnimations && !reduceMotion,
 
         // Utility functions
         resetSettings,

@@ -228,3 +228,12 @@
     width: 1.4em;
     height: 1.4em;
 }
+
+/* Micro-animation (Group H): a tap swings the face to the angle with a slight
+   overshoot (under 600 ms). Off with Reduce motion or Little animations,
+   which leave the plain turn above. */
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .faceSwing {
+        transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+}

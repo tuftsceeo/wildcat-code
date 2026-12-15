@@ -13,6 +13,7 @@ import { Timer, Minus, Plus, Check, X } from "lucide-react";
 import { useCustomization } from "../../../context/CustomizationContext";
 import { displayGroup } from "../../settings/utils/displayOptions";
 import styles from "../styles/AutoWaitSubStep.module.css";
+import useDotAnimation from "../../../common/hooks/useDotAnimation";
 
 const MAX_DOTS = 10;
 
@@ -41,6 +42,15 @@ const AutoWaitSubStep = ({ stepNumber, seconds, onChange, disabled = false }) =>
     const unit = seconds === 1 ? "second" : "seconds";
     const showDots = display === "dots" && seconds <= MAX_DOTS;
     const isOpen = open && !disabled;
+
+    // Micro-animation: dots fill in when the box opens, + pops one in, - shrinks one away
+    const dotAnim = useDotAnimation(seconds, isOpen && showDots);
+    const leavingDot = dotAnim.leaving && seconds + 1 <= MAX_DOTS;
+    const dotClass = (index) => {
+        if (dotAnim.kind === "fill") return styles.playFill;
+        if (dotAnim.kind === "add" && index === seconds - 1) return styles.playPop;
+        return "";
+    };
 
     if (seconds === 0) {
         // Deleted: a faint spot to add it back (nothing at all while running)
@@ -120,8 +130,22 @@ const AutoWaitSubStep = ({ stepNumber, seconds, onChange, disabled = false }) =>
                             {showDots && (
                                 <span className={styles.dots} aria-hidden="true">
                                     {Array.from({ length: seconds }).map((_, index) => (
-                                        <span key={index} className={styles.dot} />
+                                        <span
+                                            key={`${index}-${dotAnim.key}`}
+                                            className={`${styles.dot} ${dotClass(index)}`}
+                                            style={
+                                                dotAnim.kind === "fill"
+                                                    ? { animationDelay: `${dotAnim.delay(index)}ms` }
+                                                    : undefined
+                                            }
+                                        />
                                     ))}
+                                    {leavingDot && (
+                                        <span
+                                            key={`leaving-${dotAnim.key}`}
+                                            className={`${styles.dot} ${styles.playShrink}`}
+                                        />
+                                    )}
                                 </span>
                             )}
                             <span aria-hidden="true">{seconds}</span>

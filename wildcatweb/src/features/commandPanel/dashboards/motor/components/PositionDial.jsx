@@ -41,8 +41,9 @@ const SPOTS = [
  * @param {boolean} props.changed - True when this step moves the motor there
  * @param {boolean} props.wiggle - Wiggle once to show it can be turned
  * @param {number} [props.step=45] - Dial step: tick marks every 45 or 90 degrees
+ * @param {boolean} [props.swing] - Swing to the angle with a slight overshoot (tap, keys)
  */
-export const PositionDial = ({ position, changed, wiggle = false, step = 45 }) => {
+export const PositionDial = ({ position, changed, wiggle = false, step = 45, swing = false }) => {
     const signed = toSignedPosition(position);
     const tone = !changed ? styles.toneSame : signed < 0 ? styles.toneCcw : styles.toneCw;
 
@@ -77,7 +78,7 @@ export const PositionDial = ({ position, changed, wiggle = false, step = 45 }) =
             )}
             <g className={wiggle ? styles.wiggle : ""}>
                 <g
-                    className={styles.face}
+                    className={`${styles.face} ${swing ? styles.faceSwing : ""}`}
                     style={{ transform: `rotate(${signed}deg)` }}
                 >
                     <circle

@@ -292,3 +292,49 @@
 .liveReadingCompact {
     align-self: center;
 }
+
+/* Micro-animations (Group H): once per tap, under 600 ms, never loop; off with
+   Reduce motion or Little animations. The sweep layer shows the chosen
+   swatch's color (--sweep-color) and turns it through the rainbow with
+   hue-rotate until it settles, then fades back to the live reading. */
+.sensorLens {
+    position: relative;
+}
+
+.lensSweep {
+    display: none;
+}
+
+.unknownMark {
+    display: inline-flex;
+}
+
+@keyframes lensSweep {
+    0% { opacity: 0; transform: scale(0.6); filter: hue-rotate(0deg) saturate(1.6); }
+    15% { opacity: 1; transform: scale(1); }
+    65% { opacity: 1; filter: hue-rotate(360deg) saturate(1); }
+    100% { opacity: 0; filter: hue-rotate(360deg) saturate(1); }
+}
+
+@keyframes blinkOnce {
+    0%, 100% { opacity: 1; }
+    25% { opacity: 0.3; }
+    50% { opacity: 1; }
+    75% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .lensSweep {
+        display: block;
+        position: absolute;
+        inset: 5%;
+        border-radius: 50%;
+        background-color: var(--sweep-color);
+        pointer-events: none;
+        animation: lensSweep 560ms ease-out 1 forwards;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playBlink {
+        animation: blinkOnce 500ms linear 1;
+    }
+}

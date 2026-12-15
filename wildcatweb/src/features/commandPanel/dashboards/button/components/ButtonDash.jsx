@@ -10,6 +10,7 @@ import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import { Disc, Cable, BluetoothSearching, BluetoothConnected, CheckCircle2 } from "lucide-react";
 import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../styles/ButtonDash.module.css";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 
 /**
  * Single button dashboard component with dual state visualization
@@ -30,6 +31,13 @@ const SingleButtonDash = memo(
     ({ port, onUpdate, configuration, isDisconnected, onDismiss, isMissionMode = false, dispatchTaskEvent = null, currSlotNumber }) => {
         // Initialize state from props or defaults
         const [waitCondition, setWaitCondition] = useState(configuration?.waitCondition || "pressed");
+        // Micro-animation: the tapped picture's plunger dips or pops, and its arrow nudges
+        const [animKey, playAnim] = usePlayOnce();
+        const [animCondition, setAnimCondition] = useState(null);
+        const animate = (condition) => {
+            setAnimCondition(condition);
+            playAnim();
+        };
 
 
         // Get BLE context to access live button state
@@ -83,12 +91,14 @@ const SingleButtonDash = memo(
          */
         const chooseCondition = (condition) => {
             if (condition !== waitCondition) handleWaitConditionChange();
+            animate(condition);
         };
 
         // Arrow keys move between the two pictures, like any radio group
         const handleChoiceKeyDown = (event) => {
             if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
                 event.preventDefault();
+                animate(waitCondition === "pressed" ? "released" : "pressed");
                 handleWaitConditionChange();
                 const group = event.currentTarget.parentElement;
                 requestAnimationFrame(() => group?.querySelector('[aria-checked="true"]')?.focus());
@@ -143,6 +153,7 @@ const SingleButtonDash = memo(
                     >
                         {["pressed", "released"].map((condition) => {
                             const chosen = waitCondition === condition;
+                            const playing = animKey > 0 && animCondition === condition;
                             return (
                                 <button
                                     key={condition}
@@ -158,9 +169,19 @@ const SingleButtonDash = memo(
                                     {chosen && <CheckCircle2 className={styles.choiceCheck} aria-hidden="true" />}
                                     <span className={styles.sensorContainer} aria-hidden="true">
                                         <span className={styles.sensorBody}></span>
-                                        <span className={`${styles.sensorButton} ${condition === "pressed" ? styles.pressed : ""}`}></span>
+                                        <span
+                                            key={`plunger-${playing ? animKey : 0}`}
+                                            className={`${styles.sensorButton} ${condition === "pressed" ? styles.pressed : ""} ${
+                                                playing ? (condition === "pressed" ? styles.playDip : styles.playPop) : ""
+                                            }`}
+                                        ></span>
                                         <span className={styles.sensorMask}></span>
-                                        <span className={`${styles.arrowIndicator} ${condition === "pressed" ? styles.arrowDown : styles.arrowUp}`}></span>
+                                        <span
+                                            key={`arrow-${playing ? animKey : 0}`}
+                                            className={`${styles.arrowIndicator} ${condition === "pressed" ? styles.arrowDown : styles.arrowUp} ${
+                                                playing ? (condition === "pressed" ? styles.playNudgeDown : styles.playNudgeUp) : ""
+                                            }`}
+                                        ></span>
                                     </span>
                                     {/* Critical sight word: always shown */}
                                     <span className={styles.choiceWord} aria-hidden="true">

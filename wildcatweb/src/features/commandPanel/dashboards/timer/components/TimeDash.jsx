@@ -9,6 +9,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useCustomization } from "../../../../../context/CustomizationContext";
 import { displayGroup, showCaptions } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/TimeDash.module.css";
+import useDotAnimation from "../../../../../common/hooks/useDotAnimation";
 
 /** Dots show the seconds up to this many; more show as a number */
 const MAX_DOTS = 10;
@@ -39,6 +40,16 @@ export const TimeDash = ({
     const { displayOptions } = useCustomization();
     const { display, max: maxSeconds } = displayGroup(displayOptions, "time");
     const showDots = display === "dots" && seconds <= MAX_DOTS;
+
+    // Micro-animation: dots fill in on first view, + pops one in, - shrinks one away
+    const dotAnim = useDotAnimation(seconds, showDots);
+    const leavingDot = showDots && dotAnim.leaving && seconds + 1 <= MAX_DOTS;
+    const dotColumns = Math.min(seconds + (leavingDot ? 1 : 0), 5);
+    const dotClass = (index) => {
+        if (dotAnim.kind === "fill") return styles.playFill;
+        if (dotAnim.kind === "add" && index === seconds - 1) return styles.playPop;
+        return "";
+    };
 
     // Animation state
     const [progress, setProgress] = useState(0);
@@ -310,7 +321,7 @@ export const TimeDash = ({
                         className={`${styles.timeInput} ${showDots ? styles.timeDots : ""}`}
                         style={
                             showDots
-                                ? { gridTemplateColumns: `repeat(${Math.min(seconds, 5)}, var(--spacing-4))` }
+                                ? { gridTemplateColumns: `repeat(${dotColumns}, var(--spacing-4))` }
                                 : undefined
                         }
                         role="spinbutton"
@@ -323,11 +334,23 @@ export const TimeDash = ({
                             <>
                                 {Array.from({ length: seconds }).map((_, index) => (
                                     <span
-                                        key={index}
-                                        className={styles.timeDot}
+                                        key={`${index}-${dotAnim.key}`}
+                                        className={`${styles.timeDot} ${dotClass(index)}`}
+                                        style={
+                                            dotAnim.kind === "fill"
+                                                ? { animationDelay: `${dotAnim.delay(index)}ms` }
+                                                : undefined
+                                        }
                                         aria-hidden="true"
                                     />
                                 ))}
+                                {leavingDot && (
+                                    <span
+                                        key={`leaving-${dotAnim.key}`}
+                                        className={`${styles.timeDot} ${styles.playShrink}`}
+                                        aria-hidden="true"
+                                    />
+                                )}
                                 {/* The number stays with the dots: it builds
                                     number recognition and helps the adult */}
                                 <span className={styles.timeDotsNumber}>{seconds}</span>

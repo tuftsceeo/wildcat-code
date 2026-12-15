@@ -189,3 +189,72 @@
 :global(body.high-contrast) .offIcon {
     stroke: var(--color-text);
 }
+
+/* Micro-animations (Group H): once per tap, under 600 ms, never loop; off with
+   Reduce motion or Little animations. The rainbow is built from theme colors
+   and turned with hue-rotate. */
+.hubSweep,
+.hubFade {
+    display: none;
+}
+
+@keyframes hubSweep {
+    0% { transform: translateX(-100%); opacity: 0; filter: hue-rotate(0deg); }
+    20% { opacity: 0.85; }
+    80% { opacity: 0.85; }
+    100% { transform: translateX(100%); opacity: 0; filter: hue-rotate(180deg); }
+}
+
+@keyframes hubGlow {
+    0%, 45% { box-shadow: 0 0 0 0 var(--glow-color); filter: brightness(0.6); }
+    75% { box-shadow: 0 0 var(--spacing-2) var(--spacing-1) var(--glow-color); filter: brightness(1.15); }
+    100% { box-shadow: 0 0 0 0 var(--glow-color); filter: brightness(1); }
+}
+
+@keyframes hubFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubBody {
+        position: relative;
+        overflow: hidden;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubSweep {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(
+            90deg,
+            transparent,
+            var(--color-error-main),
+            var(--color-warning-main),
+            var(--color-success-main),
+            var(--color-info-main),
+            var(--color-primary-main),
+            transparent
+        );
+        animation: hubSweep 360ms ease-in-out 1 forwards;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playGlow {
+        animation: hubGlow 560ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubButton {
+        position: relative;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubFade {
+        display: block;
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background-color: var(--fade-color);
+        pointer-events: none;
+        animation: hubFade 400ms ease-in 1 forwards;
+    }
+}

@@ -6,7 +6,8 @@
  * hub picture already shows the color.
  */
 
-import React, { memo } from "react";
+import React, { memo, useState } from "react";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 import HubPicture from "./HubPicture";
 import { LIGHT_OPTIONS, getLightOption } from "../utils/lightColors";
 import { useCustomization } from "../../../../../context/CustomizationContext";
@@ -49,11 +50,24 @@ export const HubLightDash = ({ onUpdate, configuration }) => {
     const { displayOptions } = useCustomization();
     const showLabels = displayGroup(displayOptions, "lights").labels;
 
+    // Micro-animation: rainbow sweep then the color glows on; Off fades the old color
+    const [animKey, playAnim] = usePlayOnce();
+    const [fadeFrom, setFadeFrom] = useState(null);
+    const choose = (value) => {
+        setFadeFrom(shown.hex || null);
+        playAnim();
+        if (onUpdate) onUpdate({ color: value });
+    };
+
     return (
         <div className={styles.hubLightDash}>
             {showLabels && <div className={styles.dashLabel}>Hub Light</div>}
             <div className={`${styles.preview} ${showLabels ? "" : styles.previewCompact}`}>
-                <HubPicture color={selected || "off"} />
+                <HubPicture
+                    color={selected || "off"}
+                    playKey={animKey}
+                    fadeFrom={fadeFrom}
+                />
                 {showLabels && (
                     <div className={styles.previewText}>
                         <span>Hub Light:</span>
@@ -72,7 +86,7 @@ export const HubLightDash = ({ onUpdate, configuration }) => {
                             type="button"
                             className={`${styles.colorCircle} ${option.hex ? "" : styles.offCircle} ${isOn ? styles.selected : ""}`}
                             style={option.hex ? { backgroundColor: option.hex } : undefined}
-                            onClick={() => onUpdate && onUpdate({ color: option.value })}
+                            onClick={() => choose(option.value)}
                             aria-label={option.hex ? `Light ${option.label}` : "Light off"}
                             aria-pressed={isOn}
                         >

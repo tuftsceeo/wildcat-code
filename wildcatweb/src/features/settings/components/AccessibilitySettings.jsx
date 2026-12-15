@@ -47,6 +47,8 @@ const AccessibilitySettings = () => {
         setReduceSound,
         reduceMotion,
         setReduceMotion,
+        littleAnimations,
+        setLittleAnimations,
         simplifyColors,
         setSimplifyColors,
         undoMode,
@@ -111,6 +113,20 @@ const AccessibilitySettings = () => {
                             hint="Turns off or tones down animations and transitions."
                             isOn={reduceMotion}
                             onToggle={() => setReduceMotion(!reduceMotion)}
+                        />
+                        <SwitchRow
+                            id="little-animations"
+                            name="Little animations"
+                            hint={
+                                reduceMotion
+                                    ? "Off while Reduce motion is on."
+                                    : "A short animation plays once when a choice is tapped, like the button dipping or the motor spinning."
+                            }
+                            isOn={littleAnimations && !reduceMotion}
+                            lockText={reduceMotion ? "Off while Reduce motion is on." : undefined}
+                            onToggle={() => {
+                                if (!reduceMotion) setLittleAnimations(!littleAnimations);
+                            }}
                         />
                     </div>
                 </section>

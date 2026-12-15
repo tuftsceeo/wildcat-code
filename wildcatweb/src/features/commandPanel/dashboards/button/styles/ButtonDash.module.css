@@ -631,3 +631,47 @@
     letter-spacing: var(--letter-spacing-wide);
     text-transform: uppercase;
 }
+
+/* Micro-animations (Group H): play once per tap, under 600 ms, never loop.
+   Only when the device allows motion and the app's Reduce motion and
+   Little animations settings allow it. */
+@keyframes plungerDip {
+    0% { transform: translate(-50%, 0); }
+    60% { transform: translate(-50%, 13px); }
+    100% { transform: translate(-50%, 10px); }
+}
+
+@keyframes plungerPop {
+    0% { transform: translate(-50%, 10px); }
+    55% { transform: translate(-50%, -5px); }
+    80% { transform: translate(-50%, 2px); }
+    100% { transform: translate(-50%, 0); }
+}
+
+@keyframes arrowNudgeDown {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 5px); }
+}
+
+@keyframes arrowNudgeUp {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -5px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playDip {
+        animation: plungerDip 350ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playPop {
+        animation: plungerPop 450ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playNudgeDown {
+        animation: arrowNudgeDown 350ms ease-in-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playNudgeUp {
+        animation: arrowNudgeUp 350ms ease-in-out 1;
+    }
+}
