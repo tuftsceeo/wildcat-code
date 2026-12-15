@@ -1646,6 +1646,17 @@ body[data-reduce-motion="true"] {
     --animation-duration-short: 0ms;
     --animation-duration-medium: 0ms;
     --animation-duration-long: 0ms;
+    /* The presets below are built from the durations on :root, where var()
+       is resolved, so zeroing the durations here does not reach them. */
+    --transition-selection: 0ms;
+    --transition-color: 0ms;
+    --transition-position: 0ms;
+    --transition-standard: 0ms;
+    --transition-fast: 0ms;
+    --transition-slow: 0ms;
+    --transition-bounce: 0ms;
+    --transition-spring: 0ms;
+    --transition-pulse: 0ms;
 }
 
 body[data-reduce-sound="true"] {

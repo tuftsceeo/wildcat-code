@@ -296,7 +296,9 @@ Screenshots in `notes/screenshots-display/`.
 | 10.40 | Middle-panel blocks | Each has a full aria-label, e.g. "Motor A to +90°", "Color sensor D: wait for blue" | pass | |
 | 10.41 | Full names + captions + names | "MOTOR A TO ¼", "HUB LIGHT RED", "PRESSED BUTTON C", "COLOR SENSOR D WAIT FOR BLUE"; Wait shows "WAIT FOR" | pass | |
 | 10.42 | Wait in the middle panel | No number with Dots (the blocks show it); "SECONDS" only with Words | pass | |
+| 10.43 | Reduce motion on: the 9 transition presets in `tokens.css` (`--transition-selection`, `-color`, `-position`, `-standard`, `-fast`, `-slow`, `-bounce`, `-spring`, `-pulse`) | Each reads `0ms` | pass (sim) | Was 150–500 ms: the presets resolve `var()` on `:root`, so zeroing the durations on `body` missed them. Used by the color sensor and hub light dashboards |
 
 ## Anything else noticed
 
+- `--transition-normal` is used in the Bluetooth overlay, the Bluetooth menu and the Run Menu but defined nowhere, so those transitions are off today. Defining it would turn them on (it must also be zeroed under reduce motion). Left as is: it changes how things move.
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).
