@@ -356,7 +356,7 @@
 /* Container for the command icon */
 .iconContainer {
     display: flex;
-    flex: 0;
+    flex: none; /* keep the icon's width when the name is long */
     align-items: center;
     justify-content: left;
     margin-left: var(--spacing-1);
@@ -367,6 +367,8 @@
 .stepName {
     text-align: right;
     flex: 1;
+    min-width: 0;
+    hyphens: manual;
     align-self: flex-end;
     margin-left: var(--spacing-2);
     /* padding-left: 32px;

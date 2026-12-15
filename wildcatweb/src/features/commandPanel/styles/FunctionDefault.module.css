@@ -171,6 +171,13 @@
     margin: 0; /* Remove margin from buttons */
 }
 
+/* Name within subtype buttons: may break at a soft hyphen when too long */
+.subtypeLabel {
+    min-width: 0;
+    hyphens: manual;
+    text-align: start;
+}
+
 /* Icon within subtype buttons */
 .subtypeButton .icon {
     width: calc(var(--font-size-base) * 1.5);

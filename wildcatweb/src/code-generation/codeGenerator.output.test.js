@@ -83,3 +83,71 @@ describe("Simplify colors (#33)", () => {
         expect(code).toContain("while color_sensor.color(port.D) != color.GREEN:");
     });
 });
+
+describe("Clockwise, Counterclockwise and Stop steps (#36)", () => {
+    test("Clockwise runs with the Speed dashboard's clockwise sign (negative)", () => {
+        const code = generatePythonCode(
+            [{ type: "action", subtype: "cw", configuration: [{ port: "A", speed: -1000 }, { port: "B", speed: -330 }] }],
+            portStates,
+        );
+        expect(code).toContain("    motor.run(port.A, -1000)");
+        expect(code).toContain("    motor.run(port.B, -330)");
+    });
+
+    test("Counterclockwise runs positive, whatever sign was stored", () => {
+        const code = generatePythonCode(
+            [{ type: "action", subtype: "ccw", configuration: [{ port: "A", speed: -660 }] }],
+            portStates,
+        );
+        expect(code).toContain("    motor.run(port.A, 660)");
+    });
+
+    test("Stop stops only the motors marked stop", () => {
+        const code = generateSlotCode(
+            { type: "action", subtype: "motorStop", configuration: [{ port: "A", stop: true }, { port: "B", stop: false }] },
+            portStates,
+        );
+        expect(code).toContain("    motor.stop(port.A)");
+        expect(code).not.toContain("port.B");
+        expect(code).toContain("    await runloop.sleep_ms(500)");
+    });
+
+    test("an unplugged motor is skipped", () => {
+        const code = generatePythonCode(
+            [{ type: "action", subtype: "cw", configuration: [{ port: "E", speed: -330 }] }],
+            portStates,
+        );
+        expect(code).toContain("# Motor E is disconnected or not detected");
+        expect(code).not.toContain("motor.run(port.E");
+    });
+});
+
+describe("Hub light step (#37)", () => {
+    test("a color lights the power button and imports light and color", () => {
+        const code = generatePythonCode([{ type: "action", subtype: "lights", configuration: { color: "teal" } }], portStates);
+        expect(code).toContain("from hub import light, port, sound");
+        expect(code).toContain("import color\n");
+        expect(code).toContain("    light.color(light.POWER, color.TURQUOISE)");
+    });
+
+    test("Off turns the light off", () => {
+        const code = generateSlotCode({ type: "action", subtype: "lights", configuration: { color: "off" } }, portStates);
+        expect(code).toContain("    light.color(light.POWER, color.BLACK)");
+        expect(code).not.toContain("light.off");
+    });
+
+    test("color is imported once with a color sensor step too", () => {
+        const code = generatePythonCode(
+            [
+                { type: "action", subtype: "lights", configuration: { color: "red" } },
+                { type: "input", subtype: "color", configuration: { port: "D", color: "red" } },
+            ],
+            portStates,
+        );
+        expect(code.match(/^import color$/gm)).toHaveLength(1);
+    });
+
+    test("programs without a light step keep the old hub import", () => {
+        expect(generatePythonCode(slots, portStates)).toContain("from hub import port, sound");
+    });
+});

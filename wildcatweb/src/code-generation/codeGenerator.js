@@ -9,6 +9,8 @@ import {
     getMotorDescription,
 } from "../features/commandPanel/dashboards/motor/utils/motorSpeedUtils";
 import { getColorGroup } from "../features/commandPanel/dashboards/colorSensor/utils/colorGroups";
+import { toConfigArray } from "../common/utils/actionSubtypes";
+import { directionRunSpeed } from "../features/commandPanel/dashboards/motor/utils/directionUtils";
 
 // Constants for device types - match values in BLEContext.js
 const DEVICE_TYPES = {
@@ -101,18 +103,24 @@ const TEST_WAIT_END = [
  * @returns {string[]} Import lines
  */
 const getImportLines = (slots) => {
+    const hasLights = slots.some(
+        (slot) => slot?.type === "action" && slot.subtype === "lights",
+    );
     const lines = [
         "import runloop",
         "import time",
-        "from hub import port, sound",
+        hasLights ? "from hub import light, port, sound" : "from hub import port, sound",
         "import motor",
     ];
     const inputs = slots.filter((slot) => slot?.type === "input");
     if (inputs.some((slot) => slot.subtype === "button")) {
         lines.push("import force_sensor");
     }
-    if (inputs.some((slot) => slot.subtype === "color")) {
+    const hasColorSensor = inputs.some((slot) => slot.subtype === "color");
+    if (hasColorSensor) {
         lines.push("import color_sensor");
+    }
+    if (hasColorSensor || hasLights) {
         lines.push("import color");
     }
     return lines;
@@ -152,6 +160,43 @@ const motorLines = (slot, portStates, indent) => {
         );
     });
     return lines;
+};
+
+/** Clockwise / Counterclockwise step: run each chosen motor; the subtype sets the sign */
+const directionLines = (slot, portStates, indent) =>
+    toConfigArray(slot.configuration).flatMap((config) => {
+        if (!config.port) return [];
+        if (!isDeviceConnected(portStates, config.port, DEVICE_TYPES.MOTOR)) {
+            return disconnectedLines(indent, `Motor ${config.port}`, "motor");
+        }
+        const speed = directionRunSpeed(slot.subtype, config.speed);
+        return [
+            speed === 0
+                ? `${indent}motor.stop(port.${config.port})`
+                : `${indent}motor.run(port.${config.port}, ${speed})`,
+        ];
+    });
+
+/** Stop step: stop each chosen motor */
+const motorStopLines = (slot, portStates, indent) =>
+    toConfigArray(slot.configuration).flatMap((config) => {
+        if (!config.port || !config.stop) return [];
+        if (!isDeviceConnected(portStates, config.port, DEVICE_TYPES.MOTOR)) {
+            return disconnectedLines(indent, `Motor ${config.port}`, "motor");
+        }
+        return [`${indent}motor.stop(port.${config.port})`];
+    });
+
+/**
+ * Hub light step: light the hub button in a color, or turn it off.
+ * SPIKE 3's light module has only color(), so Off sets the light to BLACK.
+ */
+const lightLines = (slot, indent) => {
+    const value = (slot.configuration || {}).color || "off";
+    if (value === "off") {
+        return [`${indent}light.color(light.POWER, color.BLACK)`];
+    }
+    return [`${indent}light.color(light.POWER, color.${toSpikeColorConstant(value)})`];
 };
 
 /** Wait step: beep once a second */
@@ -245,6 +290,15 @@ const slotToLines = (slot, portStates = {}, options = {}) => {
 
     if (slot.type === "action" && slot.subtype === "motor") {
         return motorLines(slot, portStates, indent);
+    }
+    if (slot.type === "action" && (slot.subtype === "cw" || slot.subtype === "ccw")) {
+        return directionLines(slot, portStates, indent);
+    }
+    if (slot.type === "action" && slot.subtype === "motorStop") {
+        return motorStopLines(slot, portStates, indent);
+    }
+    if (slot.type === "action" && slot.subtype === "lights") {
+        return lightLines(slot, indent);
     }
     if (slot.type === "input" && slot.subtype === "time") {
         return timeLines(slot, indent, test);

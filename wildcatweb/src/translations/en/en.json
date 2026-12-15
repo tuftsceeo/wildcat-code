@@ -58,7 +58,9 @@
         "pink": "pink",
         "orange": "orange",
         "lightblue": "light blue",
-        "azure": "light blue"
+        "azure": "light blue",
+        "purple": "purple",
+        "teal": "teal"
     },
 
     "complexity": {
@@ -70,7 +72,9 @@
                 "button_action": "Wait {port} {condition}",
                 "color_action": "Wait {port} {color}",
                 "default_message": "Select action or sensor",
-                "stop_message": "Stop program"
+                "stop_message": "Stop program",
+                "light_action": "Light {color}",
+                "light_off": "Light off"
             }
         },
 
@@ -82,7 +86,9 @@
                 "button_action": "{port} wait {condition}",
                 "color_action": "{port} wait for {color}",
                 "default_message": "Select action or sensor",
-                "stop_message": "Program stopped"
+                "stop_message": "Program stopped",
+                "light_action": "Hub light {color}",
+                "light_off": "Hub light off"
             }
         },
 
@@ -94,7 +100,9 @@
                 "button_action": "Wait until {port} is {condition}.",
                 "color_action": "Wait until {port} detects {color}.",
                 "default_message": "Select an action or sensor",
-                "stop_message": "The program has stopped."
+                "stop_message": "The program has stopped.",
+                "light_action": "The hub light turns {color}.",
+                "light_off": "The hub light turns off."
             }
         },
 
@@ -106,7 +114,9 @@
                 "button_action": "The robot waits until {port} is {condition}.",
                 "color_action": "The robot waits until {port} detects {color}.",
                 "default_message": "Select an action or sensor",
-                "stop_message": "The program has stopped."
+                "stop_message": "The program has stopped.",
+                "light_action": "The robot turns its hub light {color}.",
+                "light_off": "The robot turns its hub light off."
             }
         },
 
@@ -118,7 +128,9 @@
                 "button_action": "The robot pauses execution until the button on {port} is {condition}.",
                 "color_action": "The robot pauses execution until the color sensor on {port} detects {color}.",
                 "default_message": "Select an action or sensor",
-                "stop_message": "The program has stopped."
+                "stop_message": "The program has stopped.",
+                "light_action": "The robot sets the light on the hub button to {color}.",
+                "light_off": "The robot turns off the light on the hub button."
             }
         }
     }

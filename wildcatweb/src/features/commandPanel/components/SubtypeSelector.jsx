@@ -48,7 +48,7 @@ const SubtypeSelector = ({
                     {value.icon && (
                         <span className={styles.icon}>{value.icon}</span>
                     )}
-                    {value.name}
+                    <span className={styles.subtypeLabel}>{value.displayName || value.name}</span>
                 </button>
             ))}
         </div>

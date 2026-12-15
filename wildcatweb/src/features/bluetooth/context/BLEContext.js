@@ -13,6 +13,7 @@ import {
     newSimulatedBLE,
     isSimulationRequested,
 } from "../ble_resources/simulated_ble";
+import { isMotorAction } from "../../../common/utils/actionSubtypes";
 
 const BLEContext = createContext();
 
@@ -81,7 +82,7 @@ export const getMotorTypeName = (deviceType) => {
  * @returns {number|null} Expected device type constant or null if no specific type required
  */
 export const getExpectedDeviceType = (type, subtype) => {
-    if (type === "action" && subtype === "motor") {
+    if (isMotorAction(type, subtype)) {
         // For motor instructions, we accept any motor type
         // Return Medium Motor as the "expected" type for compatibility
         return DEVICE_TYPES.MOTOR_MEDIUM;
@@ -139,7 +140,7 @@ export const isDeviceTypeCompatible = (expectedType, actualType) => {
  * @returns {string} Human-readable device name
  */
 export const getDeviceName = (type, subtype) => {
-    if (type === "action" && subtype === "motor") return "Motor";
+    if (isMotorAction(type, subtype)) return "Motor";
     if (type === "input" && subtype === "button") return "Force Sensor";
     if (type === "input" && subtype === "color") return "Color Sensor";
     if (type === "input" && subtype === "distance") return "Distance Sensor";

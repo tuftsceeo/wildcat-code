@@ -24,6 +24,9 @@ import {
     CircleStop,
     CircleAlert,
     RotateCw,
+    RotateCcw,
+    Lightbulb,
+    LightbulbOff,
     ArchiveRestore,
     ArchiveX,
     Timer,
@@ -39,6 +42,9 @@ import {
     GripVertical,
 } from "lucide-react";
 import DraggableStepButton from "./DraggableStepButton";
+import { speedLevel } from "../../commandPanel/dashboards/motor/utils/directionUtils";
+import { getLightOption } from "../../commandPanel/dashboards/hubLight/utils/lightColors";
+import { toConfigArray } from "../../../common/utils/actionSubtypes";
 
 // Debug logging toggle - set to false to reduce console noise
 const DEBUG_RUN_MENU = false;
@@ -67,6 +73,14 @@ const COLOR_MAPPING = {
 };
 
 /**
+ * Step names that may break at a soft hyphen when the button is too narrow
+ * (dyslexia font). Only the visible name uses these; labels keep the word.
+ */
+const SOFT_BREAK_NAMES = {
+    Counterclockwise: "Counter\u00ADclockwise",
+};
+
+/**
  * Mapping from instruction type/subtype to display info
  * Provides the name and icon to show on completed step buttons
  */
@@ -75,6 +89,22 @@ const INSTRUCTION_DISPLAY = {
         motor: {
             name: "Speed",
             icon: <RotateCw className={styles.commandIcon} />,
+        },
+        cw: {
+            name: "Clockwise",
+            icon: <RotateCw className={styles.commandIcon} />,
+        },
+        ccw: {
+            name: "Counterclockwise",
+            icon: <RotateCcw className={styles.commandIcon} />,
+        },
+        motorStop: {
+            name: "Stop",
+            icon: <CircleStop className={styles.commandIcon} />,
+        },
+        lights: {
+            name: "Lights",
+            icon: <Lightbulb className={styles.commandIcon} />,
         },
     },
     input: {
@@ -581,6 +611,45 @@ export const RunMenu = ({
             }
         }
 
+        // Clockwise / Counterclockwise: the speed animal of the first motor,
+        // facing the way the Speed step shows that direction
+        if (type === "action" && (subtype === "cw" || subtype === "ccw")) {
+            const first = [...toConfigArray(configuration)].sort((a, b) =>
+                (a.port || "").localeCompare(b.port || ""),
+            )[0];
+            const level = first ? speedLevel(first.speed) : null;
+            const LevelIcon =
+                level === "slow" ? Snail : level === "medium" ? Turtle : Rabbit;
+            return {
+                name: INSTRUCTION_DISPLAY[type][subtype].name,
+                icon: (
+                    <LevelIcon
+                        className={
+                            subtype === "ccw"
+                                ? styles.commandIcon + " " + styles.flippedHorizontally
+                                : styles.commandIcon
+                        }
+                    />
+                ),
+            };
+        }
+
+        // Hub light: the bulb in the light's color, or crossed out when off
+        if (type === "action" && subtype === "lights") {
+            const option = getLightOption(configuration?.color);
+            return {
+                name: INSTRUCTION_DISPLAY[type][subtype].name,
+                icon: option.hex ? (
+                    <Lightbulb
+                        className={styles.commandIcon}
+                        fill={option.hex}
+                    />
+                ) : (
+                    <LightbulbOff className={styles.commandIcon} />
+                ),
+            };
+        }
+
         // Try to get the display info from our mapping
         const displayInfo = INSTRUCTION_DISPLAY[type]?.[subtype];
         return {
@@ -931,7 +1000,7 @@ export const RunMenu = ({
                     {icon && (
                         <span className={styles.iconContainer}>{icon}</span>
                     )}
-                    <span className={styles.stepName}>{name}</span>
+                    <span className={styles.stepName}>{SOFT_BREAK_NAMES[name] || name}</span>
 
                     {cornerBadge}
                 </button>

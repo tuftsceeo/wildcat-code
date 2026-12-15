@@ -178,6 +178,37 @@ Full click-through 2026-12-15: 25 automated checks, all pass except 7.21; no con
   4 px slivers; with Large text the whole layout squeezes (step labels and description
   text overlap). The new ACTIONS tab label runs into LANGUAGE under the dyslexia font.
 
+## 8. Settings-driven features: branch `features-direction-lights` (2026-12-15)
+
+Clockwise, Counterclockwise and Stop (#36) and Hub light (#37). Simulated hub at 1280×800;
+*(sim)* results from an automated browser run (52 of 56 checks pass, no console errors;
+the 4 misses are script expectations, see 8.18 and 8.19). Screenshots in
+`notes/screenshots-branch2/`. Generated Python is locked by `codeGenerator.output.test.js`.
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 8.1 | Settings > Actions: turn Clockwise on | Stop turns on and locks; Speed can now be turned off | P (sim) | |
+| 8.2 | ACTION picker with every option on | Speed, Clockwise, Counterclockwise, Stop, Lights | P (sim) | Picker follows the settings; kept after reload |
+| 8.3 | Clockwise step | One row per motor: picture plus slow/medium/fast bars; tapping a bar again leaves that motor out | P (sim) | |
+| 8.4 | Counterclockwise step | Bars mirrored; picture spins counterclockwise in the counterclockwise color | P (sim) | |
+| 8.5 | Stop step | One bar per motor, "STOP" or "KEEP GOING"; only STOP motors are stopped | P (sim) | |
+| 8.6 | Lights step | 11 circles, Off first; "Pick a color" until one is chosen; hub picture lights up | P (sim) | |
+| 8.7 | Run Menu names and icons | Speed animal (flipped for Counterclockwise), stop circle, lightbulb in the color, or lightbulb-off | P (sim) | |
+| 8.8 | Descriptions (English and Spanish) | e.g. "Motor A turns clockwise at fast speed.", "The hub light turns red.", "La luz del hub se pone de color azul." | P (sim) | Icon reading level shows the matching icons |
+| 8.9 | Test code: Clockwise / Counterclockwise | `motor.run(port.A, -1000)` / `motor.run(port.A, 660)` | P (code) | Same sign as the Speed dashboard's right/left bars |
+| 8.10 | Test code: Stop | `motor.stop(port.A)` for STOP motors only | P (code) | |
+| 8.11 | Test code: Lights | `from hub import light, port, sound`, `import color`, `light.color(light.POWER, color.RED)` | P (code) | |
+| 8.12 | Test code: Lights Off | `light.color(light.POWER, color.BLACK)` | P (code) | SPIKE 3 documents no `light.off`; changed from it after a docs check |
+| 8.13 | On a hub: Clockwise and Counterclockwise | Motor turns the way the step says | robot | Also settles the Speed step description, which calls positive speeds clockwise |
+| 8.14 | On a hub: Lights, a color then Off | Power button light shows the color, then goes dark | robot | Confirms BLACK turns the light off |
+| 8.15 | On a hub: Stop step mid-program | Chosen motors stop; others keep going | robot | |
+| 8.16 | Turn Counterclockwise off with a saved Counterclockwise step | Saved step still shows, edits and runs; new steps don't offer it | P (sim) | |
+| 8.17 | Undo and Redo across new steps, then reload | Steps come back as saved | P (sim) | |
+| 8.18 | Dyslexia font, all three themes | Picker names fit; light and color circles full size; Run Menu icon not crushed | P (sim) | Fixed `--font-scale-factor` for dyslexia only; soft hyphen in "Counterclockwise". Script misread the enlarged selected circle (34 px) as a fail |
+| 8.19 | Run Menu "Counterclockwise" in the normal font | Fits beside its icon | P (sim) | Wraps as "Counter-/clockwise"; script expected one line |
+| 8.20 | Themes, high contrast, reduce motion | New screens readable; motor picture doesn't spin with reduce motion | P (sim) | Pastel Stop bar: "STOP" text is low contrast on pink |
+| 8.21 | Large text | Unchanged by this branch | P (sim) | Large text is unfinished; left as it was |
+
 ## Anything else noticed
 
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).

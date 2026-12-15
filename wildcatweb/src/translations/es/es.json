@@ -57,7 +57,9 @@
         "black": "negro",
         "pink": "pink",
         "orange": "naranja",
-        "azure": "azur"
+        "azure": "azur",
+        "purple": "morado",
+        "teal": "turquesa"
     },
 
     "complexity": {
@@ -69,7 +71,9 @@
                 "button_action": "{port} esperar {condition}",
                 "color_action": "{port} esperar {color}",
                 "default_message": "Seleccionar acción o sensor",
-                "stop_message": "Detener programa"
+                "stop_message": "Detener programa",
+                "light_action": "Luz {color}",
+                "light_off": "Luz apagada"
             }
         },
 
@@ -81,7 +85,9 @@
                 "button_action": "{port} esperar {condition}",
                 "color_action": "{port} esperar por {color}",
                 "default_message": "Seleccionar acción o sensor",
-                "stop_message": "Programa detenido"
+                "stop_message": "Programa detenido",
+                "light_action": "Luz del hub {color}",
+                "light_off": "Luz del hub apagada"
             }
         },
 
@@ -93,7 +99,9 @@
                 "button_action": "Esperar hasta que {port} esté {condition}.",
                 "color_action": "Esperar hasta que {port} detecte {color}.",
                 "default_message": "Seleccionar una acción o sensor",
-                "stop_message": "El programa se ha detenido."
+                "stop_message": "El programa se ha detenido.",
+                "light_action": "La luz del hub se pone de color {color}.",
+                "light_off": "La luz del hub se apaga."
             }
         },
 
@@ -105,7 +113,9 @@
                 "button_action": "El robot espera hasta que {port} esté {condition}.",
                 "color_action": "El robot espera hasta que {port} detecte {color}.",
                 "default_message": "Seleccionar una acción o sensor",
-                "stop_message": "El programa se ha detenido."
+                "stop_message": "El programa se ha detenido.",
+                "light_action": "El robot pone la luz del hub de color {color}.",
+                "light_off": "El robot apaga la luz del hub."
             }
         },
 
@@ -117,7 +127,9 @@
                 "button_action": "El robot pausa la ejecución hasta que el botón en {port} esté {condition}.",
                 "color_action": "El robot pausa la ejecución hasta que el sensor de color en {port} detecte {color}.",
                 "default_message": "Seleccionar una acción o sensor",
-                "stop_message": "El programa se ha detenido."
+                "stop_message": "El programa se ha detenido.",
+                "light_action": "El robot pone la luz del botón del hub de color {color}.",
+                "light_off": "El robot apaga la luz del botón del hub."
             }
         }
     }

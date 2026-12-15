@@ -27,6 +27,7 @@ import MissionSelector from "./features/missions/components/MissionSelector.jsx"
 import MissionOverlay from "./features/missions/components/MissionOverlay.jsx";
 import UnsavedChangesModal from "./common/components/UnsavedChangesModal.jsx";
 import { useSlotHistory } from "./common/hooks/useSlotHistory";
+import { isMotorAction } from "./common/utils/actionSubtypes";
 
 import {
     CustomizationProvider,
@@ -621,7 +622,7 @@ function AppContent() {
     const checkDisconnectedMotors = (slots) => {
         const disconnectedPorts = [];
         slots.forEach((slot, index) => {
-            if (slot?.type === "action" && slot?.subtype === "motor") {
+            if (isMotorAction(slot?.type, slot?.subtype)) {
                 const configs = Array.isArray(slot.configuration)
                     ? slot.configuration
                     : [slot.configuration];

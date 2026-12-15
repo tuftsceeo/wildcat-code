@@ -12,6 +12,8 @@ import {
     LaptopMinimalCheck,
     StepForward,
     RotateCw,
+    RotateCcw,
+    Lightbulb,
     Timer,
     CircleStop,
     ArchiveRestore,
@@ -26,6 +28,9 @@ import { MotorDash } from "../dashboards/motor/components/MotorDash.jsx";
 import { TimeDash } from "../dashboards/timer/components/TimeDash.jsx";
 import { ButtonDash } from "../dashboards/button/components/ButtonDash.jsx";
 import { ColorSensorDash } from "../dashboards/colorSensor/components/ColorSensorDash.jsx";
+import { ClockwiseDash, CounterclockwiseDash } from "../dashboards/motor/components/DirectionDash.jsx";
+import { MotorStopDash } from "../dashboards/motor/components/MotorStopDash.jsx";
+import { HubLightDash } from "../dashboards/hubLight/components/HubLightDash.jsx";
 import TypeSelector from "./TypeSelector";
 import InstructionDescriptionPanel from "../instructions/components/InstructionDescriptionPanel";
 import SubtypeSelector from "./SubtypeSelector";
@@ -55,6 +60,29 @@ const CONTROL_TYPES = {
             name: "Speed",
             component: MotorDash,
             icon: <RotateCw className={styles.commandIcon} />,
+        },
+        cw: {
+            name: "Clockwise",
+            component: ClockwiseDash,
+            icon: <RotateCw className={styles.commandIcon} />,
+        },
+        ccw: {
+            name: "Counterclockwise",
+            // Soft hyphen: breaks as COUNTER- / CLOCKWISE only when the
+            // button is too narrow (dyslexia font, large text)
+            displayName: "Counter\u00ADclockwise",
+            component: CounterclockwiseDash,
+            icon: <RotateCcw className={styles.commandIcon} />,
+        },
+        motorStop: {
+            name: "Stop",
+            component: MotorStopDash,
+            icon: <CircleStop className={styles.commandIcon} />,
+        },
+        lights: {
+            name: "Lights",
+            component: HubLightDash,
+            icon: <Lightbulb className={styles.commandIcon} />,
         },
     },
     input: {
@@ -93,6 +121,10 @@ const CONTROL_TYPES = {
  */
 const ACTION_SUBTYPE_OPTION = {
     motor: "speed",
+    cw: "cw",
+    ccw: "ccw",
+    motorStop: "stop",
+    lights: "lights",
 };
 
 /**

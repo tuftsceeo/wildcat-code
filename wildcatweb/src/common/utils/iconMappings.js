@@ -19,6 +19,8 @@ import {
     Clock, // For seconds
     EllipsisVertical, // For separating phrases in icon-only mode
     MousePointer, // For select action
+    Lightbulb, // For the hub light
+    LightbulbOff, // For the hub light turned off
 } from "lucide-react";
 
 // Color mapping for color sensor icons
@@ -173,6 +175,15 @@ export function getIconForConcept(concept, props = {}) {
         case "waits":
             return <Timer {...props} />;
 
+        // Hub light icons
+        case "light":
+        case "luz":
+            return <Lightbulb {...props} />;
+        case "off":
+        case "apagada":
+        case "apaga":
+            return <LightbulbOff {...props} />;
+
         // Selection icons
         case "select":
         case "seleccionar":
@@ -268,6 +279,10 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         // Timer-related words
         else if (lowerWord === "wait" || lowerWord === "waits") iconType = "wait";
         else if (lowerWord === "seconds") iconType = "seconds";
+        // Hub light words. "light blue" is a color (handled above), and before
+        // "off" the off icon alone says it
+        else if ((lowerWord === "light" || lowerWord === "luz") && !/^(blue|off|apagada)/i.test(words[index + 1] || "")) iconType = "light";
+        else if (lowerWord === "off" || lowerWord === "apagada" || lowerWord === "apaga") iconType = "off";
         // Selection words
         else if (lowerWord === "select" || lowerWord === "seleccionar") iconType = "select";
         // Choice words

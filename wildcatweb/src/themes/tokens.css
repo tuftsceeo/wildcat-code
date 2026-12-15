@@ -1222,6 +1222,9 @@ body[data-theme="pastel"] {
 /* Apply dyslexia font when enabled */
 body.dyslexia-font {
     --font-family-active: var(--font-family-dyslexic);
+    /* Follows the screen-size scale factor that each breakpoint sets on :root.
+       Defined here only, so large text (unfinished) is left as it was. */
+    --font-scale-factor: var(--scale-factor);
     --font-size-xxs: calc(0.5rem * var(--font-scale-factor));
     --font-size-xs: calc(0.9rem * var(--font-scale-factor));
     --font-size-sm: calc(1.05rem * var(--font-scale-factor));

@@ -1,0 +1,158 @@
+/**
+ * @file DirectionDash.jsx
+ * @description Clockwise and Counterclockwise steps (#36). Each motor row has
+ * a picture of the motor and three speed bars. Tapping the selected bar again
+ * leaves that motor out of the step.
+ */
+
+import React, { memo } from "react";
+import { BluetoothSearching, Cable, Rabbit, Turtle, Snail } from "lucide-react";
+import DashMotorAnimation from "./DashMotorAnimation";
+import { useMotorPorts } from "./useMotorPorts";
+import { DIRECTION_LEVELS, directionSpeed, directionPictureSpeed, speedLevel } from "../utils/directionUtils";
+import styles from "../styles/DirectionDash.module.css";
+
+const LEVEL_ICONS = { slow: Snail, medium: Turtle, fast: Rabbit };
+
+/** Header with the port name, and Dismiss for an unplugged motor */
+export const MotorRowHeader = ({ port, disconnected, onDismiss }) => (
+    <div className={styles.rowHeader}>
+        <span className={styles.portLabel}>MOTOR {port}</span>
+        {disconnected && (
+            <>
+                <span className={styles.disconnectedLabel}>Disconnected</span>
+                <button
+                    type="button"
+                    className={styles.dismissButton}
+                    onClick={() => onDismiss(port)}
+                    aria-label={`Dismiss disconnected Motor ${port}`}
+                >
+                    ✕
+                </button>
+            </>
+        )}
+    </div>
+);
+
+/**
+ * Picture of a motor. tone sets its color: "cw", "ccw" or "stopped".
+ */
+export const MotorFace = ({ port, tone, pictureSpeed = 0, active = true }) => (
+    <div
+        className={`${styles.motorFace} ${styles[`tone_${tone}`] || ""}`}
+        aria-hidden="true"
+    >
+        <DashMotorAnimation
+            speed={pictureSpeed}
+            active={active}
+            port={port}
+        />
+    </div>
+);
+
+/** Message shown when there is nothing to configure */
+export const MotorDashMessage = ({ isConnected }) =>
+    !isConnected ? (
+        <div className={styles.noConnection}>
+            <BluetoothSearching size={24} />
+            <span>Connect robot</span>
+        </div>
+    ) : (
+        <div className={styles.noMotors}>
+            <Cable />
+            <span>Connect motor</span>
+        </div>
+    );
+
+const DIRECTION_TEXT = { cw: "clockwise", ccw: "counterclockwise" };
+
+/**
+ * @component
+ * @param {Object} props
+ * @param {string} props.direction - "cw" or "ccw"
+ * @param {Function} props.onUpdate - Called with [{port, speed}] or null
+ * @param {Array|Object|null} props.configuration - Current configuration
+ */
+export const DirectionDash = ({ direction, onUpdate, configuration }) => {
+    const { isConnected, rows, setPortConfig, dismiss } = useMotorPorts(configuration, onUpdate);
+    const isCw = direction === "cw";
+    // Clockwise reads slow to fast left to right; counterclockwise mirrors it
+    const levels = isCw ? DIRECTION_LEVELS : [...DIRECTION_LEVELS].reverse();
+
+    if (!isConnected || rows.length === 0) {
+        return (
+            <div className={styles.dashContainer}>
+                <MotorDashMessage isConnected={isConnected} />
+            </div>
+        );
+    }
+
+    return (
+        <div className={styles.dashContainer}>
+            {rows.map(({ port, config, disconnected }) => {
+                const selected = config ? speedLevel(config.speed) : null;
+                return (
+                    <div
+                        key={port}
+                        className={`${styles.motorRow} ${disconnected ? styles.disconnected : ""}`}
+                        data-port={port}
+                    >
+                        <MotorRowHeader
+                            port={port}
+                            disconnected={disconnected}
+                            onDismiss={dismiss}
+                        />
+                        <div className={styles.rowBody}>
+                            <MotorFace
+                                port={port}
+                                tone={selected ? direction : "stopped"}
+                                pictureSpeed={selected ? directionPictureSpeed(direction, config.speed) : 0}
+                                active={!disconnected}
+                            />
+                            <div className={styles.bars}>
+                                {levels.map((level) => {
+                                    const Icon = LEVEL_ICONS[level];
+                                    const isOn = selected === level;
+                                    return (
+                                        <button
+                                            key={level}
+                                            type="button"
+                                            className={`${styles.bar} ${isCw ? styles.cwBar : styles.ccwBar} ${isOn ? styles.active : ""}`}
+                                            onClick={() =>
+                                                setPortConfig(port, isOn ? null : { port, speed: directionSpeed(direction, level) })
+                                            }
+                                            disabled={disconnected}
+                                            aria-pressed={isOn}
+                                            aria-label={`Motor ${port} ${level} ${DIRECTION_TEXT[direction]}`}
+                                        >
+                                            <Icon
+                                                className={`${styles.barIcon} ${isCw ? "" : styles.flipped}`}
+                                                aria-hidden="true"
+                                            />
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
+
+export const ClockwiseDash = memo((props) => (
+    <DirectionDash
+        direction="cw"
+        {...props}
+    />
+));
+
+export const CounterclockwiseDash = memo((props) => (
+    <DirectionDash
+        direction="ccw"
+        {...props}
+    />
+));
+
+export default DirectionDash;
