@@ -273,6 +273,12 @@ Screenshots in `notes/screenshots-display/`.
 | 10.18 | Description panel, Fractions | "Motor A turns to ¼ turn clockwise."; es "gira a ¼ de vuelta en sentido horario."; 0 is "its 0 mark" | pass | |
 | 10.19 | Description panel, Degrees | "Motor A turns to the +90° mark." (unchanged) | pass | |
 | 10.20 | Icon reading level, Fractions | Port, crosshair, "¼", turn arrow | pass | Hidden shows port and crosshair only |
+| 10.21 | Actions tab, Stop and Hub Lights on | Each shows one sub-option switch, off by default | pass | Step 2 |
+| 10.22 | Stop default | Bars have no words; solid red bar vs dashed outline; aria-pressed and aria-label unchanged | pass | A tooltip still names the state |
+| 10.23 | Stop words on | "Keep going" / "Stop" on the bars | pass | |
+| 10.24 | Lights default | No "Hub Light" heading, no "Hub Light: Red" line, no "Light Color" heading; hub picture centered | pass | Circles keep their "Light Red" labels |
+| 10.25 | Lights labels on | Headings and preview line shown | pass | |
+| 10.26 | Modern, Pastel, high contrast | Stop bars and light circles readable | pass | |
 
 ## Anything else noticed
 

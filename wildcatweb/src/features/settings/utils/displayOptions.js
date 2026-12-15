@@ -14,17 +14,51 @@ export const POSITION_ANGLE_MODES = ["hidden", "fraction", "degrees"];
 /** Position step: how far one dial step turns */
 export const POSITION_DIAL_STEPS = ["quarter", "eighth"];
 
-export const DEFAULT_DISPLAY_OPTIONS = {
+/** Wait step: how the seconds are shown */
+export const WAIT_DISPLAY_MODES = ["dots", "number", "words"];
+
+/** Wait step: the longest wait students can pick (seconds) */
+export const WAIT_MAX_CHOICES = [10, 60];
+
+/**
+ * Allowed values for each option: an array lists the choices, "flag" means
+ * true or false. The first group key is the step the option belongs to.
+ */
+const SCHEMA = {
     position: {
-        angle: "hidden",
-        steps: "quarter",
-        statusText: false, // "Turn the dial" and "No change"
-        leaveOut: false, // ✕ to leave a motor out of the step
+        angle: POSITION_ANGLE_MODES,
+        steps: POSITION_DIAL_STEPS,
+        statusText: "flag", // "Turn the dial" and "No change"
+        leaveOut: "flag", // ✕ to leave a motor out of the step
+    },
+    stop: {
+        words: "flag", // "STOP" and "KEEP GOING" on the bars
+    },
+    lights: {
+        labels: "flag", // "Hub Light: Red" and the "Light Color" heading
+    },
+    time: {
+        display: WAIT_DISPLAY_MODES,
+        max: WAIT_MAX_CHOICES,
+    },
+    button: {
+        words: "flag", // "PRESSED" and "RELEASED"
+    },
+    color: {
+        names: "flag", // "Current Color: Teal" and the "WAIT FOR COLOR" heading
     },
 };
 
-const pick = (value, allowed, fallback) => (allowed.includes(value) ? value : fallback);
-const flag = (value, fallback) => (typeof value === "boolean" ? value : fallback);
+export const DEFAULT_DISPLAY_OPTIONS = {
+    position: { angle: "hidden", steps: "quarter", statusText: false, leaveOut: false },
+    stop: { words: false },
+    lights: { labels: false },
+    time: { display: "dots", max: 10 },
+    button: { words: false },
+    color: { names: false },
+};
+
+const isValid = (allowed, value) => (allowed === "flag" ? typeof value === "boolean" : allowed.includes(value));
 
 /**
  * Fill in missing values and drop unknown ones
@@ -34,17 +68,15 @@ const flag = (value, fallback) => (typeof value === "boolean" ? value : fallback
  */
 export const normalizeDisplayOptions = (options) => {
     const source = options && typeof options === "object" ? options : {};
-    const position = source.position && typeof source.position === "object" ? source.position : {};
-    const defaults = DEFAULT_DISPLAY_OPTIONS.position;
-
-    return {
-        position: {
-            angle: pick(position.angle, POSITION_ANGLE_MODES, defaults.angle),
-            steps: pick(position.steps, POSITION_DIAL_STEPS, defaults.steps),
-            statusText: flag(position.statusText, defaults.statusText),
-            leaveOut: flag(position.leaveOut, defaults.leaveOut),
-        },
-    };
+    const result = {};
+    Object.entries(SCHEMA).forEach(([group, keys]) => {
+        const raw = source[group] && typeof source[group] === "object" ? source[group] : {};
+        result[group] = {};
+        Object.entries(keys).forEach(([key, allowed]) => {
+            result[group][key] = isValid(allowed, raw[key]) ? raw[key] : DEFAULT_DISPLAY_OPTIONS[group][key];
+        });
+    });
+    return result;
 };
 
 /**
@@ -61,3 +93,12 @@ export const setDisplayOption = (options, group, key, value) => {
     if (!current[group] || !(key in current[group])) return current;
     return normalizeDisplayOptions({ ...current, [group]: { ...current[group], [key]: value } });
 };
+
+/**
+ * One group's options, with defaults if the context isn't loaded yet
+ *
+ * @param {Object} options - Display options from the customization context
+ * @param {string} group - Group key
+ * @returns {Object} That group's options
+ */
+export const displayGroup = (options, group) => options?.[group] || DEFAULT_DISPLAY_OPTIONS[group];

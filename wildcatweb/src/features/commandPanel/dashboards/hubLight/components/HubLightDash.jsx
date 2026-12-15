@@ -1,12 +1,16 @@
 /**
  * @file HubLightDash.jsx
  * @description Hub light step (#37): light the hub button in a color, or turn
- * it off. Laid out like the color sensor dashboard.
+ * it off. Laid out like the color sensor dashboard. The headings and the
+ * color name show only if Settings > Actions > Hub Lights turns them on: the
+ * hub picture already shows the color.
  */
 
 import React, { memo } from "react";
 import HubPicture from "./HubPicture";
 import { LIGHT_OPTIONS, getLightOption } from "../utils/lightColors";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/HubLight.module.css";
 
 /** Off circle: a slashed ring */
@@ -42,19 +46,23 @@ const OffIcon = () => (
 export const HubLightDash = ({ onUpdate, configuration }) => {
     const selected = configuration?.color;
     const shown = getLightOption(selected);
+    const { displayOptions } = useCustomization();
+    const showLabels = displayGroup(displayOptions, "lights").labels;
 
     return (
         <div className={styles.hubLightDash}>
-            <div className={styles.dashLabel}>Hub Light</div>
-            <div className={styles.preview}>
+            {showLabels && <div className={styles.dashLabel}>Hub Light</div>}
+            <div className={`${styles.preview} ${showLabels ? "" : styles.previewCompact}`}>
                 <HubPicture color={selected || "off"} />
-                <div className={styles.previewText}>
-                    <span>Hub Light:</span>
-                    <span className={styles.previewValue}>{selected ? shown.label : "Pick a color"}</span>
-                </div>
+                {showLabels && (
+                    <div className={styles.previewText}>
+                        <span>Hub Light:</span>
+                        <span className={styles.previewValue}>{selected ? shown.label : "Pick a color"}</span>
+                    </div>
+                )}
             </div>
 
-            <div className={styles.paletteLabel}>Light Color</div>
+            {showLabels && <div className={styles.paletteLabel}>Light Color</div>}
             <div className={styles.colorCircles}>
                 {LIGHT_OPTIONS.map((option) => {
                     const isOn = selected === option.value;

@@ -1,13 +1,16 @@
 /**
  * @file MotorStopDash.jsx
  * @description Stop step (#36). One bar per motor: STOP stops that motor,
- * KEEP GOING leaves it running.
+ * KEEP GOING leaves it running. The words show only if Settings > Actions >
+ * Stop turns them on: a solid red bar and a dashed outline already say it.
  */
 
 import React, { memo } from "react";
 import { CircleStop } from "lucide-react";
 import { useMotorPorts } from "./useMotorPorts";
 import { MotorRowHeader, MotorFace, MotorDashMessage } from "./DirectionDash";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/DirectionDash.module.css";
 
 /**
@@ -18,6 +21,8 @@ import styles from "../styles/DirectionDash.module.css";
  */
 export const MotorStopDash = ({ onUpdate, configuration }) => {
     const { isConnected, rows, setPortConfig, dismiss } = useMotorPorts(configuration, onUpdate);
+    const { displayOptions } = useCustomization();
+    const showWords = displayGroup(displayOptions, "stop").words;
 
     if (!isConnected || rows.length === 0) {
         return (
@@ -55,12 +60,13 @@ export const MotorStopDash = ({ onUpdate, configuration }) => {
                                     disabled={disconnected}
                                     aria-pressed={isStop}
                                     aria-label={`Stop motor ${port}`}
+                                    title={isStop ? "Stop" : "Keep going"}
                                 >
                                     <CircleStop
                                         className={styles.barIcon}
                                         aria-hidden="true"
                                     />
-                                    <span className={styles.stopText}>{isStop ? "Stop" : "Keep going"}</span>
+                                    {showWords && <span className={styles.stopText}>{isStop ? "Stop" : "Keep going"}</span>}
                                 </button>
                             </div>
                         </div>

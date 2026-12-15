@@ -23,9 +23,9 @@ describe("displayOptions", () => {
             position: { angle: "fraction", steps: "eighth", statusText: true, leaveOut: true, extra: 1 },
             other: {},
         });
-        expect(result).toEqual({
-            position: { angle: "fraction", steps: "eighth", statusText: true, leaveOut: true },
-        });
+        expect(result.position).toEqual({ angle: "fraction", steps: "eighth", statusText: true, leaveOut: true });
+        expect(result.other).toBeUndefined();
+        expect(result.stop).toEqual(DEFAULT_DISPLAY_OPTIONS.stop);
     });
 
     it("sets one value and ignores invalid ones", () => {
@@ -35,5 +35,19 @@ describe("displayOptions", () => {
         expect(setDisplayOption(degrees, "position", "angle", "nope").position.angle).toBe("hidden");
         expect(setDisplayOption(degrees, "position", "missing", true)).toEqual(degrees);
         expect(setDisplayOption(degrees, "missing", "angle", "degrees")).toEqual(degrees);
+    });
+
+    it("defaults to less for Stop, Lights and the sense steps", () => {
+        expect(DEFAULT_DISPLAY_OPTIONS.stop).toEqual({ words: false });
+        expect(DEFAULT_DISPLAY_OPTIONS.lights).toEqual({ labels: false });
+        expect(DEFAULT_DISPLAY_OPTIONS.time).toEqual({ display: "dots", max: 10 });
+        expect(DEFAULT_DISPLAY_OPTIONS.button).toEqual({ words: false });
+        expect(DEFAULT_DISPLAY_OPTIONS.color).toEqual({ names: false });
+    });
+
+    it("checks number choices too", () => {
+        expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "time", "max", 60).time.max).toBe(60);
+        expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "time", "max", 30).time.max).toBe(10);
+        expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "stop", "words", true).stop.words).toBe(true);
     });
 });
