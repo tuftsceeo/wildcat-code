@@ -346,6 +346,23 @@ Screenshots: `notes/screenshots-display/14-button-choices.png`, `15-auto-wait-su
 | 12.14 | Hear the sounds with headphones | Boing and finish tune are short and not too loud at default volume | not run | Needs a person |
 | 12.15 | Regression | All earlier scripts | pass: 96 checks, 9 scripts, no console errors | Scripts updated for the new defaults (button words on, PORT always shown) |
 
+## 13. Design review feedback round: branch `features-council-picks` (2026-12-15)
+
+Plan: `notes/design-review-plan.md`, Groups A–I. The paused `features-sight-words` edits named in the plan's Setup were not available in this session (no local or remote branch), so that work is rebuilt in Groups B and C.
+
+### Group A: "More below" fade
+
+Screenshots: `notes/screenshots-display/17a-more-below-top.png`, `17b-more-below-bottom.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.A1 | Each of the 8 tabs at the top, 1280×800, 1024×768, 768×1024 | Fade and ⌄ only on tabs with more content below (Reading and Language never) | pass (sim, 24 tab views) | Measured on the scrolling `.settingsContent` div, not the wrapper |
+| 13.A2 | Scroll to the bottom of each scrollable tab | Fade and ⌄ hidden | pass (sim) | Was always shown |
+| 13.A3 | Scroll back up from the bottom | Fade and ⌄ come back | pass (sim) | 58 checks for A1–A3, no console errors |
+| 13.A4 | Content grows in place: Actions at 768×1024 (fits with all off), turn on all 6 switches | Hint appears once the new options overflow | pass (sim) | ResizeObserver on the content |
+| 13.A5 | Change tab while scrolled to the bottom | New tab opens at the top, hint rechecked | pass (sim) | New: the shared scroll position used to carry over between tabs |
+| 13.A6 | Jest, build, hardcoded colors | 103/103 pass; no new build warnings (72 lines before and after); no hex, `white`, `black` or `rgba(` added | pass | |
+
 ## Anything else noticed
 
 - Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel. Below 4.5:1 in all themes and below 3:1 in Modern and Pastel. Not changed: it is the "not chosen" look, a design decision.
