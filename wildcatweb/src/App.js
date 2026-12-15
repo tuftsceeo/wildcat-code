@@ -571,10 +571,11 @@ function AppContent() {
         setSlotData((prevData) => {
             const newData = [...prevData];
             // An action keeps the pause length set from the Run Menu
+            // (0 = pause deleted from this step)
+            const oldPause = prevData[currSlotNumber]?.autoWaitSeconds;
             const keptPause =
-                slotConfig?.type === "action" &&
-                prevData[currSlotNumber]?.autoWaitSeconds
-                    ? { autoWaitSeconds: prevData[currSlotNumber].autoWaitSeconds }
+                slotConfig?.type === "action" && oldPause !== undefined && oldPause !== null
+                    ? { autoWaitSeconds: oldPause }
                     : {};
             newData[currSlotNumber] = {
                 ...slotConfig,

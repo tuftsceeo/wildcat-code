@@ -1,8 +1,8 @@
 /**
  * @file SenseSettings.jsx
  * @description Sense settings tab: teachers choose which sense steps students
- * can add (Wait, Button, Color), what text each shows, and whether the robot
- * waits 1 second after each action. Turning a step off doesn't change saved
+ * can add (Wait, Button, Color) and the longest wait. The pause after each
+ * action is on the Actions tab. Turning a step off doesn't change saved
  * programs; it only hides the option for new steps. Laid out like the
  * Actions tab.
  */
@@ -67,7 +67,7 @@ export const SwitchRow = ({ id, name, hint, isOn, lockText, onToggle, children }
 };
 
 const SenseSettings = () => {
-    const { senseOptions, setSenseOptions, autoWait, setAutoWait } = useCustomization();
+    const { senseOptions, setSenseOptions } = useCustomization();
 
     return (
         <div className={styles.container}>
@@ -99,16 +99,6 @@ const SenseSettings = () => {
                 })}
             </div>
 
-            <div className={styles.sectionTitle}>Pacing</div>
-            <div className={styles.optionList}>
-                <SwitchRow
-                    id="auto-wait"
-                    name="Wait 1 second after each action"
-                    hint="The robot pauses after every action step, so students can see each one happen. Not added when the next step is already a Wait."
-                    isOn={autoWait}
-                    onToggle={() => setAutoWait(!autoWait)}
-                />
-            </div>
         </div>
     );
 };

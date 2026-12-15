@@ -196,6 +196,7 @@ export const RunMenu = ({
         simplifyColors,
         endOfRun,
         autoWait,
+        autoWaitDefault,
     } = useCustomization();
 
     // Get mission context
@@ -227,6 +228,7 @@ export const RunMenu = ({
                 simplifyColors,
                 endOfRun,
                 autoWait,
+                autoWaitDefault,
             });
 
             if (DEBUG_RUN_MENU) {
@@ -283,6 +285,7 @@ export const RunMenu = ({
         simplifyColors,
         endOfRun,
         autoWait,
+        autoWaitDefault,
         ble,
         isMissionMode,
         currentMission,
@@ -897,11 +900,13 @@ export const RunMenu = ({
     /**
      * Change the auto-wait pause after one action step (Undo can take it back)
      * @param {number} index - The action step
-     * @param {number} seconds - New pause length
+     * @param {number|null} seconds - New pause length; 0 deletes the pause;
+     *   null goes back to the Settings default
      */
     const setPauseSeconds = (index, seconds) => {
         const newSlotData = [...slotData];
-        newSlotData[index] = { ...newSlotData[index], autoWaitSeconds: seconds };
+        const { autoWaitSeconds: _old, ...step } = newSlotData[index];
+        newSlotData[index] = seconds === null ? step : { ...step, autoWaitSeconds: seconds };
         window.dispatchEvent(
             new CustomEvent("updateSlotData", {
                 detail: { slotData: newSlotData },
@@ -1069,8 +1074,9 @@ export const RunMenu = ({
                 </div>
             );
 
-            // Settings > Sense > auto-wait: the pause after this action,
-            // drawn as an indented WAIT row (not a step)
+            // Settings > Actions > auto-wait: the pause after this action,
+            // drawn as an indented WAIT row (not a step), or a faint
+            // "+ WAIT" when it was deleted from this step
             const showPause =
                 autoWait &&
                 slot?.type === "action" &&
@@ -1081,7 +1087,7 @@ export const RunMenu = ({
                     {stepWrapper}
                     <AutoWaitSubStep
                         stepNumber={i + 1}
-                        seconds={autoWaitSeconds(slot)}
+                        seconds={autoWaitSeconds(slot, autoWaitDefault)}
                         onChange={(seconds) => setPauseSeconds(i, seconds)}
                         disabled={isRunning || isMissionMode}
                     />

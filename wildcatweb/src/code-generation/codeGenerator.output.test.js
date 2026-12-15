@@ -2,7 +2,7 @@
  * Characterization tests: the generated Python for sample programs must not
  * change unless a change is intended. Update snapshots only on purpose.
  */
-import { generatePythonCode, generateSlotCode } from "./codeGenerator";
+import { generatePythonCode, generateSlotCode, autoWaitSeconds } from "./codeGenerator";
 
 const MOTOR = 0x30;
 const FORCE = 0x3c;
@@ -228,7 +228,7 @@ describe("End of run", () => {
     });
 });
 
-describe("Auto-wait: 1 second after each action (Settings > Sense)", () => {
+describe("Auto-wait: a pause after each action (Settings > Actions)", () => {
     const speed = { type: "action", subtype: "motor", configuration: [{ port: "A", speed: 500 }] };
     const stopA = { type: "action", subtype: "motorStop", configuration: [{ port: "A", stop: true }] };
     const light = { type: "action", subtype: "lights", configuration: { color: "red" } };
@@ -245,7 +245,7 @@ describe("Auto-wait: 1 second after each action (Settings > Sense)", () => {
         expect(pauses(code)).toBe(3);
         const lines = code.split("\n").map((line) => line.trim());
         const run = lines.indexOf("motor.run(port.A, 500)");
-        expect(lines.slice(run + 1, run + 3)).toEqual(["# Auto-wait: 1 second after each action", "await runloop.sleep_ms(1000)"]);
+        expect(lines.slice(run + 1, run + 3)).toEqual(["# Auto-wait: 1 second after this action", "await runloop.sleep_ms(1000)"]);
     });
 
     it("skips the pause when the next step is already a Wait, and never adds one after a sense step", () => {
@@ -266,7 +266,35 @@ describe("Auto-wait: 1 second after each action (Settings > Sense)", () => {
         expect(lines.slice(run + 1, run + 3)).toEqual(["# Auto-wait: 3 seconds after this action", "await runloop.sleep_ms(3000)"]);
         expect(generateSlotCode(longer, portStates, { autoWait: true })).toContain("await runloop.sleep_ms(3000)");
         expect(generateSlotCode(longer, portStates)).toContain("await runloop.sleep_ms(500)");
-        // bad values fall back to 1 second
-        expect(generatePythonCode([{ ...speed, autoWaitSeconds: 0 }, end], portStates, { autoWait: true })).toContain("sleep_ms(1000)");
+        // bad values fall back to the default
+        expect(generatePythonCode([{ ...speed, autoWaitSeconds: -2 }, end], portStates, { autoWait: true })).toContain("sleep_ms(1000)");
+        expect(generatePythonCode([{ ...speed, autoWaitSeconds: 1.5 }, end], portStates, { autoWait: true })).toContain("sleep_ms(1000)");
+    });
+
+    it("a deleted pause (autoWaitSeconds 0) adds nothing in Play, and Test does not wait", () => {
+        const none = { ...speed, autoWaitSeconds: 0 };
+        const code = generatePythonCode([none, stopA, end], portStates, { autoWait: true, autoWaitDefault: 2 });
+        const lines = code.split("\n").map((line) => line.trim());
+        const run = lines.indexOf("motor.run(port.A, 500)");
+        expect(lines[run + 1]).not.toMatch(/Auto-wait|sleep_ms/);
+        expect(code.match(/sleep_ms\(/g)).toHaveLength(1); // after Stop only
+        expect(generateSlotCode(none, portStates, { autoWait: true })).toContain("await runloop.sleep_ms(0)");
+    });
+
+    it("uses the Settings default (2 seconds) when the step has no pause of its own", () => {
+        const lines = generatePythonCode([speed, stopA, end], portStates, { autoWait: true, autoWaitDefault: 2 }).split("\n").map((line) => line.trim());
+        const run = lines.indexOf("motor.run(port.A, 500)");
+        expect(lines.slice(run + 1, run + 3)).toEqual(["# Auto-wait: 2 seconds after this action", "await runloop.sleep_ms(2000)"]);
+        expect(generateSlotCode(speed, portStates, { autoWait: true, autoWaitDefault: 2 })).toContain("await runloop.sleep_ms(2000)");
+        // an invalid default falls back to 1 second
+        expect(generateSlotCode(speed, portStates, { autoWait: true, autoWaitDefault: 7 })).toContain("await runloop.sleep_ms(1000)");
+    });
+
+    it("a step's own pause wins over the default", () => {
+        const own = { ...speed, autoWaitSeconds: 4 };
+        expect(generatePythonCode([own, end], portStates, { autoWait: true, autoWaitDefault: 2 })).toContain("await runloop.sleep_ms(4000)");
+        expect(autoWaitSeconds(own, 2)).toBe(4);
+        expect(autoWaitSeconds(speed, 3)).toBe(3);
+        expect(autoWaitSeconds({ ...speed, autoWaitSeconds: 0 }, 3)).toBe(0);
     });
 });

@@ -75,7 +75,7 @@ const CodeTrack = ({
     const isStopStep = slotData[currSlotNumber]?.type === "special";
 
     const { ble, isConnected, portStates } = useBLE();
-    const { simplifyColors, autoWait } = useCustomization();
+    const { simplifyColors, autoWait, autoWaitDefault } = useCustomization();
 
     /**
      * Navigate to a target slot, routing through onNavigateToStep when provided
@@ -198,6 +198,7 @@ const CodeTrack = ({
             const code = generateSlotCode(currentInstruction, portStates, {
                 simplifyColors,
                 autoWait,
+                autoWaitDefault,
             });
             console.log("Generated Python Code for current slot:", code);
 

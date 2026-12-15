@@ -449,6 +449,7 @@ export const CommandPanel = ({
             const code = generateSlotCode(tempInstruction, portStates, {
                 simplifyColors,
                 autoWait,
+                autoWaitDefault,
             });
             console.log("CommandPanel: Generated Python Code for test:", code);
 
@@ -746,7 +747,7 @@ export const CommandPanel = ({
     };
 
     // Get voice settings from context
-    const { language, voice, volume, actionOptions, senseOptions, simplifyColors, autoWait } =
+    const { language, voice, volume, actionOptions, senseOptions, simplifyColors, autoWait, autoWaitDefault } =
         useCustomization();
 
     // Subtypes the Actions and Sense settings allow (plus the one already chosen)

@@ -9,6 +9,7 @@ import { AVAILABLE_LANGUAGES, COMPLEXITY_LEVELS } from "../translations/loader";
 import { DEFAULT_ACTION_OPTIONS, normalizeActionOptions } from "../features/settings/utils/actionOptions";
 import { DEFAULT_DISPLAY_OPTIONS, normalizeDisplayOptions } from "../features/settings/utils/displayOptions";
 import { DEFAULT_SENSE_OPTIONS, normalizeSenseOptions } from "../features/settings/utils/senseOptions";
+import { AUTO_WAIT_DEFAULTS } from "../code-generation/codeGenerator";
 
 // Create context
 const CustomizationContext = createContext();
@@ -98,8 +99,9 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const [endOfRun, setEndOfRunState] = useState("stay");
     const [displayOptions, setDisplayOptionsState] = useState(DEFAULT_DISPLAY_OPTIONS);
     const [senseOptions, setSenseOptionsState] = useState(DEFAULT_SENSE_OPTIONS);
-    // Wait 1 second after each action step (Play and Test)
+    // Pause after each action step (Play and Test), and its default length
     const [autoWait, setAutoWaitState] = useState(false);
+    const [autoWaitDefault, setAutoWaitDefaultState] = useState(1);
     // Voice tab: read each step aloud when it is chosen. null = automatic
     // (on at the Icon only reading level); true / false = the teacher's choice
     const [readAloud, setReadAloudState] = useState(null);
@@ -114,6 +116,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const setDisplayOptions = (value) => setDisplayOptionsState(normalizeDisplayOptions(value));
     const setSenseOptions = (value) => setSenseOptionsState(normalizeSenseOptions(value));
     const setAutoWait = (value) => setAutoWaitState(value === true);
+    const setAutoWaitDefault = (value) => setAutoWaitDefaultState(AUTO_WAIT_DEFAULTS.includes(value) ? value : 1);
     const setReadAloud = (value) => setReadAloudState(typeof value === "boolean" ? value : null);
     const setFunSounds = (value) => setFunSoundsState(value !== false);
 
@@ -162,6 +165,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 setDisplayOptions(parsed.displayOptions);
                 setSenseOptions(parsed.senseOptions);
                 setAutoWait(parsed.autoWait);
+                setAutoWaitDefault(parsed.autoWaitDefault);
                 setReadAloud(parsed.readAloud);
                 setFunSounds(parsed.funSounds);
             }
@@ -197,6 +201,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 displayOptions,
                 senseOptions,
                 autoWait,
+                autoWaitDefault,
                 readAloud,
                 funSounds,
             };
@@ -228,6 +233,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         displayOptions,
         senseOptions,
         autoWait,
+        autoWaitDefault,
         readAloud,
         funSounds,
     ]);
@@ -335,6 +341,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setDisplayOptions(DEFAULT_DISPLAY_OPTIONS);
         setSenseOptions(DEFAULT_SENSE_OPTIONS);
         setAutoWait(false);
+        setAutoWaitDefault(1);
         setReadAloud(null);
         setFunSounds(true);
         setCustomColors({
@@ -415,6 +422,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setSenseOptions,
         autoWait,
         setAutoWait,
+        autoWaitDefault,
+        setAutoWaitDefault,
         readAloud,
         setReadAloud,
         // What read-aloud does now (automatic = on at the Icon only level)

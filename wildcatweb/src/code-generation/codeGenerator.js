@@ -420,22 +420,28 @@ export const AUTO_WAIT_MS = 1000;
 export const needsAutoWait = (slot, next) =>
     slot?.type === "action" && !(next?.type === "input" && next?.subtype === "time");
 
+/** Choices for Settings > Actions > the default pause length */
+export const AUTO_WAIT_DEFAULTS = [1, 2, 3];
+
 /**
- * Seconds of this step's auto-wait: 1 unless the pause was adjusted from the
- * Run Menu (stored on the step as autoWaitSeconds)
+ * Seconds of this step's auto-wait: the Settings default unless the pause was
+ * changed from the Run Menu (stored on the step as autoWaitSeconds). 0 means
+ * the pause was deleted from this step: no pause.
  *
  * @param {Object} slot - An action step
- * @returns {number} Whole seconds, at least 1
+ * @param {number} [defaultSeconds] - Settings > Actions default (1, 2 or 3)
+ * @returns {number} Whole seconds, 0 or more
  */
-export const autoWaitSeconds = (slot) => {
+export const autoWaitSeconds = (slot, defaultSeconds = AUTO_WAIT_MS / 1000) => {
     const seconds = Number(slot?.autoWaitSeconds);
-    return Number.isInteger(seconds) && seconds >= 1 ? seconds : AUTO_WAIT_MS / 1000;
+    if (slot?.autoWaitSeconds !== undefined && slot?.autoWaitSeconds !== null && Number.isInteger(seconds) && seconds >= 0) {
+        return seconds;
+    }
+    return AUTO_WAIT_DEFAULTS.includes(defaultSeconds) ? defaultSeconds : AUTO_WAIT_MS / 1000;
 };
 
 const autoWaitLines = (indent, seconds = 1) => [
-    seconds === 1
-        ? `${indent}# Auto-wait: 1 second after each action`
-        : `${indent}# Auto-wait: ${seconds} seconds after this action`,
+    `${indent}# Auto-wait: ${seconds} ${seconds === 1 ? "second" : "seconds"} after this action`,
     `${indent}await runloop.sleep_ms(${seconds * 1000})`,
 ];
 
@@ -458,8 +464,9 @@ const generatePythonCode = (slots, portStates = {}, options = {}) => {
             code.push(`${INDENT}# ORBITSlot_${index + 1}`);
             code.push(`${INDENT}print("ORBITSlot_${index + 1}")`);
             code.push(...slotCode);
-            if (options.autoWait && needsAutoWait(slot, slots[index + 1])) {
-                code.push(...autoWaitLines(INDENT, autoWaitSeconds(slot)));
+            const pause = autoWaitSeconds(slot, options.autoWaitDefault);
+            if (options.autoWait && pause > 0 && needsAutoWait(slot, slots[index + 1])) {
+                code.push(...autoWaitLines(INDENT, pause));
             }
         }
     });
@@ -495,8 +502,9 @@ const generateSlotCode = (slot, portStates = {}, options = {}) => {
     ];
     if (slot.type === "action") {
         // A tested action runs briefly before the program ends; with the
-        // auto-wait on it runs for the same second it would in Play
-        code.push(`${INDENT}await runloop.sleep_ms(${options.autoWait ? autoWaitSeconds(slot) * 1000 : 500})`);
+        // auto-wait on it runs for its pause, as in Play (0 if deleted)
+        const ms = options.autoWait ? autoWaitSeconds(slot, options.autoWaitDefault) * 1000 : 500;
+        code.push(`${INDENT}await runloop.sleep_ms(${ms})`);
     }
     code.push("");
     code.push("runloop.run(main())");

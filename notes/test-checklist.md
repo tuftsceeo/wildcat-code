@@ -443,6 +443,30 @@ Default change: a fresh install now starts at the Intermediate preset (words for
 | 13.E15 | Open questions from `notes/reading-presets-plan.md` | — | open: design decision | Beginner wait (dots only, or dots + "3 seconds"); whether Advanced and Complex drop icons beyond the description panel; Longest wait and Dial steps kept out of the presets for now |
 | 13.E16 | Robot: Icon level, Wait 3 + Clockwise A; then Complex | Runs the same at both levels; only words change | user to run | |
 
+### Group F: delays
+
+Screenshots: `notes/screenshots-display/23a-pause-open-1280.png`, `23b-pause-deleted-1280.png`, `23c-actions-pacing-1280.png`, `23d-pause-open-768.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.F1 | Settings: Sense and Actions tabs | "Wait after each action" is on Actions under Pacing; gone from Sense | pass (sim) | Renamed from "Wait 1 second after each action" |
+| 13.F2 | Pause length (1, 2, 3 seconds) | Shows under the switch when on; saved as `autoWaitDefault`; hidden when off | pass (sim) | Old saved settings with no value use 1 second |
+| 13.F3 | Default 2 s: Run Menu row and Play | "WAIT 2"; Play has `# Auto-wait: 2 seconds after this action` + `sleep_ms(2000)` | pass (sim) | The comment now always says "after this action" |
+| 13.F4 | Change the default to 3 | Pauses with no value of their own follow it | pass (sim) | A pause changed with − / + keeps its own value |
+| 13.F5 | Open the WAIT box | ✕ in the top-right corner (`Delete the pause after step 1`); − stops at 1 | pass (sim) | ✕ is about 32 × 22 px, below a 44 px touch target |
+| 13.F6 | ✕ | WAIT row replaced by a faint "+ WAIT"; focus moves to it; Play has no pause after that step | pass (sim) | Saved as `autoWaitSeconds: 0` |
+| 13.F7 | Step arrows and NEXT | Skip the pause and the "+ WAIT" | pass (sim) | Not a step: unchanged |
+| 13.F8 | Undo after ✕ | Pause comes back with its old length | pass (sim) | Through the existing `updateSlotData` event |
+| 13.F9 | Edit and re-save the step | Pause stays deleted | pass (sim) | Fixed `App.js`: it kept a pause only when it was truthy, so 0 came back as the default |
+| 13.F10 | "+ WAIT" | Pause back at the Settings default; focus on the WAIT row | pass (sim) | Removes the step's own value |
+| 13.F11 | Test of a step with its pause deleted | `sleep_ms(0)` | pass (sim) | As planned: Test uses 0. The robot check (F14) shows whether the motor turns long enough to see |
+| 13.F12 | Contrast: ✕ and "+ WAIT", Modern, Pastel, Retro + HC; fits at 768 and 1024 | ≥ 4.5:1; box inside the Run Menu | pass | ✕ 7.28–16.67; "+ WAIT" 7.28–16.67. A 70% opacity try gave 3.51 in Pastel, so it is faint by gray color and no border instead |
+| 13.F13 | Jest, build, hardcoded colors | 115/115 (3 new pause tests: 0, default 2, own value wins); no new build warnings; none added | pass | 36 sim checks, no console errors |
+| 13.F14 | Robot: default 2 s; delete the pause after step 1; Play, then Test step 1 | 2 s pauses; none after step 1; Test with no pause is very short | user to run | |
+| 13.F15 | Delete control size and icon | — | open: design decision | The feedback left trash can vs ✕ open; the plan chose ✕. Make it bigger? |
+
+Also fixed in passing: the Actions tab subtitle was printed twice.
+
 ## Anything else noticed
 
 - **Large text mode: all spacing tokens are invalid.** `body.large-text` defines `--spacing-*` as `calc(… * var(--spacing-scale-factor))`, and `--spacing-scale-factor` is never defined (`--font-scale-factor` is defined only under the dyslexia font; `tokens.css` notes large text is unfinished). So every gap and padding collapses in large text. Since Group C, the Clockwise and Counterclockwise bars are flat there (24 px each): their heights use `--spacing-5`. Defining `--spacing-scale-factor: var(--scale-factor)` brings spacing back, but large-text spacing is about double, so the bars become 78–250 px tall. Left for when large text is finished.

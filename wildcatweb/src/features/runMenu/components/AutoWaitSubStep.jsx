@@ -1,13 +1,15 @@
 /**
  * @file AutoWaitSubStep.jsx
- * @description The pause after an action step when Settings > Sense > "Wait
+ * @description The pause after an action step when Settings > Actions > "Wait
  * after each action" is on. Drawn in the Run Menu as a small indented WAIT
- * row joined to its step. Tapping it opens − / + to change that one pause.
- * It is not a step: NEXT and the step arrows go past it.
+ * row joined to its step. Tapping it opens − / + to change that one pause,
+ * and ✕ to delete it (0 seconds: no pause). A deleted pause leaves a faint
+ * "+ WAIT" that brings back the default. It is not a step: NEXT and the step
+ * arrows go past it.
  */
 
-import React, { useState } from "react";
-import { Timer, Minus, Plus, Check } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { Timer, Minus, Plus, Check, X } from "lucide-react";
 import { useCustomization } from "../../../context/CustomizationContext";
 import { displayGroup } from "../../settings/utils/displayOptions";
 import styles from "../styles/AutoWaitSubStep.module.css";
@@ -18,23 +20,59 @@ const MAX_DOTS = 10;
  * @component
  * @param {Object} props
  * @param {number} props.stepNumber - The action step's number (1-based)
- * @param {number} props.seconds - Length of this pause
- * @param {Function} props.onChange - Called with the new number of seconds
+ * @param {number} props.seconds - Length of this pause; 0 = deleted
+ * @param {Function} props.onChange - Called with the new number of seconds,
+ *   0 to delete the pause, or null to bring back the default
  * @param {boolean} [props.disabled] - No changes (running, or a mission)
  */
 const AutoWaitSubStep = ({ stepNumber, seconds, onChange, disabled = false }) => {
     const [open, setOpen] = useState(false);
+    // After delete or add, keep the keyboard focus on what replaced the button
+    const focusAfter = useRef(null);
+    const toggleRef = useRef(null);
+    const addRef = useRef(null);
+    useEffect(() => {
+        if (focusAfter.current === "add") addRef.current?.focus();
+        if (focusAfter.current === "toggle") toggleRef.current?.focus();
+        focusAfter.current = null;
+    }, [seconds]);
     const { displayOptions } = useCustomization();
     const { display, max } = displayGroup(displayOptions, "time");
     const unit = seconds === 1 ? "second" : "seconds";
     const showDots = display === "dots" && seconds <= MAX_DOTS;
     const isOpen = open && !disabled;
 
+    if (seconds === 0) {
+        // Deleted: a faint spot to add it back (nothing at all while running)
+        if (disabled) return null;
+        return (
+            <div className={styles.subStep}>
+                <span className={`${styles.connector} ${styles.connectorFaint}`} aria-hidden="true" />
+                <button
+                    ref={addRef}
+                    type="button"
+                    className={styles.addButton}
+                    onClick={() => {
+                        focusAfter.current = "toggle";
+                        setOpen(false);
+                        onChange(null);
+                    }}
+                    aria-label={`Add a pause after step ${stepNumber}`}
+                >
+                    <Plus className={styles.icon} aria-hidden="true" />
+                    <span className={styles.word}>WAIT</span>
+                </button>
+            </div>
+        );
+    }
+
     return (
         <div className={styles.subStep}>
             <span className={styles.connector} aria-hidden="true" />
             <div className={`${styles.box} ${isOpen ? styles.boxOpen : ""}`}>
+                <div className={styles.header}>
                 <button
+                    ref={toggleRef}
                     type="button"
                     className={styles.toggle}
                     onClick={() => setOpen(!open)}
@@ -47,6 +85,21 @@ const AutoWaitSubStep = ({ stepNumber, seconds, onChange, disabled = false }) =>
                     <span className={styles.number}>{seconds}</span>
                     {isOpen && <Check className={styles.icon} aria-hidden="true" />}
                 </button>
+                {isOpen && (
+                    <button
+                        type="button"
+                        className={styles.deleteButton}
+                        onClick={() => {
+                            focusAfter.current = "add";
+                            setOpen(false);
+                            onChange(0);
+                        }}
+                        aria-label={`Delete the pause after step ${stepNumber}`}
+                    >
+                        <X className={styles.icon} aria-hidden="true" />
+                    </button>
+                )}
+                </div>
 
                 {isOpen && (
                     <div className={styles.adjust}>

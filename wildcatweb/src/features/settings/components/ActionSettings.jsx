@@ -1,8 +1,9 @@
 /**
  * @file ActionSettings.jsx
  * @description Actions settings tab: teachers choose which action steps
- * students can add (#36, #37, #38). Turning an option off doesn't change
- * saved programs; it only hides the option for new steps.
+ * students can add (#36, #37, #38), and the pause after each action.
+ * Turning an option off doesn't change saved programs; it only hides the
+ * option for new steps.
  */
 
 import React from "react";
@@ -14,7 +15,9 @@ import {
     getActionOptionLock,
     toggleActionOption,
 } from "../utils/actionOptions";
-import StepDisplayOptions, { STEP_DISPLAY_CONTROLS } from "./StepDisplayOptions";
+import { AUTO_WAIT_DEFAULTS } from "../../../code-generation/codeGenerator";
+import StepDisplayOptions, { STEP_DISPLAY_CONTROLS, Segmented } from "./StepDisplayOptions";
+import { SwitchRow } from "./SenseSettings";
 import styles from "../styles/ActionSettings.module.css";
 
 // Name and description for each option, in tab order
@@ -51,7 +54,8 @@ const getLockText = (options, reason) => {
 };
 
 const ActionSettings = () => {
-    const { actionOptions, setActionOptions } = useCustomization();
+    const { actionOptions, setActionOptions, autoWait, setAutoWait, autoWaitDefault, setAutoWaitDefault } =
+        useCustomization();
 
     return (
         <div className={styles.container}>
@@ -118,6 +122,32 @@ const ActionSettings = () => {
                         </div>
                     );
                 })}
+            </div>
+
+            <div className={styles.sectionTitle}>Pacing</div>
+            <div className={styles.optionList}>
+                <SwitchRow
+                    id="auto-wait"
+                    name="Wait after each action"
+                    hint="The robot pauses after every action step, so students can see each one happen. Not added when the next step is already a Wait. Students can change or delete one pause in the Run Menu."
+                    isOn={autoWait}
+                    onToggle={() => setAutoWait(!autoWait)}
+                >
+                    {autoWait && (
+                        <div className={styles.subOptions}>
+                            <Segmented
+                                name="auto-wait-default"
+                                legend="Pause length"
+                                choices={AUTO_WAIT_DEFAULTS.map((seconds) => ({
+                                    value: seconds,
+                                    label: `${seconds} ${seconds === 1 ? "second" : "seconds"}`,
+                                }))}
+                                value={autoWaitDefault}
+                                onChange={setAutoWaitDefault}
+                            />
+                        </div>
+                    )}
+                </SwitchRow>
             </div>
         </div>
     );

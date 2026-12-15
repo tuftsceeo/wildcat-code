@@ -31,6 +31,12 @@
     border-color: var(--button-selected-border);
 }
 
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .toggle {
     display: flex;
     align-items: center;
@@ -48,7 +54,52 @@
     cursor: default;
 }
 
+/* ✕ in the corner of the opened box: delete this pause */
+.deleteButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--color-gray-extreme);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    cursor: pointer;
+}
+
+.deleteButton:hover {
+    color: var(--panel-text);
+}
+
+/* A deleted pause: faint "+ WAIT" to add it back */
+.addButton {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    margin-top: var(--spacing-1);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    background: none;
+    border: var(--border-width-thin) dashed transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-gray-extreme);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+/* Faint by color and no border (not opacity: that drops below 4.5:1) */
+.addButton:hover,
+.addButton:focus-visible {
+    color: var(--panel-text);
+    border-color: var(--panel-border);
+}
+
+.connectorFaint {
+    border-color: var(--color-gray-faint);
+}
+
 .toggle:focus-visible,
+.addButton:focus-visible,
+.deleteButton:focus-visible,
 .adjustButton:focus-visible {
     outline: var(--border-width-standard) solid var(--panel-border);
     outline-offset: 2px;
