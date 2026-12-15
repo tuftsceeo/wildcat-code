@@ -2,8 +2,12 @@
  * @file PositionDash.jsx
  * @description Motor position step (#38). Each motor gets a dial: drag it, or
  * use the arrow keys, to pick an angle from the motor's 0 mark (snaps to 45
- * degrees). A motor joins the step once its dial is set; ✕ leaves it out.
+ * or 90 degrees). A motor joins the step once its dial is set; ✕ leaves it out.
  * "No change" means the motor is already there after an earlier Position step.
+ *
+ * Settings > Actions > Motor Position decides what text shows: the angle
+ * (hidden, fraction or degrees), the dial step (quarter or eighth turns), the
+ * "Turn the dial" / "No change" line and the ✕ button. Less is the default.
  */
 
 import React, { memo, useRef } from "react";
@@ -11,7 +15,10 @@ import { X } from "lucide-react";
 import { useMotorPorts } from "./useMotorPorts";
 import { MotorRowHeader, MotorDashMessage } from "./DirectionDash";
 import { PositionDial } from "./PositionDial";
-import { POSITION_STEP, toSignedPosition, formatPosition, priorPosition } from "../utils/positionUtils";
+import { PositionAngle } from "./PositionAngle";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { DEFAULT_DISPLAY_OPTIONS } from "../../../../settings/utils/displayOptions";
+import { DIAL_STEP_DEGREES, toSignedPosition, priorPosition } from "../utils/positionUtils";
 import styles from "../styles/PositionDash.module.css";
 import directionStyles from "../styles/DirectionDash.module.css";
 
@@ -27,15 +34,16 @@ const pointerAngle = (event) => {
     return (Math.atan2(dx, -dy) * 180) / Math.PI;
 };
 
-const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss }) => {
+const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss, display }) => {
     const dragging = useRef(false);
+    const step = DIAL_STEP_DEGREES[display.steps] || DIAL_STEP_DEGREES.eighth;
     const included = !!config && typeof config.position === "number";
     const shown = included ? toSignedPosition(config.position) : prior ?? 0;
     const changed = included && shown !== prior;
 
     const setAngle = (degrees) => {
         if (disconnected) return;
-        setPortConfig(port, { port, position: toSignedPosition(degrees) });
+        setPortConfig(port, { port, position: toSignedPosition(degrees, step) });
     };
 
     const onPointerDown = (event) => {
@@ -53,10 +61,10 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
     const onKeyDown = (event) => {
         if (event.key === "ArrowRight" || event.key === "ArrowUp") {
             event.preventDefault();
-            setAngle(shown + POSITION_STEP);
+            setAngle(shown + step);
         } else if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
             event.preventDefault();
-            setAngle(shown - POSITION_STEP);
+            setAngle(shown - step);
         } else if (event.key === "Home") {
             event.preventDefault();
             setAngle(0);
@@ -67,8 +75,14 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
         ? `Not moved by this step${prior !== null ? `, stays at ${angleWords(prior)}` : ""}`
         : `${changed ? "" : "No change, "}${angleWords(shown)}`;
 
-    let status = "Turn the dial";
-    if (included) status = changed ? formatPosition(shown) : "No change";
+    // The line under the dial: the angle once it changes, and (if turned on)
+    // "Turn the dial" or "No change"
+    let status = null;
+    if (changed) {
+        if (display.angle !== "hidden") status = <PositionAngle position={shown} mode={display.angle} />;
+    } else if (display.statusText) {
+        status = included ? "No change" : "Turn the dial";
+    }
 
     return (
         <div
@@ -81,7 +95,7 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
                     disconnected={disconnected}
                     onDismiss={dismiss}
                 />
-                {included && !disconnected && (
+                {display.leaveOut && included && !disconnected && (
                     <button
                         type="button"
                         className={styles.leaveOutButton}
@@ -97,7 +111,7 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
                 role="slider"
                 tabIndex={disconnected ? -1 : 0}
                 aria-label={`Motor ${port} position`}
-                aria-valuemin={-135}
+                aria-valuemin={step - 180}
                 aria-valuemax={180}
                 aria-valuenow={shown}
                 aria-valuetext={valueText}
@@ -113,11 +127,14 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
                     position={shown}
                     changed={changed}
                     wiggle={!included && !disconnected}
+                    step={step}
                 />
             </div>
-            <div className={`${styles.status} ${changed ? (shown < 0 ? styles.statusCcw : styles.statusCw) : ""}`}>
-                {status}
-            </div>
+            {status && (
+                <div className={`${styles.status} ${changed ? (shown < 0 ? styles.statusCcw : styles.statusCw) : ""}`}>
+                    {status}
+                </div>
+            )}
         </div>
     );
 };
@@ -132,6 +149,8 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
  */
 export const PositionDash = memo(({ onUpdate, configuration, slotData, currSlotNumber }) => {
     const { isConnected, rows, setPortConfig, dismiss } = useMotorPorts(configuration, onUpdate);
+    const { displayOptions } = useCustomization();
+    const display = displayOptions?.position || DEFAULT_DISPLAY_OPTIONS.position;
 
     if (!isConnected || rows.length === 0) {
         return (
@@ -152,6 +171,7 @@ export const PositionDash = memo(({ onUpdate, configuration, slotData, currSlotN
                     prior={priorPosition(slotData, currSlotNumber, port)}
                     setPortConfig={setPortConfig}
                     dismiss={dismiss}
+                    display={display}
                 />
             ))}
         </div>

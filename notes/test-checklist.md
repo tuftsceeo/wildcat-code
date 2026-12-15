@@ -242,6 +242,38 @@ script pressing TEST before saving). Screenshots in `notes/screenshots-branch3/`
 | 9.15 | On a hub: +180° | Motor goes to the spot opposite 0 | robot | |
 | 9.16 | On a hub: each End of run choice | Stay does nothing; Start returns to the start; 0 returns to the 0 mark | robot | Checks `motor.absolute_position` |
 
+## 10. Display options: branch `features-display-options` (2026-12-15)
+
+Step 1 of the hide-labels settings: sub-options under Motor Position in Settings > Actions.
+Less is the default: angle hidden, quarter-turn dial, no "Turn the dial" / "No change" line,
+no ✕ button. Hidden text stays in the dial's screen-reader words. Generated code is
+unchanged; the description panel follows the angle setting. Simulated hub at 1280×800: 19 of 19
+automated checks pass, plus 4 description checks, no console errors.
+Screenshots in `notes/screenshots-display/`.
+
+| # | Step | Expected | Result | Notes |
+|---|------|----------|--------|-------|
+| 10.1 | Actions tab, Motor Position on | Sub-options: Show the angle (Hidden), Dial steps (Quarter turns), two switches off | pass | |
+| 10.2 | Arrow keys in the angle group | Moves the choice (real radios) | pass | |
+| 10.3 | Pick Degrees, reload | Choice kept (`displayOptions` in localStorage) | pass | |
+| 10.4 | Turn Motor Position off | Sub-options hide | pass | |
+| 10.5 | Default dashboard | 4 tick marks, no status line, no ✕; aria-valuetext still in words | pass | |
+| 10.6 | Default: Arrow Right once | Quarter turn (+90); no text shown | pass | |
+| 10.7 | Default: click a dial at 60° | Snaps to the nearest quarter (+90) | pass | |
+| 10.8 | Default: middle panel | "MOTOR A" with no angle | pass | |
+| 10.9 | Fractions + eighths + both switches | 8 ticks, "Turn the dial", ✕ shown | pass | |
+| 10.10 | Fractions: +90, −45, 180 | "¼" ↻, "⅛" ↺, "½" ↻ | pass | Direction shown by an arrow, not a minus sign |
+| 10.11 | Fractions: middle panel | "MOTOR A TO ⅛", "MOTOR B TO ½" | pass | |
+| 10.12 | Status switch on, set to where it already is | "No change" | pass | |
+| 10.13 | Degrees: one step left | "−90°"; middle panel "MOTOR A TO −90°" | pass | |
+| 10.14 | Play code | `run_to_absolute_position(port.A, -90, 660, ...)` unchanged | pass | |
+| 10.15 | Retro, Modern, Pastel, high contrast, dyslexia | Tab and dials readable, nothing clipped | pass | Pastel yellow arrow and fraction are faint (same as the existing Pastel status color) |
+| 10.16 | Saved 45° step with Quarter turns | Shows at 45°; the next arrow press snaps to a quarter | hand | |
+| 10.17 | Description panel, Hidden | "Motor A turns to the chosen spot." (no numbers) | pass | |
+| 10.18 | Description panel, Fractions | "Motor A turns to ¼ turn clockwise."; es "gira a ¼ de vuelta en sentido horario."; 0 is "its 0 mark" | pass | |
+| 10.19 | Description panel, Degrees | "Motor A turns to the +90° mark." (unchanged) | pass | |
+| 10.20 | Icon reading level, Fractions | Port, crosshair, "¼", turn arrow | pass | Hidden shows port and crosshair only |
+
 ## Anything else noticed
 
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).

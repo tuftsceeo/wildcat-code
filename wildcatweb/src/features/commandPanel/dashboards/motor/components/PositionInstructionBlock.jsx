@@ -7,11 +7,14 @@
 import React from "react";
 import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructionBlock";
 import { PositionDial } from "./PositionDial";
-import { formatPosition } from "../utils/positionUtils";
+import { PositionAngle } from "./PositionAngle";
+import { useCustomization } from "../../../../../context/CustomizationContext";
 import { toConfigArray } from "../../../../../common/utils/actionSubtypes";
 import styles from "../styles/PositionDash.module.css";
 
 const PositionInstructionBlock = ({ configuration }) => {
+    const { displayOptions } = useCustomization();
+    const angleMode = displayOptions?.position?.angle || "hidden";
     const configs = toConfigArray(configuration).filter((config) => config.port && typeof config.position === "number");
     return (
         <BaseInstructionBlock>
@@ -29,8 +32,12 @@ const PositionInstructionBlock = ({ configuration }) => {
                         </div>
                         <div className={styles.blockLabel}>
                             MOTOR {port}
-                            <br />
-                            TO {formatPosition(position)}
+                            {angleMode !== "hidden" && (
+                                <>
+                                    <br />
+                                    TO <PositionAngle position={position} mode={angleMode} />
+                                </>
+                            )}
                         </div>
                     </div>
                 ))}

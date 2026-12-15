@@ -14,6 +14,7 @@ import {
     getActionOptionLock,
     toggleActionOption,
 } from "../utils/actionOptions";
+import PositionDisplayOptions from "./PositionDisplayOptions";
 import styles from "../styles/ActionSettings.module.css";
 
 // Name and description for each option, in tab order
@@ -108,6 +109,7 @@ const ActionSettings = () => {
                                     {hint}
                                 </div>
                             )}
+                            {key === "position" && isOn && <PositionDisplayOptions />}
                         </div>
                     );
                 })}

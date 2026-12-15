@@ -29,7 +29,7 @@ import { withDisplayColor } from "../../dashboards/colorSensor/utils/colorGroups
  */
 const InstructionDescriptionPanel = ({ instruction, showAudio = true, onPlayAudio, slotNumber = 0 }) => {
     // Get settings from context
-    const { language, readingLevel, voice, volume, simplifyColors } = useCustomization();
+    const { language, readingLevel, voice, volume, simplifyColors, displayOptions } = useCustomization();
 
     // Get complexity level configuration
     const complexity = COMPLEXITY_LEVELS[readingLevel] || COMPLEXITY_LEVELS.intermediate;
@@ -41,7 +41,9 @@ const InstructionDescriptionPanel = ({ instruction, showAudio = true, onPlayAudi
     const descriptionText = isStopInstruction
         ? getTranslatedText("stop_message", language, readingLevel)
         : instruction
-        ? generateDescription(withDisplayColor(instruction, simplifyColors), language, readingLevel, slotNumber)
+        ? generateDescription(withDisplayColor(instruction, simplifyColors), language, readingLevel, slotNumber, {
+              positionAngle: displayOptions?.position?.angle,
+          })
         : getTranslatedText("default_message", language, readingLevel);
 
     // Check if this is a multi-instruction description (with periods)

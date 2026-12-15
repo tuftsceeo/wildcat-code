@@ -69,3 +69,39 @@ describe("Motor position descriptions (#38)", () => {
         );
     });
 });
+
+describe("Motor position descriptions follow the angle setting", () => {
+    const step = (configuration) => ({ type: "action", subtype: "position", configuration });
+    const as = (positionAngle) => ({ positionAngle });
+
+    it("fractions: a fraction of a turn and a direction", () => {
+        expect(generateDescription(step([{ port: "A", position: 90 }]), "en", "intermediate", 1, as("fraction"))).toBe(
+            "Motor A turns to ¼ turn clockwise.",
+        );
+        expect(generateDescription(step([{ port: "A", position: -45 }]), "en", "beginner", 1, as("fraction"))).toBe(
+            "Motor A turns to ⅛ counterclockwise",
+        );
+        expect(generateDescription(step([{ port: "A", position: 180 }]), "es", "intermediate", 1, as("fraction"))).toBe(
+            "Motor A gira a ½ de vuelta en sentido horario.",
+        );
+        expect(generateDescription(step([{ port: "A", position: 0 }]), "en", "intermediate", 1, as("fraction"))).toBe(
+            "Motor A turns to its 0 mark.",
+        );
+    });
+
+    it("hidden: no number", () => {
+        expect(generateDescription(step([{ port: "A", position: 90 }]), "en", "intermediate", 1, as("hidden"))).toBe(
+            "Motor A turns to the chosen spot.",
+        );
+        expect(
+            generateDescription(step([{ port: "A", position: 90 }, { port: "B", position: -90 }]), "en", "intermediate", 1, as("hidden")),
+        ).not.toMatch(/\d/);
+        expect(generateDescription(step([{ port: "A", position: 90 }]), "es", "intermediate", 1, as("hidden"))).toBe(
+            "Motor A gira al lugar elegido.",
+        );
+    });
+
+    it("degrees stays the default when no setting is passed", () => {
+        expect(generateDescription(step([{ port: "A", position: 90 }]), "en", "intermediate", 1)).toBe("Motor A turns to the +90° mark.");
+    });
+});

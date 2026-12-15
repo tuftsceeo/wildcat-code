@@ -40,8 +40,9 @@ const SPOTS = [
  * @param {number} props.position - Angle the motor turns to
  * @param {boolean} props.changed - True when this step moves the motor there
  * @param {boolean} props.wiggle - Wiggle once to show it can be turned
+ * @param {number} [props.step=45] - Dial step: tick marks every 45 or 90 degrees
  */
-export const PositionDial = ({ position, changed, wiggle = false }) => {
+export const PositionDial = ({ position, changed, wiggle = false, step = 45 }) => {
     const signed = toSignedPosition(position);
     const tone = !changed ? styles.toneSame : signed < 0 ? styles.toneCcw : styles.toneCw;
 
@@ -51,7 +52,7 @@ export const PositionDial = ({ position, changed, wiggle = false }) => {
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             aria-hidden="true"
         >
-            {TICKS.map((tick) => (
+            {TICKS.filter((tick) => tick % step === 0).map((tick) => (
                 <line
                     key={tick}
                     className={styles.tick}

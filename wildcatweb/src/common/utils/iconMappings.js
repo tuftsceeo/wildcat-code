@@ -330,7 +330,8 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         // Port letters
         else if (/^[A-F]$/.test(cleanWord)) iconType = cleanWord;
         // Check if this is a number (for seconds in wait instructions)
-        else if (/^[+\u2212-]?\d+°?$/.test(cleanWord)) {
+        // or a fraction of a turn (Position steps), e.g. "¼"
+        else if (/^[+\u2212-]?\d+°?$/.test(cleanWord) || /^[⅛¼⅜½⅝¾⅞]$/.test(cleanWord)) {
             iconType = "number";
             numberValue = cleanWord;
         }

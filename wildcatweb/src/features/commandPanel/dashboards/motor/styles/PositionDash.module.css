@@ -238,3 +238,23 @@
     letter-spacing: var(--letter-spacing-wide);
     text-align: center;
 }
+
+/* The angle (Settings > Actions > Motor Position): "¼" with a turn arrow,
+   or "+90°" */
+.angle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15em;
+    vertical-align: middle;
+}
+
+/* Fraction glyphs are small in most fonts, so they're drawn larger */
+.fraction {
+    font-size: 2em;
+    line-height: 1;
+}
+
+.angleArrow {
+    width: 1.4em;
+    height: 1.4em;
+}
