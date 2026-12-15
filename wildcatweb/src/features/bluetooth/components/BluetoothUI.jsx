@@ -4,7 +4,7 @@
  * Updated with a mission selector button for easy mode switching
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "../styles/BluetoothUI.module.css";
 import bluetoothDefault from "../../../assets/images/bluetooth-med.svg";
 import bluetoothConnected from "../../../assets/images/bluetooth-connected-correct.svg";
@@ -34,6 +34,19 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
     const [showMissionSelector, setShowMissionSelector] = useState(false);
     const { ble, isConnected, setIsConnected, isSimulated, setSimulatedHub } =
         useBLE();
+
+    // With ?simulate in the URL, connect the simulated hub
+    // on load, so the Connect screen doesn't appear. Runs once per page load.
+    const autoConnectTried = useRef(false);
+    useEffect(() => {
+        if (autoConnectTried.current || !isSimulated || isConnected) return;
+        autoConnectTried.current = true;
+        ble.connect().then((connectionSuccess) => {
+            if (connectionSuccess) {
+                setIsConnected(true);
+            }
+        });
+    }, [isSimulated, isConnected, ble, setIsConnected]);
 
     // Show connection overlay after a delay when disconnected
     useEffect(() => {
