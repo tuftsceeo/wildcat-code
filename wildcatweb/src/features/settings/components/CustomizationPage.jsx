@@ -192,7 +192,10 @@ const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
     // Handle clicks outside the panel to close it
     useEffect(() => {
         const handleClickOutside = (event) => {
-            if (panelRef.current && !panelRef.current.contains(event.target)) {
+            // A dialog opened from Settings (e.g. Reset all settings) renders
+            // in #portal-root, outside the panel: clicks there keep Settings open
+            const inPortal = event.target.closest && event.target.closest("#portal-root");
+            if (panelRef.current && !panelRef.current.contains(event.target) && !inPortal) {
                 close();
             }
         };

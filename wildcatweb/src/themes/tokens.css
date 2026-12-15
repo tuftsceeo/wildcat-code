@@ -1763,26 +1763,33 @@ body[data-reduce-sound="true"] {
     border-color: var(--button-contained-disabled-border);
 }
 
-/* Apply Border Thickness */
+/* Apply Border Thickness (Settings > Theme): Thin 2, Medium 4 (default),
+   Thick 6, Extra Thick 8. Every choice has a rule, and each is thicker than
+   the one before it, for thin, standard, thick and extra borders. These come
+   after body.high-contrast, so the chosen thickness also applies there. */
 body[data-border-thickness="2"] {
+    --border-width-thin: calc(0.0625rem * var(--scale-factor));
     --border-width-standard: calc(0.125rem * var(--scale-factor));
     --border-width-thick: calc(0.25rem * var(--scale-factor));
     --border-width-extra: calc(0.375rem * var(--scale-factor));
 }
 
 body[data-border-thickness="4"] {
+    --border-width-thin: calc(0.125rem * var(--scale-factor));
     --border-width-standard: calc(0.25rem * var(--scale-factor));
     --border-width-thick: calc(0.375rem * var(--scale-factor));
     --border-width-extra: calc(0.5rem * var(--scale-factor));
 }
 
 body[data-border-thickness="6"] {
+    --border-width-thin: calc(0.1875rem * var(--scale-factor));
     --border-width-standard: calc(0.375rem * var(--scale-factor));
     --border-width-thick: calc(0.5rem * var(--scale-factor));
     --border-width-extra: calc(0.75rem * var(--scale-factor));
 }
 
 body[data-border-thickness="8"] {
+    --border-width-thin: calc(0.25rem * var(--scale-factor));
     --border-width-standard: calc(0.5rem * var(--scale-factor));
     --border-width-thick: calc(0.75rem * var(--scale-factor));
     --border-width-extra: calc(1rem * var(--scale-factor));

@@ -517,6 +517,23 @@ Rules: plays once per tap, under 600 ms, never loops. Off with Reduce motion, th
 | 13.H14 | Code Track snap on save | The block snaps in when the step is saved | open: design question | Built (380 ms snap when the step in view changes in place), but the only save today is NEXT, which moves to the next step, so the snap is never seen. Options: snap the saved step's tile in the Run Menu, or show the saved block in the Code Track for a moment before moving on |
 | 13.H15 | Feel on a tablet | Timing and size feel right for students | open: design check | Sim only; please try on the classroom tablets |
 
+### Group I: border thickness fix and Reset all settings
+
+Script `groupI.js` (56/56). Screenshots `notes/screenshots-display/26-*.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.I1 | Border choices in order | Thin < Medium < Thick < Extra in Retro, Antique and Modern, at 1024 and 1280, HC off and on | pass: 12/12 | Choices now save 2/4/6/8 (Thin was 0.5, which matched no CSS rule). Standard / thick / extra widths at 1024: 1/2/3/5, 2/3/5/7, 3/5/7/10 px; at 1280: 1/3/5/7, 3/5/7/10, 5/7/10/14 px |
+| 13.I2 | Hairline (`--border-width-thin`) | Never thinner at a thicker choice | pass, with a note | Now set by each choice. At 1024 it is 1px for Thin, Medium and Thick (Chrome rounds borders down to whole pixels), 2px for Extra |
+| 13.I3 | Old saved Thin (0.5) | Loads as Thin (2); missing or odd values load as Medium (4) | pass (sim + jest) | `normalizeBorderThickness` on load and in the setter |
+| 13.I4 | Theme tab buttons | Each saves 2/4/6/8 and shows as pressed | pass (sim) | `26-border-extra-thick.png` |
+| 13.I5 | More → Reset all settings | Button at the bottom; confirm dialog "This puts every setting back to the defaults. Reading level: Intermediate."; Cancel focused first; Cancel and Escape change nothing | pass (sim) | `26-reset-button.png`, `26-reset-confirm.png`. Dialog uses the UnsavedChangesModal styles |
+| 13.I6 | Reset | Every setting back to its default; Settings stays open; status line "Settings are back to the defaults." | pass (sim + jest) | Covers `autoWaitDefault`, `littleAnimations`, border 4, theme, HC, reading level. Custom colors now share one default with first load (reset used a different set) |
+| 13.I7 | Reading tab after reset | Intermediate, no "(custom)" | pass (sim + jest) | `displayOptions` = Intermediate preset. `26-reading-after-reset.png` |
+| 13.I8 | Code steps kept | A programmed step and the step count survive the reset | pass (sim + jest) | Change: reset no longer sets the step count back to 3. App trims steps to the count, so it would have deleted programmed steps |
+| 13.I9 | Clicks in a dialog opened from Settings | Settings stays open | pass (sim) | Bug found while testing: the Settings click-outside handler closed Settings on any click in the Portal dialog. Clicks in `#portal-root` are now ignored |
+| 13.I10 | Jest, build, colors, regressions | Tests pass; no new warnings; no hardcoded colors; groupE/F/G/H | pass | Jest 125/125 (new `CustomizationContext.test.js`, 7 tests); build 72 warning lines; groupE 41/41, F 36/36, G 96/96, H 79/79. groupG caught the reset button's orange text at 1.59:1 on Antique; text now uses `--panel-text`, orange stays on the border. The only hex in the diff is the existing custom-color data defaults, moved to one const |
+
 ## Anything else noticed
 
 - **Large text mode: all spacing tokens are invalid.** `body.large-text` defines `--spacing-*` as `calc(… * var(--spacing-scale-factor))`, and `--spacing-scale-factor` is never defined (`--font-scale-factor` is defined only under the dyslexia font; `tokens.css` notes large text is unfinished). So every gap and padding collapses in large text. Since Group C, the Clockwise and Counterclockwise bars are flat there (24 px each): their heights use `--spacing-5`. Defining `--spacing-scale-factor: var(--scale-factor)` brings spacing back, but large-text spacing is about double, so the bars become 78–250 px tall. Left for when large text is finished.

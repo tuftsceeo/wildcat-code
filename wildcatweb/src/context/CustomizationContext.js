@@ -10,12 +10,42 @@ import { DEFAULT_ACTION_OPTIONS, normalizeActionOptions } from "../features/sett
 import { DEFAULT_DISPLAY_OPTIONS, normalizeDisplayOptions } from "../features/settings/utils/displayOptions";
 import { DEFAULT_SENSE_OPTIONS, normalizeSenseOptions } from "../features/settings/utils/senseOptions";
 import { AUTO_WAIT_DEFAULTS } from "../code-generation/codeGenerator";
+import { applyReadingPreset } from "../features/settings/utils/readingPresets";
 
 // Create context
 const CustomizationContext = createContext();
 
 // Constants for min/max steps
 export const MIN_STEPS = 3;
+
+// Border thickness choices (Group I): Thin, Medium, Thick, Extra Thick.
+// Each has a body[data-border-thickness] rule in themes/tokens.css.
+export const BORDER_THICKNESSES = [2, 4, 6, 8];
+export const DEFAULT_BORDER_THICKNESS = 4;
+
+/**
+ * Map a saved border thickness to one of the four choices.
+ * Older builds saved Thin as 0.5, which matched no CSS rule.
+ * @param {*} value - saved value
+ * @returns {number} 2, 4, 6 or 8
+ */
+export const normalizeBorderThickness = (value) => {
+    const n = Number(value);
+    if (n === 0.5) return 2;
+    return BORDER_THICKNESSES.includes(n) ? n : DEFAULT_BORDER_THICKNESS;
+};
+
+// Custom color defaults, shared by the first load and Reset all settings
+export const DEFAULT_CUSTOM_COLORS = {
+    primary: "#35b1ff",
+    secondary: "#33ff52",
+    info: "#ff00ff",
+    warning: "#ffa500",
+    error: "#ff0000",
+};
+
+// Display options for the default reading level (Intermediate)
+export const DEFAULT_READING_LEVEL = "intermediate";
 export const MAX_STEPS = 10;
 
 // Simplify colors (#33): each merge shows one color for a group the robot still tells apart
@@ -83,14 +113,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
 
     // Color scheme settings
     const [colorScheme, setColorScheme] = useState("default");
-    const [borderThickness, setBorderThickness] = useState(4);
-    const [customColors, setCustomColors] = useState({
-        primary: "#35b1ff",
-        secondary: "#33ff52",
-        info: "#ff00ff",
-        warning: "#ffa500",
-        error: "#ff0000",
-    });
+    const [borderThickness, setBorderThicknessState] = useState(DEFAULT_BORDER_THICKNESS);
+    const setBorderThickness = (value) =>
+        setBorderThicknessState(normalizeBorderThickness(value));
+    const [customColors, setCustomColors] = useState(DEFAULT_CUSTOM_COLORS);
 
     // Settings-driven features
     const [actionOptions, setActionOptionsState] = useState(DEFAULT_ACTION_OPTIONS);
@@ -158,7 +184,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
 
                 // Load color scheme and border thickness
                 setColorScheme(parsed.colorScheme || "default");
-                setBorderThickness(parsed.borderThickness || 4);
+                setBorderThickness(parsed.borderThickness);
 
                 // Settings-driven features (missing values fall back to defaults)
                 setActionOptions(parsed.actionOptions);
@@ -325,14 +351,15 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     };
 
     // Reset all settings to defaults
+    // Step count is left alone: it sets how many program steps exist,
+    // and lowering it would delete saved steps (slot data stays untouched).
     const resetSettings = () => {
-        setReadingLevel("intermediate");
+        setReadingLevel(DEFAULT_READING_LEVEL);
         setLanguage("en");
         setTheme("retro");
         setUseDyslexiaFont(false);
         setVoice("robot1");
         setVolume(80);
-        setStepCount(MIN_STEPS);
         setHighContrast(false);
         setLargeText(false);
         setRequireSequentialCompletion(true);
@@ -340,23 +367,19 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setReduceMotion(false);
         setReduceSound(false);
         setColorScheme("default");
-        setBorderThickness(4);
+        setBorderThickness(DEFAULT_BORDER_THICKNESS);
         setActionOptions(DEFAULT_ACTION_OPTIONS);
         setSimplifyColors(DEFAULT_SIMPLIFY_COLORS);
         setUndoMode("off");
         setEndOfRun("stay");
-        setDisplayOptions(DEFAULT_DISPLAY_OPTIONS);
+        setDisplayOptions(applyReadingPreset(DEFAULT_DISPLAY_OPTIONS, DEFAULT_READING_LEVEL));
         setSenseOptions(DEFAULT_SENSE_OPTIONS);
         setAutoWait(false);
         setAutoWaitDefault(1);
         setReadAloud(null);
         setFunSounds(true);
         setLittleAnimations(true);
-        setCustomColors({
-            primary: "#00ff00",
-            secondary: "#00bfff",
-            accent: "#ff00ff",
-        });
+        setCustomColors(DEFAULT_CUSTOM_COLORS);
     };
 
     // Context value with all settings and setters

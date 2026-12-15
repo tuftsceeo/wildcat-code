@@ -208,3 +208,58 @@
 :global(body[data-reduce-motion="true"]) .previewButton:active:not(:disabled) {
     transform: none;
 } 
+/* Reset all settings (Group I): a quiet outline button at the bottom */
+.resetRow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+    margin-top: var(--spacing-5);
+    padding-top: var(--spacing-3);
+    border-top: var(--border-width-thin) solid var(--color-gray-subtle);
+}
+
+.resetButton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 44px;
+    padding: var(--spacing-2) var(--spacing-4);
+    background-color: var(--button-default-bg);
+    /* Text in the panel's text color: warning orange is too light for text
+       on Pastel (1.59:1); the warning color stays on the border */
+    color: var(--panel-text);
+    border: var(--border-width-standard) solid var(--color-warning-main);
+    border-radius: var(--radius-md);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+.resetButton:hover {
+    background-color: var(--color-warning-main);
+    color: var(--color-warning-contrast);
+}
+
+.resetButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--color-primary-high);
+    outline-offset: var(--spacing-1);
+}
+
+.resetStatus {
+    min-height: 1.2em;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+}
+
+:global(body.high-contrast) .resetButton {
+    color: var(--color-text);
+    border-color: var(--color-text);
+}
+
+:global(body.high-contrast) .resetButton:hover {
+    background-color: var(--color-text);
+    color: var(--color-background);
+}

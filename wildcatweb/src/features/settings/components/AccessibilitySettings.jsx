@@ -5,13 +5,17 @@
  * @author Jennifer Cross with support from Claude
  */
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { 
     MousePointerClick,
     Sliders,
     CheckCircle2,
-    AlertCircle
+    AlertCircle,
+    RotateCcw,
+    CircleArrowLeft,
 } from "lucide-react";
+import Portal from "../../../common/components/Portal";
+import modalStyles from "../../../common/styles/UnsavedChangesModal.module.css";
 import { useCustomization } from "../../../context/CustomizationContext";
 import styles from "../styles/AccessibilitySettings.module.css";
 import rowStyles from "../styles/ActionSettings.module.css";
@@ -39,6 +43,61 @@ const UNDO_CHOICES = [
     { value: "redo", label: "Undo and Redo" },
 ];
 
+/**
+ * Confirm step for "Reset all settings" (Group I), in the
+ * UnsavedChangesModal style. Escape or Cancel closes it.
+ */
+const ResetSettingsModal = ({ onConfirm, onCancel }) => (
+    <Portal>
+        <div
+            className={modalStyles.overlay}
+            onKeyDown={(e) => {
+                if (e.key === "Escape") onCancel();
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-settings-title"
+            aria-describedby="reset-settings-message"
+        >
+            <div className={modalStyles.modalContainer}>
+                <div className={modalStyles.header}>
+                    <RotateCcw className={modalStyles.workIcon} aria-hidden="true" />
+                    <h2 id="reset-settings-title" className={modalStyles.title}>
+                        Reset all settings?
+                    </h2>
+                </div>
+                <div className={modalStyles.content}>
+                    <p id="reset-settings-message" className={modalStyles.message}>
+                        This puts every setting back to the defaults. Reading level: Intermediate.
+                    </p>
+                    <p className={modalStyles.submessage}>
+                        Your code steps stay the same.
+                    </p>
+                </div>
+                <div className={modalStyles.actions}>
+                    <button
+                        className={`${modalStyles.actionButton} ${modalStyles.saveButton} ${modalStyles.primaryAction}`}
+                        onClick={onConfirm}
+                    >
+                        <RotateCcw className={modalStyles.buttonIcon} aria-hidden="true" />
+                        Reset settings
+                    </button>
+                    <div className={modalStyles.secondaryActions}>
+                        <button
+                            className={`${modalStyles.actionButton} ${modalStyles.cancelButton} ${modalStyles.secondaryAction}`}
+                            onClick={onCancel}
+                            autoFocus
+                        >
+                            <CircleArrowLeft className={modalStyles.buttonIcon} aria-hidden="true" />
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </Portal>
+);
+
 const AccessibilitySettings = () => {
     const {
         volume,
@@ -53,7 +112,12 @@ const AccessibilitySettings = () => {
         setSimplifyColors,
         undoMode,
         setUndoMode,
+        resetSettings,
     } = useCustomization();
+
+    // Reset all settings (Group I)
+    const [confirmReset, setConfirmReset] = useState(false);
+    const [resetDone, setResetDone] = useState(false);
 
     // State for sound playback
     const [playingSound, setPlayingSound] = React.useState(null);
@@ -243,6 +307,35 @@ const AccessibilitySettings = () => {
                     </div>
                 </section>
             </div>
+
+            {/* Reset all settings (Group I): settings only, code steps stay */}
+            <div className={styles.resetRow}>
+                <button
+                    type="button"
+                    className={styles.resetButton}
+                    onClick={() => {
+                        setResetDone(false);
+                        setConfirmReset(true);
+                    }}
+                >
+                    <RotateCcw size={18} aria-hidden="true" />
+                    Reset all settings
+                </button>
+                <p className={styles.resetStatus} role="status">
+                    {resetDone ? "Settings are back to the defaults." : ""}
+                </p>
+            </div>
+
+            {confirmReset && (
+                <ResetSettingsModal
+                    onConfirm={() => {
+                        resetSettings();
+                        setConfirmReset(false);
+                        setResetDone(true);
+                    }}
+                    onCancel={() => setConfirmReset(false)}
+                />
+            )}
         </div>
     );
 };

@@ -232,9 +232,10 @@ const ThemeSettings = () => {
 
     // Define border thickness options
     const borderThicknesses = [
-        { id: "thin", name: "Thin", value: 0.5 },
-        { id: "medium", name: "Medium", value: 2 },
-        { id: "thick", name: "Thick", value: 4 },
+        // Each value has a rule in themes/tokens.css (body[data-border-thickness])
+        { id: "thin", name: "Thin", value: 2 },
+        { id: "medium", name: "Medium", value: 4 },
+        { id: "thick", name: "Thick", value: 6 },
         { id: "extra", name: "Extra Thick", value: 8 },
     ];
 
