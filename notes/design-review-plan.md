@@ -1,7 +1,7 @@
-# Plan: classroom feedback round (sight words, reading presets, delays, settings layout, micro-animations)
+# Plan: design review feedback round (sight words, reading presets, delays, settings layout, micro-animations)
 
 ## Context
-The teacher tested `features-council-picks` and gave 11 items of feedback, recorded in `notes/feedback-2026-12-15.md`. The reading-level table is in `notes/reading-presets-plan.md`. Problems found:
+The design lead (a robotics and educational technology design expert) reviewed `features-council-picks` and gave 11 items of feedback, recorded in `notes/feedback-2026-12-15.md`. The reading-level table is in `notes/reading-presets-plan.md`. Problems found:
 - Critical sight words can be hidden.
 - Button choices are cut off.
 - Position uses "keep turning" arrows.
@@ -11,17 +11,17 @@ The teacher tested `features-council-picks` and gave 11 items of feedback, recor
 - Settings pages waste width.
 - The "more below" fade never hides.
 
-The teacher also wants micro-animations that carry meaning.
+The design lead also wants micro-animations that carry meaning.
 
 **Outcome:** everything is fixed on the one testing branch, `features-council-picks`. Each group is committed and pushed once jest, the build and the simulator checks pass.
 
-**Teacher decisions:**
+**Design lead decisions:**
 - **No "hide" option on critical sight words:** PORT + letter, PRESSED / RELEASED, STOP.
 - **Stop bars:**
   - STOP shows on every bar.
-  - Chosen: real-world red, white text.
-  - Not chosen: gray "off" colors.
-  - Toggle-like.
+  - On (STOP pressed/enabled): real-world stop-sign red, white text.
+  - Off: gray, disabled-looking colors.
+  - Toggle or slider rather than a plain button.
 - **"No icons" at Advanced and Complex:** applies to the description panel only (as now).
 - **Beginner wait:** dots + number.
 - **Auto-wait:**
@@ -77,7 +77,7 @@ In `features/settings/components/CustomizationPage.jsx` and `features/settings/s
    - `aria-label="Reset Motor A: leave it out of this step"`.
    - Used in the Clockwise and Counterclockwise rows (`DirectionDash`) and in `PositionDash.jsx`, where it replaces the `display.leaveOut` ✕.
 3. **Remove the "Show ✕ to leave a motor out" row** from `StepDisplayOptions.jsx`.
-4. **Clockwise and Counterclockwise speed bars** (teacher request), in `DirectionDash.jsx` and `styles/DirectionDash.module.css`:
+4. **Clockwise and Counterclockwise speed bars** (design lead request), in `DirectionDash.jsx` and `styles/DirectionDash.module.css`:
    - **Same order for both:** slow → medium → fast, left to right. Drop the reversed `levels` for Counterclockwise (line 85: `[...DIRECTION_LEVELS].reverse()`).
    - **Icons always face right:** drop the `.flipped` class on Counterclockwise icons. The direction is shown by the step itself and the motor face's animation, not by the bars.
    - **Bar height shows speed:**
@@ -153,7 +153,7 @@ In `features/settings/components/CustomizationPage.jsx` and `features/settings/s
   - **Theme:** Accessibility and Reading Support side by side.
   - **Reading:** the new card grid.
 - **Choice buttons with samples** ("Show the seconds as", "Show the angle", "Dial steps", "Longest wait"; the `Segmented` component in `StepDisplayOptions.jsx` and `.segment*` in `styles/ActionSettings.module.css`):
-  - **Problem:** the teacher reports odd sizes and no white space. The sample sits inline at 1.5× the label size, with `--spacing-1` padding and gap, in one joined strip. So "3 seconds", "¼" and "90°" are bigger than their labels and crowd or wrap them.
+  - **Problem:** the design lead reports odd sizes and no white space. The sample sits inline at 1.5× the label size, with `--spacing-1` padding and gap, in one joined strip. So "3 seconds", "¼" and "90°" are bigger than their labels and crowd or wrap them.
   - **Fix:**
     - Each choice becomes its own tile: separate bordered buttons with a `--spacing-2` gap between them, not a joined strip.
     - The label goes on line 1 (`--font-size-sm`), and the sample on line 2 at one size (`--font-size-base`) for every choice.
@@ -205,4 +205,4 @@ In `features/settings/components/CustomizationPage.jsx` and `features/settings/s
   - Retro, Modern + high contrast, Pastel, dyslexia, reduce motion (no animation), 768 portrait and 1024 wide;
   - all 8 settings tabs before and after.
 - **Checklist:** `notes/test-checklist.md` section 13 rows; screenshots in `notes/screenshots-display/`.
-- **Teacher by hand:** robot runs, headphones, and the feel of the animations.
+- **Design lead by hand:** robot runs, headphones, and the feel of the animations.

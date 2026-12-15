@@ -306,7 +306,7 @@ Screenshots in `notes/screenshots-display/`.
 
 Regression run after the 7.21, reduce-motion and Pastel fixes (2026-12-15): display-option scripts 51/51 pass (position 19, descriptions 4, step 2 6, step 3 14, step 4 8), no console errors. The older Branch 1 and Branch 2 scripts show 14 failures, all from later deliberate changes, not regressions: they expect "Coming soon" rows and six switches (all actions are built now and sub-option switches were added), and visible "KEEP GOING"/"WAIT FOR" text (hidden by default since steps 2–4). The one behavior behind them was rechecked directly: a saved Teal step with Simplify Blues on is labeled "Color sensor D: wait for blue" and described as "sees blue". Branch 3: 3/3.
 
-## 11. Teacher picks 4b and 9b: branch `features-council-picks` (2026-12-15)
+## 11. Design lead picks 4b and 9b: branch `features-council-picks` (2026-12-15)
 
 Mockups: `notes/design-council/options-mockups.png`. Screenshots: `notes/screenshots-display/12-empty-code-track.png`, `13-port-chip.png`.
 
@@ -320,11 +320,11 @@ Mockups: `notes/design-council/options-mockups.png`. Screenshots: `notes/screens
 | 11.6 | 4b in portrait (768×1024) | One row; arrow points down to the real buttons | pass (sim) | Existing problem: in portrait the Code Track is 60 px tall and the TEST button and step arrows overlap whatever it shows |
 | 11.7 | 4b: Retro, Modern + high contrast, Pastel, dyslexia; 1024 and 1920 | Readable, nothing clipped | pass (sim) | Mirror buttons one size larger in landscape |
 | 11.8 | Port labels, default (9b) | PORT above the letter in a chip, on dashboards and in the Code Track | pass (sim) | |
-| 11.9 | Settings > More > Labels | Two choices: PORT and the letter (default), Full names. The chip always has PORT (teacher request) | pass (sim) | An older saved "letter only" becomes PORT and the letter |
+| 11.9 | Settings > More > Labels | Two choices: PORT and the letter (default), Full names. The chip always has PORT (design lead request) | pass (sim) | An older saved "letter only" becomes PORT and the letter |
 | 11.10 | Screen readers | Hear "Motor A" (hidden text), not "PORT A" | pass (sim) | Fixes the earlier aria-label on a plain span, which most screen readers ignore |
 | 11.11 | Regression | Earlier scripts | pass: 81 checks, 8 scripts, no console errors | Test scripts now ignore the screen-reader-only text |
 
-## 12. Teacher picks 3b, 10a and 6b: branch `features-council-picks` (2026-12-15)
+## 12. Design lead picks 3b, 10a and 6b: branch `features-council-picks` (2026-12-15)
 
 Screenshots: `notes/screenshots-display/14-button-choices.png`, `15-auto-wait-substep.png`, `16-voice-sounds.png`.
 

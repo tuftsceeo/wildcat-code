@@ -1,6 +1,6 @@
 # Plan: reading levels as presets for the word and label settings
 
-Status: draft for teacher review. No code yet.
+Status: approved by the design lead; built in Group E of `notes/design-review-plan.md`. No code yet.
 
 ## Goal
 
