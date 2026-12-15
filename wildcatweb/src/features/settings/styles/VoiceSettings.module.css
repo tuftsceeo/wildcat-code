@@ -267,3 +267,22 @@ body[data-theme="pastel"] .voiceCard:hover:not(.selectedVoice) {
         grid-template-columns: 1fr;
     }
 }
+
+/* Read aloud: go back to the automatic setting */
+.autoButton {
+    margin-top: var(--spacing-1);
+    align-self: flex-start;
+    background: none;
+    border: var(--border-width-thin) solid var(--panel-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-xs);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    cursor: pointer;
+}
+
+.autoButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}

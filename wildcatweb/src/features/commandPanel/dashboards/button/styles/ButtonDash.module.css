@@ -546,3 +546,73 @@
     outline: var(--border-width-standard) solid var(--panel-border);
     outline-offset: 2px;
 }
+
+/* 3b: the two pictures are the control. Framed like the app's other buttons,
+   with a raised bottom edge; the chosen one uses the selected colors and a
+   check. */
+.choiceGroup {
+    display: flex;
+    gap: var(--spacing-3);
+    flex: 2;
+    justify-content: center;
+}
+
+.choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2) var(--spacing-3);
+    background-color: var(--button-default-bg);
+    color: var(--button-default-text);
+    border: var(--border-width-standard) solid var(--button-default-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 var(--spacing-1) 0 var(--button-default-border);
+    font-family: var(--font-family-active);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.choice:hover:not(.choiceChosen) {
+    transform: var(--button-scale-hover);
+}
+
+.choice:active {
+    transform: translateY(var(--spacing-1));
+    box-shadow: none;
+}
+
+.choice:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 3px;
+}
+
+.choiceChosen {
+    background-color: var(--button-selected-bg);
+    color: var(--button-selected-text);
+    border-color: var(--button-selected-border);
+    box-shadow: 0 var(--spacing-1) 0 var(--button-selected-border);
+}
+
+.choiceCheck {
+    position: absolute;
+    top: calc(var(--spacing-1) * -2);
+    right: calc(var(--spacing-1) * -2);
+    width: var(--font-size-lg);
+    height: var(--font-size-lg);
+    color: var(--button-selected-border);
+    background-color: var(--color-background);
+    border-radius: 50%;
+}
+
+.choice .sensorContainer,
+.choice .sensorContainer > span {
+    display: block;
+}
+
+.choiceWord {
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+}

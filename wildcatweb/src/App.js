@@ -37,6 +37,7 @@ import { preloadVoices } from "./common/utils/speechUtils";
 import logo from "./assets/images/logo.svg";
 import "./common/styles/App.css";
 import reportWebVitals from "./common/utils/reportWebVitals";
+import { playFunSound } from "./common/utils/funSounds";
 
 // Feature flag for temporarily disabling mission mode during editing mode development
 export const ENABLE_MISSION_MODE = false;
@@ -290,11 +291,24 @@ function AppContent() {
         stepCount: missionSteps,
         setStepCount,
         undoMode,
+        funSounds,
+        reduceSound,
+        volume,
     } = useCustomization();
+    const soundSettings = { funSounds, reduceSound, volume };
 
     // Get BLE context for error detection and execution state
     const { portStates, isRunning, currentlyExecutingStep, isConnected } =
         useBLE();
+
+    // Fun sound when a run finishes (not when the robot disconnects)
+    const wasRunning = useRef(false);
+    useEffect(() => {
+        if (wasRunning.current && !isRunning && isConnected) {
+            playFunSound("finish", { funSounds, reduceSound, volume });
+        }
+        wasRunning.current = isRunning;
+    }, [isRunning, isConnected, funSounds, reduceSound, volume]);
 
     const [pyCode, setPyCode] = useState("");
     const [canRun, setCanRun] = useState(false);
@@ -553,10 +567,18 @@ function AppContent() {
     // Handle updates to slot configuration
     const handleSlotUpdate = (slotConfig) => {
         recordHistory(slotData);
+        playFunSound("save", soundSettings);
         setSlotData((prevData) => {
             const newData = [...prevData];
+            // An action keeps the pause length set from the Run Menu
+            const keptPause =
+                slotConfig?.type === "action" &&
+                prevData[currSlotNumber]?.autoWaitSeconds
+                    ? { autoWaitSeconds: prevData[currSlotNumber].autoWaitSeconds }
+                    : {};
             newData[currSlotNumber] = {
                 ...slotConfig,
+                ...keptPause,
                 isConfigured: true, // Mark as configured for visual indicator
             };
             return newData;

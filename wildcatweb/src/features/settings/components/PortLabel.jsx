@@ -1,8 +1,11 @@
 /**
  * @file PortLabel.jsx
- * @description A port's name on a dashboard row, as Settings > More > Labels
- * chooses: the letter alone ("A", the default, matching the hub) or the full
- * name ("MOTOR A"). Screen readers always hear the full name.
+ * @description A port's name, as Settings > More > Labels chooses:
+ * - "port" (default): the word PORT above the letter in a chip, like the
+ *   letter printed beside the port on the hub. PORT is a sight word and
+ *   always shows with the chip.
+ * - "full": the full name in words ("MOTOR A")
+ * Screen readers always hear the full name ("Motor A").
  */
 
 import React from "react";
@@ -19,14 +22,20 @@ import styles from "../styles/PortLabel.module.css";
  */
 const PortLabel = ({ kind, port, className }) => {
     const { displayOptions } = useCustomization();
+    const mode = displayGroup(displayOptions, "labels").portNames;
     const full = `${kind} ${port}`;
-    const letterOnly = displayGroup(displayOptions, "labels").portNames !== "full";
+
+    if (mode === "full") {
+        return <span className={className}>{full.toUpperCase()}</span>;
+    }
+
     return (
-        <span
-            className={`${className || ""} ${letterOnly ? styles.letter : ""}`}
-            aria-label={full}
-        >
-            {letterOnly ? port : full.toUpperCase()}
+        <span className={`${className || ""} ${styles.portLabel}`}>
+            <span className={styles.srOnly}>{full}</span>
+            <span className={styles.stack} aria-hidden="true">
+                <span className={styles.portWord}>PORT</span>
+                <span className={styles.chip}>{port}</span>
+            </span>
         </span>
     );
 };

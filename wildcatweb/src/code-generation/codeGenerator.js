@@ -417,10 +417,27 @@ export const AUTO_WAIT_MS = 1000;
  * @param {Object} next - The step after it
  * @returns {boolean} Add the pause
  */
-const needsAutoWait = (slot, next) =>
+export const needsAutoWait = (slot, next) =>
     slot?.type === "action" && !(next?.type === "input" && next?.subtype === "time");
 
-const autoWaitLines = (indent) => [`${indent}# Auto-wait: 1 second after each action`, `${indent}await runloop.sleep_ms(${AUTO_WAIT_MS})`];
+/**
+ * Seconds of this step's auto-wait: 1 unless the pause was adjusted from the
+ * Run Menu (stored on the step as autoWaitSeconds)
+ *
+ * @param {Object} slot - An action step
+ * @returns {number} Whole seconds, at least 1
+ */
+export const autoWaitSeconds = (slot) => {
+    const seconds = Number(slot?.autoWaitSeconds);
+    return Number.isInteger(seconds) && seconds >= 1 ? seconds : AUTO_WAIT_MS / 1000;
+};
+
+const autoWaitLines = (indent, seconds = 1) => [
+    seconds === 1
+        ? `${indent}# Auto-wait: 1 second after each action`
+        : `${indent}# Auto-wait: ${seconds} seconds after this action`,
+    `${indent}await runloop.sleep_ms(${seconds * 1000})`,
+];
 
 /**
  * Generates Python code for the whole program (Play)
@@ -442,7 +459,7 @@ const generatePythonCode = (slots, portStates = {}, options = {}) => {
             code.push(`${INDENT}print("ORBITSlot_${index + 1}")`);
             code.push(...slotCode);
             if (options.autoWait && needsAutoWait(slot, slots[index + 1])) {
-                code.push(...autoWaitLines(INDENT));
+                code.push(...autoWaitLines(INDENT, autoWaitSeconds(slot)));
             }
         }
     });
@@ -479,7 +496,7 @@ const generateSlotCode = (slot, portStates = {}, options = {}) => {
     if (slot.type === "action") {
         // A tested action runs briefly before the program ends; with the
         // auto-wait on it runs for the same second it would in Play
-        code.push(`${INDENT}await runloop.sleep_ms(${options.autoWait ? AUTO_WAIT_MS : 500})`);
+        code.push(`${INDENT}await runloop.sleep_ms(${options.autoWait ? autoWaitSeconds(slot) * 1000 : 500})`);
     }
     code.push("");
     code.push("runloop.run(main())");

@@ -23,7 +23,7 @@ const OPTION_TEXT = {
 /**
  * One switch row (shared look with the Actions tab)
  */
-const SwitchRow = ({ id, name, hint, isOn, lockText, onToggle, children }) => {
+export const SwitchRow = ({ id, name, hint, isOn, lockText, onToggle, children }) => {
     const hintId = `sense-option-${id}-hint`;
     return (
         <div className={`${styles.option} ${lockText ? styles.locked : ""}`}>

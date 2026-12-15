@@ -41,7 +41,7 @@ describe("displayOptions", () => {
         expect(DEFAULT_DISPLAY_OPTIONS.stop).toEqual({ words: false });
         expect(DEFAULT_DISPLAY_OPTIONS.lights).toEqual({ labels: false });
         expect(DEFAULT_DISPLAY_OPTIONS.time).toEqual({ display: "dots", max: 10 });
-        expect(DEFAULT_DISPLAY_OPTIONS.button).toEqual({ words: false });
+        expect(DEFAULT_DISPLAY_OPTIONS.button).toEqual({ words: true });
         expect(DEFAULT_DISPLAY_OPTIONS.color).toEqual({ names: false });
     });
 
@@ -75,8 +75,8 @@ describe("labels (Settings > More)", () => {
     // eslint-disable-next-line global-require
     const { portName, showCaptions } = require("./displayOptions");
 
-    it("defaults to port letters and no captions", () => {
-        expect(DEFAULT_DISPLAY_OPTIONS.labels).toEqual({ portNames: "letter", captions: false });
+    it("defaults to PORT + letter and no captions", () => {
+        expect(DEFAULT_DISPLAY_OPTIONS.labels).toEqual({ portNames: "port", captions: false });
         expect(portName("MOTOR A", "A", DEFAULT_DISPLAY_OPTIONS)).toBe("A");
         expect(showCaptions(DEFAULT_DISPLAY_OPTIONS)).toBe(false);
     });
@@ -86,5 +86,11 @@ describe("labels (Settings > More)", () => {
         expect(portName("MOTOR A", "A", on)).toBe("MOTOR A");
         expect(showCaptions(on)).toBe(true);
         expect(portName("MOTOR A", "A", undefined)).toBe("A");
+    });
+
+    it("the chip always comes with PORT: an older letter-only choice becomes PORT + letter", () => {
+        const { normalizeDisplayOptions } = require("./displayOptions");
+        expect(normalizeDisplayOptions({ labels: { portNames: "letter" } }).labels.portNames).toBe("port");
+        expect(normalizeDisplayOptions({ labels: { portNames: "full" } }).labels.portNames).toBe("full");
     });
 });

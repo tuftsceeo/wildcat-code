@@ -153,8 +153,8 @@ const AccessibilitySettings = () => {
                     aria-label="Port names"
                 >
                     {[
-                        { value: "letter", label: "Port letter only (A)" },
-                        { value: "full", label: "Full port names (MOTOR A)" },
+                        { value: "port", label: "PORT and the letter (PORT A)" },
+                        { value: "full", label: "Full names (MOTOR A)" },
                     ].map(({ value, label }) => (
                         <div
                             className={styles.setting}
@@ -174,7 +174,7 @@ const AccessibilitySettings = () => {
                         </div>
                     ))}
                 </div>
-                <p className={styles.description}>The letter matches the label printed on the hub.</p>
+                <p className={styles.description}>The letter matches the one printed beside each port on the hub.</p>
                 <div className={styles.setting}>
                     <label className={styles.label}>
                         <input

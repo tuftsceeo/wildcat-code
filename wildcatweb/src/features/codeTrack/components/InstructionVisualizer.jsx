@@ -15,6 +15,7 @@ import PositionInstructionBlock from "../../commandPanel/dashboards/motor/compon
 import HubLightInstructionBlock from "../../commandPanel/dashboards/hubLight/components/HubLightInstructionBlock";
 import { directionPictureSpeed } from "../../commandPanel/dashboards/motor/utils/directionUtils";
 import { toConfigArray } from "../../../common/utils/actionSubtypes";
+import EmptyStep from "./EmptyStep";
 
 /**
  * Component that determines and renders the appropriate instruction block
@@ -27,9 +28,7 @@ import { toConfigArray } from "../../../common/utils/actionSubtypes";
 const InstructionVisualizer = ({ instruction }) => {
     if (!instruction || !instruction.type) {
         return (
-            <div className={styles.emptyInstruction}>
-                <p className={styles.emptyText}>No instruction configured</p>
-            </div>
+            <EmptyStep />
         );
     }
 

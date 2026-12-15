@@ -20,8 +20,12 @@ export const WAIT_DISPLAY_MODES = ["dots", "number", "words"];
 /** Wait step: the longest wait students can pick (seconds) */
 export const WAIT_MAX_CHOICES = [10, 60];
 
-/** Everywhere: port names as the letter ("A") or in full ("MOTOR A") */
-export const PORT_NAME_MODES = ["letter", "full"];
+/**
+ * Everywhere: port names as PORT above the letter in a chip ("port", the
+ * default) or in full ("MOTOR A"). The chip always has PORT with it; an older
+ * saved "letter" choice becomes "port".
+ */
+export const PORT_NAME_MODES = ["port", "full"];
 
 /**
  * Allowed values for each option: an array lists the choices, "flag" means
@@ -61,9 +65,9 @@ export const DEFAULT_DISPLAY_OPTIONS = {
     stop: { words: false },
     lights: { labels: false },
     time: { display: "dots", max: 10 },
-    button: { words: false },
+    button: { words: true },
     color: { names: false },
-    labels: { portNames: "letter", captions: false },
+    labels: { portNames: "port", captions: false },
 };
 
 const isValid = (allowed, value) => (allowed === "flag" ? typeof value === "boolean" : allowed.includes(value));

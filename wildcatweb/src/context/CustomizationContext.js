@@ -100,6 +100,11 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const [senseOptions, setSenseOptionsState] = useState(DEFAULT_SENSE_OPTIONS);
     // Wait 1 second after each action step (Play and Test)
     const [autoWait, setAutoWaitState] = useState(false);
+    // Voice tab: read each step aloud when it is chosen. null = automatic
+    // (on at the Icon only reading level); true / false = the teacher's choice
+    const [readAloud, setReadAloudState] = useState(null);
+    // Voice tab: silly sounds for saving a step and finishing a run
+    const [funSounds, setFunSoundsState] = useState(true);
 
     // Setters that keep every value valid
     const setActionOptions = (value) => setActionOptionsState(normalizeActionOptions(value));
@@ -109,6 +114,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const setDisplayOptions = (value) => setDisplayOptionsState(normalizeDisplayOptions(value));
     const setSenseOptions = (value) => setSenseOptionsState(normalizeSenseOptions(value));
     const setAutoWait = (value) => setAutoWaitState(value === true);
+    const setReadAloud = (value) => setReadAloudState(typeof value === "boolean" ? value : null);
+    const setFunSounds = (value) => setFunSoundsState(value !== false);
 
     // Load settings from localStorage on mount
     useEffect(() => {
@@ -155,6 +162,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 setDisplayOptions(parsed.displayOptions);
                 setSenseOptions(parsed.senseOptions);
                 setAutoWait(parsed.autoWait);
+                setReadAloud(parsed.readAloud);
+                setFunSounds(parsed.funSounds);
             }
         } catch (error) {
             console.error("Error loading settings from localStorage:", error);
@@ -188,6 +197,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 displayOptions,
                 senseOptions,
                 autoWait,
+                readAloud,
+                funSounds,
             };
             localStorage.setItem("customizationSettings", JSON.stringify(settings));
         } catch (error) {
@@ -217,6 +228,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         displayOptions,
         senseOptions,
         autoWait,
+        readAloud,
+        funSounds,
     ]);
 
     // Apply theme and accessibility settings to document
@@ -322,6 +335,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setDisplayOptions(DEFAULT_DISPLAY_OPTIONS);
         setSenseOptions(DEFAULT_SENSE_OPTIONS);
         setAutoWait(false);
+        setReadAloud(null);
+        setFunSounds(true);
         setCustomColors({
             primary: "#00ff00",
             secondary: "#00bfff",
@@ -400,6 +415,12 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setSenseOptions,
         autoWait,
         setAutoWait,
+        readAloud,
+        setReadAloud,
+        // What read-aloud does now (automatic = on at the Icon only level)
+        readAloudOn: readAloud === null ? readingLevel === "icon_only" : readAloud,
+        funSounds,
+        setFunSounds,
 
         // Utility functions
         resetSettings,

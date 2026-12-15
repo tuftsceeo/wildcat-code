@@ -5,7 +5,7 @@
  * robot voice options, and icon display. Updated to handle stop instruction.
  */
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Volume2 } from "lucide-react";
 import { useCustomization } from "../../../../context/CustomizationContext";
 import { generateDescription } from "../../../../code-generation/InstructionDescriptionGenerator";
@@ -29,7 +29,7 @@ import { withDisplayColor } from "../../dashboards/colorSensor/utils/colorGroups
  */
 const InstructionDescriptionPanel = ({ instruction, showAudio = true, onPlayAudio, slotNumber = 0 }) => {
     // Get settings from context
-    const { language, readingLevel, voice, volume, simplifyColors, displayOptions } = useCustomization();
+    const { language, readingLevel, voice, volume, simplifyColors, displayOptions, readAloudOn } = useCustomization();
 
     // Get complexity level configuration
     const complexity = COMPLEXITY_LEVELS[readingLevel] || COMPLEXITY_LEVELS.intermediate;
@@ -68,6 +68,20 @@ const InstructionDescriptionPanel = ({ instruction, showAudio = true, onPlayAudi
             speakWithRobotVoice(textWithPauses, voice, volume, languageCode);
         }
     };
+
+    // Settings > Voice > Read each step aloud: when the student moves to a
+    // different step, read it. Wait a moment so the new step's text is in
+    // place; edits within a step don't trigger it.
+    const playRef = useRef(handlePlayClick);
+    playRef.current = handlePlayClick;
+    const lastSlot = useRef(slotNumber);
+    useEffect(() => {
+        if (lastSlot.current === slotNumber) return undefined;
+        lastSlot.current = slotNumber;
+        if (!readAloudOn) return undefined;
+        const timer = setTimeout(() => playRef.current(), 400);
+        return () => clearTimeout(timer);
+    }, [slotNumber, readAloudOn]);
 
     /**
      * Determine CSS class based on reading level

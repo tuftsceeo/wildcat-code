@@ -258,4 +258,15 @@ describe("Auto-wait: 1 second after each action (Settings > Sense)", () => {
         expect(generateSlotCode(speed, portStates)).toContain("await runloop.sleep_ms(500)");
         expect(generateSlotCode(wait, portStates, { autoWait: true })).not.toContain("sleep_ms(1000)");
     });
+
+    it("uses a pause changed from the Run Menu (autoWaitSeconds), in Play and Test", () => {
+        const longer = { ...speed, autoWaitSeconds: 3 };
+        const lines = generatePythonCode([longer, stopA, end], portStates, { autoWait: true }).split("\n").map((line) => line.trim());
+        const run = lines.indexOf("motor.run(port.A, 500)");
+        expect(lines.slice(run + 1, run + 3)).toEqual(["# Auto-wait: 3 seconds after this action", "await runloop.sleep_ms(3000)"]);
+        expect(generateSlotCode(longer, portStates, { autoWait: true })).toContain("await runloop.sleep_ms(3000)");
+        expect(generateSlotCode(longer, portStates)).toContain("await runloop.sleep_ms(500)");
+        // bad values fall back to 1 second
+        expect(generatePythonCode([{ ...speed, autoWaitSeconds: 0 }, end], portStates, { autoWait: true })).toContain("sleep_ms(1000)");
+    });
 });

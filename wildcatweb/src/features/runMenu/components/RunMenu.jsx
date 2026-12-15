@@ -9,7 +9,11 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import styles from "../styles/RunMenu.module.css";
-import { generatePythonCode } from "../../../code-generation/codeGenerator.js";
+import {
+    generatePythonCode,
+    needsAutoWait,
+    autoWaitSeconds,
+} from "../../../code-generation/codeGenerator.js";
 import { useBLE } from "../../bluetooth/context/BLEContext";
 import { useCustomization } from "../../../context/CustomizationContext";
 import { useMission } from "../../../context/MissionContext.js";
@@ -43,6 +47,7 @@ import {
     GripVertical,
 } from "lucide-react";
 import DraggableStepButton from "./DraggableStepButton";
+import AutoWaitSubStep from "./AutoWaitSubStep";
 import { speedLevel } from "../../commandPanel/dashboards/motor/utils/directionUtils";
 import { getLightOption } from "../../commandPanel/dashboards/hubLight/utils/lightColors";
 import { getDisplayColor } from "../../commandPanel/dashboards/colorSensor/utils/colorGroups";
@@ -890,6 +895,21 @@ export const RunMenu = ({
     };
 
     /**
+     * Change the auto-wait pause after one action step (Undo can take it back)
+     * @param {number} index - The action step
+     * @param {number} seconds - New pause length
+     */
+    const setPauseSeconds = (index, seconds) => {
+        const newSlotData = [...slotData];
+        newSlotData[index] = { ...newSlotData[index], autoWaitSeconds: seconds };
+        window.dispatchEvent(
+            new CustomEvent("updateSlotData", {
+                detail: { slotData: newSlotData },
+            }),
+        );
+    };
+
+    /**
      * Add a new step before the stop step
      */
     const handleAddStep = () => {
@@ -1049,7 +1069,24 @@ export const RunMenu = ({
                 </div>
             );
 
-            return stepWrapper;
+            // Settings > Sense > auto-wait: the pause after this action,
+            // drawn as an indented WAIT row (not a step)
+            const showPause =
+                autoWait &&
+                slot?.type === "action" &&
+                needsAutoWait(slot, slotData[i + 1]);
+            if (!showPause) return stepWrapper;
+            return (
+                <React.Fragment key={i}>
+                    {stepWrapper}
+                    <AutoWaitSubStep
+                        stepNumber={i + 1}
+                        seconds={autoWaitSeconds(slot)}
+                        onChange={(seconds) => setPauseSeconds(i, seconds)}
+                        disabled={isRunning || isMissionMode}
+                    />
+                </React.Fragment>
+            );
         });
     };
 

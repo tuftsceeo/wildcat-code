@@ -9,6 +9,8 @@ import React, { useState, useEffect } from "react";
 import { useCustomization } from "../../../context/CustomizationContext";
 import { Volume2, VolumeX, Bot, Zap, Bird } from "lucide-react";
 import styles from "../styles/VoiceSettings.module.css";
+import rowStyles from "../styles/ActionSettings.module.css";
+import { SwitchRow } from "./SenseSettings";
 import {
     VOICE_PRESETS,
     speakWithRobotVoice,
@@ -22,7 +24,19 @@ import {
  */
 const VoiceSettings = () => {
     // Get voice settings and language from context
-    const { voice, setVoice, volume, setVolume, language } = useCustomization();
+    const {
+        voice,
+        setVoice,
+        volume,
+        setVolume,
+        language,
+        readAloud,
+        setReadAloud,
+        readAloudOn,
+        funSounds,
+        setFunSounds,
+        reduceSound,
+    } = useCustomization();
 
     // Set up language-specific content
     const isSpanish = language === "es";
@@ -213,6 +227,54 @@ const VoiceSettings = () => {
                     />
                     <Volume2 size={20} />
                     <span className={styles.volumeValue}>{volume}%</span>
+                </div>
+            </div>
+
+            <div className={styles.volumeControl}>
+                <h3 className={styles.sectionTitle}>
+                    {isSpanish ? "Sonidos" : "Sounds"}
+                </h3>
+                <div className={rowStyles.optionList}>
+                    <SwitchRow
+                        id="read-aloud"
+                        name={isSpanish ? "Leer cada paso en voz alta" : "Read each step aloud"}
+                        hint={
+                            readAloud === null
+                                ? isSpanish
+                                    ? "Automático: activado en el nivel de lectura Solo iconos. Para estudiantes con auriculares."
+                                    : "Automatic: on at the Icon only reading level. When a step is chosen, the robot voice reads it. For students with headphones."
+                                : isSpanish
+                                ? "Elegido por el maestro."
+                                : "When a step is chosen, the robot voice reads it. Set by the teacher for this device."
+                        }
+                        isOn={readAloudOn}
+                        onToggle={() => setReadAloud(!readAloudOn)}
+                    >
+                        {readAloud !== null && (
+                            <button
+                                type="button"
+                                className={styles.autoButton}
+                                onClick={() => setReadAloud(null)}
+                            >
+                                {isSpanish ? "Usar automático" : "Use the automatic setting"}
+                            </button>
+                        )}
+                    </SwitchRow>
+                    <SwitchRow
+                        id="fun-sounds"
+                        name={isSpanish ? "Sonidos divertidos" : "Fun sounds"}
+                        hint={
+                            reduceSound
+                                ? isSpanish
+                                    ? "Silenciados mientras Reducir efectos de sonido esté activado (pestaña Más)."
+                                    : "Silent while Reduce Sound Effects is on (More tab)."
+                                : isSpanish
+                                ? "Sonidos graciosos al guardar un paso y al terminar."
+                                : "Silly sounds for saving a step and finishing a run."
+                        }
+                        isOn={funSounds}
+                        onToggle={() => setFunSounds(!funSounds)}
+                    />
                 </div>
             </div>
         </div>

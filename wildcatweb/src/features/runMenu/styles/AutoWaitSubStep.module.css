@@ -1,0 +1,132 @@
+/* Auto-wait sub-step: smaller than a step, dashed, indented and joined to the
+   step above by a line */
+.subStep {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+    padding-left: var(--spacing-8);
+    margin: calc(var(--spacing-1) * -1) 0 var(--spacing-1);
+}
+
+.connector {
+    flex: none;
+    width: var(--spacing-3);
+    height: calc(var(--font-size-base) * 1.1);
+    border-left: var(--border-width-thin) solid var(--color-gray-medium);
+    border-bottom: var(--border-width-thin) solid var(--color-gray-medium);
+}
+
+.box {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-1);
+    border: var(--border-width-thin) dashed var(--panel-border);
+    border-radius: var(--radius-sm);
+    margin-top: var(--spacing-1);
+}
+
+.boxOpen {
+    border-style: solid;
+    border-color: var(--button-selected-border);
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    background: none;
+    border: none;
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    cursor: pointer;
+}
+
+.toggle:disabled {
+    cursor: default;
+}
+
+.toggle:focus-visible,
+.adjustButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}
+
+.icon {
+    width: var(--font-size-base);
+    height: var(--font-size-base);
+    flex: none;
+}
+
+.word {
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.number {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-timer-main);
+}
+
+.adjust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    padding: 0 var(--spacing-2) var(--spacing-2);
+}
+
+.adjustButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--font-size-base) * 2);
+    height: calc(var(--font-size-base) * 2);
+    border-radius: 50%;
+    border: var(--border-width-standard) solid var(--panel-border);
+    background: none;
+    color: var(--panel-text);
+    cursor: pointer;
+}
+
+.adjustButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--spacing-1) / 2);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-timer-main);
+}
+
+.dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(var(--spacing-2) * 9);
+    gap: calc(var(--spacing-1) / 2);
+}
+
+.dot {
+    width: var(--spacing-2);
+    height: var(--spacing-2);
+    border-radius: 50%;
+    background-color: var(--color-timer-main);
+}
+
+:global(body.high-contrast) .dot,
+:global(body.high-contrast) .number,
+:global(body.high-contrast) .value {
+    color: var(--color-text);
+}
+
+:global(body.high-contrast) .dot {
+    background-color: var(--color-text);
+}

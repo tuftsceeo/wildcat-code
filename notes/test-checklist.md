@@ -306,6 +306,46 @@ Screenshots in `notes/screenshots-display/`.
 
 Regression run after the 7.21, reduce-motion and Pastel fixes (2026-12-15): display-option scripts 51/51 pass (position 19, descriptions 4, step 2 6, step 3 14, step 4 8), no console errors. The older Branch 1 and Branch 2 scripts show 14 failures, all from later deliberate changes, not regressions: they expect "Coming soon" rows and six switches (all actions are built now and sub-option switches were added), and visible "KEEP GOING"/"WAIT FOR" text (hidden by default since steps 2–4). The one behavior behind them was rechecked directly: a saved Teal step with Simplify Blues on is labeled "Color sensor D: wait for blue" and described as "sees blue". Branch 3: 3/3.
 
+## 11. Teacher picks 4b and 9b: branch `features-council-picks` (2026-12-15)
+
+Mockups: `notes/design-council/options-mockups.png`. Screenshots: `notes/screenshots-display/12-empty-code-track.png`, `13-port-chip.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 11.1 | Empty Code Track (4b) | CHOOSE, then ACTION and SENSE buttons, then an arrow toward the real buttons; "No instruction configured" gone | pass (sim) | |
+| 11.2 | Tap ACTION in the Code Track | Panel switches to Action and shows its steps; both ACTION buttons green | pass (sim) | Goes through the panel's own handler, so mission rules apply |
+| 11.3 | Choose SENSE on the real buttons | Code Track's SENSE turns green too | pass (sim) | |
+| 11.4 | Save, then go to the next empty step | The mirror comes back with nothing chosen; the saved step shows its block | pass (sim) | |
+| 11.5 | Not editing, or a mission hides or locks ACTION / SENSE | Pictures show without button frames and can't be tapped | not run | Code path only (`available` flag) |
+| 11.6 | 4b in portrait (768×1024) | One row; arrow points down to the real buttons | pass (sim) | Existing problem: in portrait the Code Track is 60 px tall and the TEST button and step arrows overlap whatever it shows |
+| 11.7 | 4b: Retro, Modern + high contrast, Pastel, dyslexia; 1024 and 1920 | Readable, nothing clipped | pass (sim) | Mirror buttons one size larger in landscape |
+| 11.8 | Port labels, default (9b) | PORT above the letter in a chip, on dashboards and in the Code Track | pass (sim) | |
+| 11.9 | Settings > More > Labels | Two choices: PORT and the letter (default), Full names. The chip always has PORT (teacher request) | pass (sim) | An older saved "letter only" becomes PORT and the letter |
+| 11.10 | Screen readers | Hear "Motor A" (hidden text), not "PORT A" | pass (sim) | Fixes the earlier aria-label on a plain span, which most screen readers ignore |
+| 11.11 | Regression | Earlier scripts | pass: 81 checks, 8 scripts, no console errors | Test scripts now ignore the screen-reader-only text |
+
+## 12. Teacher picks 3b, 10a and 6b: branch `features-council-picks` (2026-12-15)
+
+Screenshots: `notes/screenshots-display/14-button-choices.png`, `15-auto-wait-substep.png`, `16-voice-sounds.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 12.1 | Button step (3b) | Two raised picture buttons, Pressed and Released; the chosen one has a check; no slider | pass (sim) | Retro, Modern + high contrast, Pastel, dyslexia |
+| 12.2 | Button words | PRESSED / RELEASED shown by default; Display options can turn them off | pass (sim) | Default changed from off to on |
+| 12.3 | Button keyboard | Arrow keys switch the choice and move focus; screen reader hears a radio group "Button C: wait until" | pass (sim) | |
+| 12.4 | Saved Released step | Code Track shows RELEASED | pass (sim) | |
+| 12.5 | Auto-wait sub-step (10a) | An indented WAIT 1 box under an action that isn't followed by a Wait; none after an action followed by a Wait | pass (sim) | |
+| 12.6 | Tap the sub-step | Opens − / + with dots and number; two taps of + make 3 | pass (sim) | Max follows the Wait "longest" setting |
+| 12.7 | Code for a 3-second pause | Play: `# Auto-wait: 3 seconds after this action`, `sleep_ms(3000)`; Test pauses 3 s | pass (sim, unit test) | Steps without a set pause keep 1 s |
+| 12.8 | Step arrows | Skip the sub-step (it is not a step) | pass (sim) | |
+| 12.9 | Undo, and re-saving the action | Undo takes back one second; re-saving keeps the pause | pass (sim) | |
+| 12.10 | Fun sounds (6b) | On by default: a boing on save, a short tune when Play finishes on the robot | pass (sim, notes counted) | Off with Fun sounds off or Reduce Sound Effects on. Robot "finish" tune needs a robot check |
+| 12.11 | Read each step aloud | Automatic: on at Icon only, off at other levels; the teacher can force on or off and go back to automatic | pass (sim) | |
+| 12.12 | Voice tab | New Sounds section: "Read each step aloud" and "Fun sounds" switches | pass (sim) | |
+| 12.13 | Port label always has PORT | Saved "letter only" shows PORT and the letter | pass (sim) | |
+| 12.14 | Hear the sounds with headphones | Boing and finish tune are short and not too loud at default volume | not run | Needs a person |
+| 12.15 | Regression | All earlier scripts | pass: 96 checks, 9 scripts, no console errors | Scripts updated for the new defaults (button words on, PORT always shown) |
+
 ## Anything else noticed
 
 - Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel. Below 4.5:1 in all themes and below 3:1 in Modern and Pastel. Not changed: it is the "not chosen" look, a design decision.
