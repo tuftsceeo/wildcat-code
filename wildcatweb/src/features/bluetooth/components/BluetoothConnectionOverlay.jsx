@@ -17,21 +17,36 @@ import { ReactComponent as QuestionMark } from '../../../assets/images/question-
 import Portal from '../../../common/components/Portal';
 import styles from '../styles/BluetoothConnectionOverlay.module.css';
 
+// How long the overlay must be open before the "Try without robot" button appears
+const TRY_WITHOUT_ROBOT_DELAY_MS = 30000;
+
 /**
  * Overlay component for prompting Bluetooth connection with minimal text
  * 
  * @component
  * @param {Object} props - Component props
  * @param {Function} props.onConnect - Callback function when connect button is clicked
+ * @param {Function} props.onTryWithoutRobot - Callback to use the simulated hub instead of a robot
  * @param {Function} props.onClose - Callback function when close button is clicked (developer escape)
  * @returns {JSX.Element} Overlay component
  */
-const BluetoothConnectionOverlay = ({ onConnect, onClose }) => {
+const BluetoothConnectionOverlay = ({ onConnect, onTryWithoutRobot, onClose }) => {
     // State to track if help instructions are showing
     const [showHelp, setShowHelp] = useState(false);
     // State to track ESC key press time for hidden developer exit
     const [escKeyPressed, setEscKeyPressed] = useState(false);
     const [escHoldTimer, setEscHoldTimer] = useState(null);
+    // "Try without robot" stays hidden until the overlay has been open a while
+    const [showTryButton, setShowTryButton] = useState(false);
+
+    // Reveal the "Try without robot" button after a delay (runs once on mount;
+    // keeps running while the help view is shown)
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setShowTryButton(true);
+        }, TRY_WITHOUT_ROBOT_DELAY_MS);
+        return () => clearTimeout(timer);
+    }, []);
     
     // Set up event listeners for hidden developer escape method
     useEffect(() => {
@@ -134,6 +149,19 @@ const BluetoothConnectionOverlay = ({ onConnect, onClose }) => {
                                         <QuestionMark width={20} height={20} />
                                     </button>
                                 </div>
+
+                                {onTryWithoutRobot && (
+                                    <button
+                                        className={styles.tryWithoutRobotButton}
+                                        onClick={onTryWithoutRobot}
+                                        style={{ visibility: showTryButton ? 'visible' : 'hidden' }}
+                                        aria-hidden={!showTryButton}
+                                        tabIndex={showTryButton ? undefined : -1}
+                                        disabled={!showTryButton}
+                                    >
+                                        Try without robot
+                                    </button>
+                                )}
                             </>
                         ) : (
                             // Help instructions view

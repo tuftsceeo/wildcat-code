@@ -13,6 +13,7 @@ import questionMark from "../../../assets/images/question-mark.svg";
 import HelpDialog from "../../../common/components/HelpDialog";
 import { useBLE } from "../../bluetooth/context/BLEContext";
 import BluetoothConnectionOverlay from "./BluetoothConnectionOverlay";
+import { isSimulationRequested } from "../ble_resources/simulated_ble";
 import MissionSelector from "../../missions/components/MissionSelector";
 import { Rocket } from "lucide-react";
 
@@ -31,7 +32,8 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
     const [showConnectionModal, setShowConnectionModal] = useState(false);
     // State to control the visibility of the mission selector
     const [showMissionSelector, setShowMissionSelector] = useState(false);
-    const { ble, isConnected, setIsConnected } = useBLE();
+    const { ble, isConnected, setIsConnected, isSimulated, setSimulatedHub } =
+        useBLE();
 
     // Show connection overlay after a delay when disconnected
     useEffect(() => {
@@ -70,6 +72,23 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
         } else {
             await ble.disconnect();
             setIsConnected(false);
+            // After a trial, the next Connect goes to a real robot
+            // (unless ?simulate is in the URL)
+            if (isSimulated && !isSimulationRequested()) {
+                setSimulatedHub(false);
+            }
+        }
+    };
+
+    /**
+     * Connect to the simulated hub so the app can be tried without a robot
+     */
+    const handleTryWithoutRobot = async () => {
+        const simulatedBle = setSimulatedHub(true);
+        const connectionSuccess = await simulatedBle.connect();
+        if (connectionSuccess) {
+            setIsConnected(true);
+            setShowConnectionModal(false);
         }
     };
 
@@ -115,6 +134,14 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
     return (
         <>
             <div className={styles.menu}>
+                {isSimulated && (
+                    <span
+                        className={styles.simulatedBadge}
+                        title="No robot connected: using a simulated hub. Click the Bluetooth button to disconnect."
+                    >
+                        Simulated
+                    </span>
+                )}
                 <button
                     className={styles.connectButton}
                     onClick={handleBluetoothToggle}
@@ -178,6 +205,7 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
             {showConnectionModal && !isConnected && (
                 <BluetoothConnectionOverlay 
                     onConnect={handleBluetoothToggle}
+                    onTryWithoutRobot={handleTryWithoutRobot}
                     onClose={devEscapeOverlay}
                 />
             )}
