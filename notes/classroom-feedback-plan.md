@@ -181,6 +181,19 @@ In `features/settings/components/CustomizationPage.jsx` and `features/settings/s
   - **Code Track:** the block snaps in on save.
 - Colors come from tokens only; the rainbow uses `hue-rotate` on token colors (no hex).
 
+### I. Border thickness fix and "Reset all settings" (added 2026-12-15)
+1. **Thin borders are thicker than Medium (bug, all themes; seen on Antique):**
+   - **Cause:** `ThemeSettings.jsx` saves Thin as `0.5`, but `themes/tokens.css` only has `body[data-border-thickness="2" | "4" | "6" | "8"]` rules. Thin matches no rule, so the screen-size defaults apply (`--border-width-standard` up to 6px at large screens), which is thicker than Medium's 2px rule.
+   - **Fix:** give the four choices values that all have rules, in increasing order (for example Thin 2, Medium 4, Thick 6, Extra 8). Add rules for each in `tokens.css` that also set `--border-width-thin`.
+   - **Migrate saved values:** in `CustomizationContext.js`, map an old saved `0.5` to Thin and keep the default at Medium. Also check that `parsed.borderThickness || 4` still handles a stored value.
+   - **Check:** each choice is thicker than the one before it, in Retro, Modern and Antique, at 1024 and 1280 wide, and with high contrast on.
+2. **"Reset all settings" on the More tab:**
+   - **Button:** "Reset all settings" at the bottom of More, with a confirm step (reuse the `UnsavedChangesModal` pattern): "This puts every setting back to the defaults. Reading level: Intermediate."
+   - **Action:** call the existing `resetSettings()` in `CustomizationContext.js`. No UI uses it today.
+   - **Complete the reset:** make sure it also covers the settings added in this plan: `autoWaitDefault`, `littleAnimations`, the reading preset (`displayOptions` equals the Intermediate preset, so no "(custom)" label) and the fixed border default. Reading level is `intermediate`.
+   - **Keep:** saved programs (slot data) are not touched; only settings.
+   - **Test:** a jest test that `resetSettings` returns every setting to its default, and a simulator check that the Reading tab shows Intermediate without "(custom)" afterwards.
+
 ## Verification (each group)
 - **Jest:** all pass, plus the new tests (`readingPresets`, `stepTypeChannel`, `codeGenerator` pause 0 / default, `displayOptions`).
 - **Build:** `npm run build` adds no new warnings (diff against the stash baseline).
