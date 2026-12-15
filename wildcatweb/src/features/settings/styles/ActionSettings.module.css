@@ -170,6 +170,13 @@ body[data-reduce-motion="true"] .container {
     border-left: var(--border-width-standard) solid var(--color-gray-faint);
 }
 
+/* Inside a card (Reading tab): the card frames them instead */
+.subOptionsPlain {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+}
+
 .subOption {
     border: none;
     margin: 0;

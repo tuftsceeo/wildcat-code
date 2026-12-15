@@ -137,6 +137,105 @@
     font-family: var(--font-family-active);
 }
 
+/* Warning before a level replaces custom choices */
+.warningBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3);
+    width: 100%;
+    max-width: 760px;
+    box-sizing: border-box;
+    margin-bottom: var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-3);
+    border: var(--border-width-standard) solid var(--color-warning-main);
+    border-radius: var(--radius-md);
+    background-color: var(--panel-bg);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+}
+
+.warningText {
+    text-align: center;
+}
+
+.warningButtons {
+    display: flex;
+    gap: var(--spacing-2);
+}
+
+.warningButton {
+    padding: var(--spacing-1) var(--spacing-3);
+    border: var(--border-width-thin) solid var(--button-default-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--button-default-bg);
+    color: var(--button-default-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+/* Change: the stronger choice. Text keeps the panel text color (green text
+   fails contrast in Modern and Pastel); a thick selected-color border marks it */
+.warningConfirm {
+    border-width: var(--border-width-standard);
+    border-color: var(--button-selected-border);
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
+}
+
+.warningButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}
+
+/* Words on the steps: one card per step */
+.wordSection {
+    width: 100%;
+    max-width: 760px;
+}
+
+.wordTitle {
+    margin: 0 0 var(--spacing-3);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.wordLevel {
+    color: var(--panel-text);
+    text-transform: none;
+}
+
+.wordGrid {
+    display: grid;
+    /* Two cards a row within the 760px section; one on narrow screens */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: var(--spacing-3);
+}
+
+.wordCard {
+    padding: var(--spacing-3);
+    border: var(--border-width-thin) solid var(--color-gray-faint);
+    border-radius: var(--radius-md);
+    background-color: var(--panel-bg);
+}
+
+.wordCardTitle {
+    margin: 0 0 var(--spacing-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
 /* Animation */
 @keyframes fadeIn {
     from {

@@ -12,7 +12,6 @@ import {
     AlertCircle
 } from "lucide-react";
 import { useCustomization } from "../../../context/CustomizationContext";
-import { displayGroup, setDisplayOption } from "../utils/displayOptions";
 import styles from "../styles/AccessibilitySettings.module.css";
 
 // Import sound effects
@@ -48,11 +47,7 @@ const AccessibilitySettings = () => {
         setSimplifyColors,
         undoMode,
         setUndoMode,
-        displayOptions,
-        setDisplayOptions,
     } = useCustomization();
-    const labels = displayGroup(displayOptions, "labels");
-    const setLabel = (key, value) => setDisplayOptions(setDisplayOption(displayOptions, "labels", key, value));
 
     // State for sound playback
     const [playingSound, setPlayingSound] = React.useState(null);
@@ -143,54 +138,6 @@ const AccessibilitySettings = () => {
                         <p className={styles.description}>{description}</p>
                     </div>
                 ))}
-            </section>
-
-            {/* Labels: less text by default */}
-            <section className={styles.section}>
-                <h3 className={styles.sectionTitle}>Labels</h3>
-                <div
-                    role="radiogroup"
-                    aria-label="Port names"
-                >
-                    {[
-                        { value: "port", label: "PORT and the letter (PORT A)" },
-                        { value: "full", label: "Full names (MOTOR A)" },
-                    ].map(({ value, label }) => (
-                        <div
-                            className={styles.setting}
-                            key={value}
-                        >
-                            <label className={styles.label}>
-                                <input
-                                    type="radio"
-                                    name="portNames"
-                                    value={value}
-                                    checked={labels.portNames === value}
-                                    onChange={() => setLabel("portNames", value)}
-                                    className={styles.checkbox}
-                                />
-                                {label}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-                <p className={styles.description}>The letter matches the one printed beside each port on the hub.</p>
-                <div className={styles.setting}>
-                    <label className={styles.label}>
-                        <input
-                            type="checkbox"
-                            checked={labels.captions}
-                            onChange={(e) => setLabel("captions", e.target.checked)}
-                            className={styles.checkbox}
-                        />
-                        Show captions
-                    </label>
-                    <p className={styles.description}>
-                        Words such as “WAIT FOR”, “TO” and “HUB LIGHT” on the dashboards and in the step picture. Values such as angles and color
-                        names have their own settings in the Actions and Sense tabs. Step names in the program list are set in the Steps tab
-                        (Use Command Labels).
-                    </p>
-                </div>
             </section>
 
             {/* Undo (#39) */}

@@ -418,6 +418,31 @@ Screenshots: `notes/screenshots-display/21a-codetrack-state-action-cw.png`, `21b
 | 13.D9 | Jest, build, hardcoded colors | 105/105 (new channel test); no new build warnings; none added | pass | 38 sim checks, no console errors |
 | 13.D10 | Mission mode, ACTION / SENSE locked | Pictures without frames before a choice; state after | not run | No mission in the simulator run |
 
+### Group E: reading levels are presets for the step words
+
+Screenshots: `notes/screenshots-display/22a-reading-custom-1280.png`, `22b-reading-warning-1280.png`, `22c-reading-warning-HC-1280.png`, `22e-reading-cards-1024.png`, `22e-reading-cards-768.png`.
+
+Default change: a fresh install now starts at the Intermediate preset (words for the wait, fractions on the dial, captions on). Before, the defaults were the "less text" values. Saved settings keep their values; a teacher with the old defaults sees "Intermediate (custom)".
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.E1 | Fresh settings, Reading tab | "Words on the steps: Intermediate", not custom; Wait words, angle fractions, PORT A | pass (sim) | 5 cards: Wait, Position, Lights, Color, Labels |
+| 13.E2 | Choose Beginner with no custom choices | Applies at once, no warning; dots, angle hidden; Dial steps and Longest wait unchanged | pass (sim) | Saved to `customizationSettings` |
+| 13.E3 | Change one word setting | Heading shows "(custom)" | pass (sim) | |
+| 13.E4 | Choose another level while custom | Bar: "Advanced will replace 1 custom choice." Change / Cancel, focus on Change | pass (sim) | Also when tapping the current level, to go back to its preset |
+| 13.E5 | Cancel | Level and custom choice kept; bar gone | pass (sim) | |
+| 13.E6 | Change (Enter) | Advanced preset applied (full port names); not custom | pass (sim) | |
+| 13.E7 | Icon level | Dots, no captions, no color names, no lights labels, no dial status text; Wait dashboard shows no "3 seconds" | pass (sim) | |
+| 13.E8 | Actions and Sense tabs | Only Dial steps (Position) and Longest wait (Wait); no word settings | pass (sim) | Lights and Color subs have no options row now |
+| 13.E9 | More tab and every other tab | No Port names or captions (moved to Reading) | pass (sim) | |
+| 13.E10 | Dashboards follow the preset | Advanced: MOTOR A on Clockwise | pass (sim) | |
+| 13.E11 | Layout 1280×800, 1024×768, 768×1024 | Cards inside the section, 2 a row (1 at 768 portrait); warning bar fits; nothing overflows | pass (sim) | A first try let 4 narrow cards a row at 1024 and wrapped the segments; fixed with a 340 px card minimum |
+| 13.E12 | Contrast: warning, Change, Cancel, headings; 3 themes × high contrast | ≥ 4.5:1 | pass | 9.28–21.00. Green Change text was tried and dropped (3.05 Modern, 3.11 Pastel); Change now has a thick selected-color border and bold panel text |
+| 13.E13 | Jest, build, hardcoded colors | 112/112 (7 new preset tests); no new build warnings (73 lines); none added | pass | 41 sim checks, no console errors |
+| 13.E14 | Change / Cancel button size | — | open: design decision | About 30 px tall, below the 44 px touch target (same question as 13.C11) |
+| 13.E15 | Open questions from `notes/reading-presets-plan.md` | — | open: design decision | Beginner wait (dots only, or dots + "3 seconds"); whether Advanced and Complex drop icons beyond the description panel; Longest wait and Dial steps kept out of the presets for now |
+| 13.E16 | Robot: Icon level, Wait 3 + Clockwise A; then Complex | Runs the same at both levels; only words change | user to run | |
+
 ## Anything else noticed
 
 - **Large text mode: all spacing tokens are invalid.** `body.large-text` defines `--spacing-*` as `calc(… * var(--spacing-scale-factor))`, and `--spacing-scale-factor` is never defined (`--font-scale-factor` is defined only under the dyslexia font; `tokens.css` notes large text is unfinished). So every gap and padding collapses in large text. Since Group C, the Clockwise and Counterclockwise bars are flat there (24 px each): their heights use `--spacing-5`. Defining `--spacing-scale-factor: var(--scale-factor)` brings spacing back, but large-text spacing is about double, so the bars become 78–250 px tall. Left for when large text is finished.

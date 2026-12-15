@@ -1,9 +1,10 @@
 /**
  * @file displayOptions.js
- * @description What text and numbers students see on each step. Less is the
- * default: students with developing reading or math skills, or limited
- * executive functioning, see pictures first, and a teacher turns words and
- * numbers on. Hidden text stays in screen-reader labels.
+ * @description What text and numbers students see on each step. The reading
+ * level (Settings > Reading) sets most of these as a preset (see
+ * readingPresets.js); the defaults are the Intermediate preset, the default
+ * level. A teacher can then change single settings. Hidden text stays in
+ * screen-reader labels.
  *
  * Every change and every loaded value goes through normalizeDisplayOptions.
  *
@@ -58,12 +59,13 @@ const SCHEMA = {
     },
 };
 
+/** The Intermediate reading preset, with quarter turns and a 10 second limit */
 export const DEFAULT_DISPLAY_OPTIONS = {
-    position: { angle: "hidden", steps: "quarter", statusText: false },
-    lights: { labels: false },
-    time: { display: "dots", max: 10 },
-    color: { names: false },
-    labels: { portNames: "port", captions: false },
+    position: { angle: "fraction", steps: "quarter", statusText: true },
+    lights: { labels: true },
+    time: { display: "words", max: 10 },
+    color: { names: true },
+    labels: { portNames: "port", captions: true },
 };
 
 const isValid = (allowed, value) => (allowed === "flag" ? typeof value === "boolean" : allowed.includes(value));
@@ -112,7 +114,7 @@ export const setDisplayOption = (options, group, key, value) => {
 export const displayGroup = (options, group) => options?.[group] || DEFAULT_DISPLAY_OPTIONS[group];
 
 /**
- * A port's name, as Settings > More > Labels chooses: the letter alone, or
+ * A port's name, as Settings > Reading chooses: the letter alone, or
  * the full name. Screen-reader labels always use the full name.
  *
  * @param {string} fullName - e.g. "MOTOR A"
@@ -124,7 +126,7 @@ export const portName = (fullName, port, options) =>
     displayGroup(options, "labels").portNames === "full" ? fullName : port;
 
 /**
- * Whether the words around the values show (Settings > More > Labels)
+ * Whether the words around the values show (Settings > Reading)
  *
  * @param {Object} options - Display options from the customization context
  * @returns {boolean} Captions shown

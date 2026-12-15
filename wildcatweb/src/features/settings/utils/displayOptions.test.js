@@ -1,11 +1,11 @@
 import { DEFAULT_DISPLAY_OPTIONS, PORT_NAME_MODES, normalizeDisplayOptions, setDisplayOption } from "./displayOptions";
 
 describe("displayOptions", () => {
-    it("defaults to less: no angle, quarter turns, no status text", () => {
+    it("defaults to the Intermediate preset: fractions, quarter turns, status text", () => {
         expect(DEFAULT_DISPLAY_OPTIONS.position).toEqual({
-            angle: "hidden",
+            angle: "fraction",
             steps: "quarter",
-            statusText: false,
+            statusText: true,
         });
     });
 
@@ -31,15 +31,15 @@ describe("displayOptions", () => {
         const degrees = setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "position", "angle", "degrees");
         expect(degrees.position.angle).toBe("degrees");
         expect(degrees.position.steps).toBe("quarter");
-        expect(setDisplayOption(degrees, "position", "angle", "nope").position.angle).toBe("hidden");
+        expect(setDisplayOption(degrees, "position", "angle", "nope").position.angle).toBe("fraction");
         expect(setDisplayOption(degrees, "position", "missing", true)).toEqual(degrees);
         expect(setDisplayOption(degrees, "missing", "angle", "degrees")).toEqual(degrees);
     });
 
-    it("defaults to less for Lights and the sense steps", () => {
-        expect(DEFAULT_DISPLAY_OPTIONS.lights).toEqual({ labels: false });
-        expect(DEFAULT_DISPLAY_OPTIONS.time).toEqual({ display: "dots", max: 10 });
-        expect(DEFAULT_DISPLAY_OPTIONS.color).toEqual({ names: false });
+    it("defaults to words for Lights and the sense steps (Intermediate)", () => {
+        expect(DEFAULT_DISPLAY_OPTIONS.lights).toEqual({ labels: true });
+        expect(DEFAULT_DISPLAY_OPTIONS.time).toEqual({ display: "words", max: 10 });
+        expect(DEFAULT_DISPLAY_OPTIONS.color).toEqual({ names: true });
     });
 
     it("has no option to hide critical sight words", () => {
@@ -77,20 +77,20 @@ describe("senseOptions", () => {
     });
 });
 
-describe("labels (Settings > More)", () => {
+describe("labels (Settings > Reading)", () => {
     // eslint-disable-next-line global-require
     const { portName, showCaptions } = require("./displayOptions");
 
-    it("defaults to PORT + letter and no captions", () => {
-        expect(DEFAULT_DISPLAY_OPTIONS.labels).toEqual({ portNames: "port", captions: false });
+    it("defaults to PORT + letter and captions (Intermediate)", () => {
+        expect(DEFAULT_DISPLAY_OPTIONS.labels).toEqual({ portNames: "port", captions: true });
         expect(portName("MOTOR A", "A", DEFAULT_DISPLAY_OPTIONS)).toBe("A");
-        expect(showCaptions(DEFAULT_DISPLAY_OPTIONS)).toBe(false);
+        expect(showCaptions(DEFAULT_DISPLAY_OPTIONS)).toBe(true);
     });
 
-    it("full names and captions when turned on", () => {
-        const on = setDisplayOption(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "labels", "portNames", "full"), "labels", "captions", true);
+    it("full names, and no captions when turned off", () => {
+        const on = setDisplayOption(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "labels", "portNames", "full"), "labels", "captions", false);
         expect(portName("MOTOR A", "A", on)).toBe("MOTOR A");
-        expect(showCaptions(on)).toBe(true);
+        expect(showCaptions(on)).toBe(false);
         expect(portName("MOTOR A", "A", undefined)).toBe("A");
     });
 
