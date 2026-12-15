@@ -26,7 +26,45 @@
 .rowHeader {
     display: flex;
     align-items: center;
+    width: 100%;
+    /* Room for the reset mark, so the row doesn't jump when it appears */
+    min-height: calc(var(--font-size-base) * 1.5);
     margin-bottom: var(--spacing-2);
+}
+
+/* Reset mark at the right end of the header */
+.rowHeaderEnd {
+    display: flex;
+    margin-left: auto;
+}
+
+.resetButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-transparent);
+    border: var(--border-width-thin) solid var(--color-gray-medium);
+    border-radius: var(--radius-sm);
+    color: var(--color-gray-extreme);
+    cursor: pointer;
+    padding: 0;
+    width: calc(var(--font-size-base) * 1.5);
+    height: calc(var(--font-size-base) * 1.5);
+}
+
+.resetButton svg {
+    width: var(--font-size-base);
+    height: var(--font-size-base);
+}
+
+.resetButton:hover {
+    border-color: var(--color-text);
+    color: var(--color-text);
+}
+
+.resetButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
 }
 
 .portLabel {
@@ -95,12 +133,12 @@
     display: flex;
     align-items: flex-end;
     gap: var(--spacing-1);
-    height: 60px;
+    /* Tall enough for the fast bar */
+    height: calc(var(--spacing-5) * 5);
 }
 
 .bar {
     flex: 1;
-    height: 100%;
     border: none;
     border-radius: 2px 2px 0 0;
     padding: 0 0 var(--spacing-1);
@@ -135,8 +173,17 @@
     height: calc(var(--font-size-base) * 1.5);
 }
 
-.flipped {
-    transform: scaleX(-1);
+/* Bar height shows speed: slow, medium, fast */
+.bar_slow {
+    height: calc(var(--spacing-5) * 3);
+}
+
+.bar_medium {
+    height: calc(var(--spacing-5) * 4);
+}
+
+.bar_fast {
+    height: calc(var(--spacing-5) * 5);
 }
 
 .cwBar.active {

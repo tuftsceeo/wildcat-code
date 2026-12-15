@@ -2,18 +2,18 @@
  * @file PositionDash.jsx
  * @description Motor position step (#38). Each motor gets a dial: drag it, or
  * use the arrow keys, to pick an angle from the motor's 0 mark (snaps to 45
- * or 90 degrees). A motor joins the step once its dial is set; ✕ leaves it out.
+ * or 90 degrees). A motor joins the step once its dial is set; the reset mark
+ * leaves it out.
  * "No change" means the motor is already there after an earlier Position step.
  *
  * Settings > Actions > Motor Position decides what text shows: the angle
  * (hidden, fraction or degrees), the dial step (quarter or eighth turns), the
- * "Turn the dial" / "No change" line and the ✕ button. Less is the default.
+ * "Turn the dial" / "No change" line. Less is the default.
  */
 
 import React, { memo, useRef } from "react";
-import { X } from "lucide-react";
 import { useMotorPorts } from "./useMotorPorts";
-import { MotorRowHeader, MotorDashMessage } from "./DirectionDash";
+import { MotorRowHeader, MotorResetButton, MotorDashMessage } from "./DirectionDash";
 import { PositionDial } from "./PositionDial";
 import { PositionAngle } from "./PositionAngle";
 import { useCustomization } from "../../../../../context/CustomizationContext";
@@ -89,24 +89,17 @@ const PositionRow = ({ port, config, disconnected, prior, setPortConfig, dismiss
             className={`${directionStyles.motorRow} ${styles.positionRow} ${disconnected ? directionStyles.disconnected : ""}`}
             data-port={port}
         >
-            <div className={styles.headerLine}>
-                <MotorRowHeader
+            <MotorRowHeader
+                port={port}
+                disconnected={disconnected}
+                onDismiss={dismiss}
+            >
+                <MotorResetButton
                     port={port}
-                    disconnected={disconnected}
-                    onDismiss={dismiss}
+                    show={included && !disconnected}
+                    onReset={setPortConfig}
                 />
-                {display.leaveOut && included && !disconnected && (
-                    <button
-                        type="button"
-                        className={styles.leaveOutButton}
-                        onClick={() => setPortConfig(port, null)}
-                        aria-label={`Leave Motor ${port} out of this step`}
-                        title="Leave out"
-                    >
-                        <X aria-hidden="true" />
-                    </button>
-                )}
-            </div>
+            </MotorRowHeader>
             <div
                 role="slider"
                 tabIndex={disconnected ? -1 : 0}

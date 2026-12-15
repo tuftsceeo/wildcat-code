@@ -42,7 +42,6 @@ export const STEP_DISPLAY_CONTROLS = {
             ],
         },
         { type: "switch", key: "statusText", label: "Show “Turn the dial” and “No change”" },
-        { type: "switch", key: "leaveOut", label: "Show ✕ to leave a motor out" },
     ],
     lights: [{ type: "switch", key: "labels", label: "Show the color name and headings" }],
     time: [

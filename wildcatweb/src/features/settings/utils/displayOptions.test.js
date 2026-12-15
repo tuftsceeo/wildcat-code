@@ -1,12 +1,11 @@
 import { DEFAULT_DISPLAY_OPTIONS, PORT_NAME_MODES, normalizeDisplayOptions, setDisplayOption } from "./displayOptions";
 
 describe("displayOptions", () => {
-    it("defaults to less: no angle, quarter turns, no status text, no ✕", () => {
+    it("defaults to less: no angle, quarter turns, no status text", () => {
         expect(DEFAULT_DISPLAY_OPTIONS.position).toEqual({
             angle: "hidden",
             steps: "quarter",
             statusText: false,
-            leaveOut: false,
         });
     });
 
@@ -23,7 +22,7 @@ describe("displayOptions", () => {
             position: { angle: "fraction", steps: "eighth", statusText: true, leaveOut: true, extra: 1 },
             other: {},
         });
-        expect(result.position).toEqual({ angle: "fraction", steps: "eighth", statusText: true, leaveOut: true });
+        expect(result.position).toEqual({ angle: "fraction", steps: "eighth", statusText: true });
         expect(result.other).toBeUndefined();
         expect(result.lights).toEqual(DEFAULT_DISPLAY_OPTIONS.lights);
     });

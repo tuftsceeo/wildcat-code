@@ -382,6 +382,25 @@ Screenshots: `notes/screenshots-display/18a-button-fit-1024.png`, `18b-button-fi
 | 13.B9 | Jest, build, hardcoded colors | 104/104 pass; no new build warnings; no hex, `white`, `black` or `rgba(` added | pass | One `80px` picture width, matching the existing 100×80 picture size |
 | 13.B10 | Robot: Stop step with A on, B off | A stops, B keeps running | user to run | |
 
+### Group C: Position symbol, motor reset mark, speed bars
+
+Screenshots: `notes/screenshots-display/20a-speed-bars-reset-ccw.png`, `20b-speed-bars-reset-768.png`, `20c-position-reset.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.C1 | Clock-hand Position icon (from `3f22f55`) in the step button, dashboard angle and description panel | Shown; description icon the same size as the other concept icons | pass (sim) | 28×28 px, like the Clockwise arrows |
+| 13.C2 | Clockwise and Counterclockwise bars at 1024×768, 768×1024, 1280×800 | Slow, medium, fast left to right in both steps; icons face right | pass (sim) | Reversed order and flipped icons removed |
+| 13.C3 | Bar heights | Slow < medium < fast, bottoms aligned; slow keeps the old 60 px at the base scale | pass (sim) | Heights are `--spacing-5` × 3, 4, 5, so they follow each screen size (1024: 39/52/65; 1280: 54/72/90) |
+| 13.C4 | Rows fit | Whole row inside the panel at 768 portrait and 1024 wide | pass (sim) | |
+| 13.C5 | Reset mark (↶) in Clockwise, Counterclockwise and Position | Hidden until that motor has a setting; then shows at the top right of that row only; header does not jump | pass (sim) | `aria-label="Reset Motor A: leave it out of this step"` |
+| 13.C6 | Use the reset mark (click and Enter) | Motor left out: bars all off, or Position "Not moved by this step"; mark hides | pass (sim) | Tapping the selected bar again still works too |
+| 13.C7 | `position.leaveOut` removed | No ✕ even with an old saved `leaveOut: true`; no "Show ✕ to leave a motor out" row in Settings | pass (sim, jest) | Old value dropped by `normalizeDisplayOptions` |
+| 13.C8 | Screen reader bar labels | Unchanged, e.g. "Motor A slow counterclockwise" | pass (DOM) | |
+| 13.C9 | Speed step slider bars | Unchanged | pass (code) | `MotorDash` doesn't use the changed stylesheet |
+| 13.C10 | Jest, build, hardcoded colors | 104/104; no new build warnings (73 lines); no hex, `white`, `black`, `rgba(` or px added | pass | 61 sim checks, no console errors |
+| 13.C11 | Reset mark size | — | open: design decision | Same size as the old ✕: 1.5 × the base font (about 24 px at 1280). Below the 44 px touch target. Make it bigger? |
+| 13.C12 | Robot: Clockwise A medium, reset B; Position A +90°, then reset | A turns at medium; B doesn't move. Position reset motor stays put | user to run | |
+
 ## Anything else noticed
 
 - ~~Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel.~~ Resolved in Group B (13.B4): the off bar now uses `--color-gray-extreme` on `--color-gray-subtle`.

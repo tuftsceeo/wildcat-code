@@ -1,12 +1,13 @@
 /**
  * @file DirectionDash.jsx
  * @description Clockwise and Counterclockwise steps (#36). Each motor row has
- * a picture of the motor and three speed bars. Tapping the selected bar again
- * leaves that motor out of the step.
+ * a picture of the motor and three speed bars, slow to fast left to right for
+ * both directions; a taller bar is a faster speed. The reset mark (or tapping
+ * the selected bar again) leaves that motor out of the step.
  */
 
 import React, { memo } from "react";
-import { BluetoothSearching, Cable, Rabbit, Turtle, Snail } from "lucide-react";
+import { BluetoothSearching, Cable, Rabbit, Turtle, Snail, Undo2 } from "lucide-react";
 import DashMotorAnimation from "./DashMotorAnimation";
 import { useMotorPorts } from "./useMotorPorts";
 import { DIRECTION_LEVELS, directionSpeed, directionPictureSpeed, speedLevel } from "../utils/directionUtils";
@@ -15,8 +16,25 @@ import styles from "../styles/DirectionDash.module.css";
 
 const LEVEL_ICONS = { slow: Snail, medium: Turtle, fast: Rabbit };
 
-/** Header with the port name, and Dismiss for an unplugged motor */
-export const MotorRowHeader = ({ port, disconnected, onDismiss }) => (
+/**
+ * Reset mark: leaves the motor out of this step. Pass show only when the
+ * motor has a setting in this step.
+ */
+export const MotorResetButton = ({ port, show, onReset }) =>
+    show ? (
+        <button
+            type="button"
+            className={styles.resetButton}
+            onClick={() => onReset(port, null)}
+            aria-label={`Reset Motor ${port}: leave it out of this step`}
+        >
+            <Undo2 aria-hidden="true" />
+        </button>
+    ) : null;
+
+/** Header with the port name, and Dismiss for an unplugged motor. children
+ * (such as the reset mark) go at the right end. */
+export const MotorRowHeader = ({ port, disconnected, onDismiss, children }) => (
     <div className={styles.rowHeader}>
         <PortLabel
             kind="Motor"
@@ -36,6 +54,7 @@ export const MotorRowHeader = ({ port, disconnected, onDismiss }) => (
                 </button>
             </>
         )}
+        {children && <span className={styles.rowHeaderEnd}>{children}</span>}
     </div>
 );
 
@@ -81,8 +100,6 @@ const DIRECTION_TEXT = { cw: "clockwise", ccw: "counterclockwise" };
 export const DirectionDash = ({ direction, onUpdate, configuration }) => {
     const { isConnected, rows, setPortConfig, dismiss } = useMotorPorts(configuration, onUpdate);
     const isCw = direction === "cw";
-    // Clockwise reads slow to fast left to right; counterclockwise mirrors it
-    const levels = isCw ? DIRECTION_LEVELS : [...DIRECTION_LEVELS].reverse();
 
     if (!isConnected || rows.length === 0) {
         return (
@@ -106,7 +123,13 @@ export const DirectionDash = ({ direction, onUpdate, configuration }) => {
                             port={port}
                             disconnected={disconnected}
                             onDismiss={dismiss}
-                        />
+                        >
+                            <MotorResetButton
+                                port={port}
+                                show={!!config && !disconnected}
+                                onReset={setPortConfig}
+                            />
+                        </MotorRowHeader>
                         <div className={styles.rowBody}>
                             <MotorFace
                                 port={port}
@@ -115,14 +138,14 @@ export const DirectionDash = ({ direction, onUpdate, configuration }) => {
                                 active={!disconnected}
                             />
                             <div className={styles.bars}>
-                                {levels.map((level) => {
+                                {DIRECTION_LEVELS.map((level) => {
                                     const Icon = LEVEL_ICONS[level];
                                     const isOn = selected === level;
                                     return (
                                         <button
                                             key={level}
                                             type="button"
-                                            className={`${styles.bar} ${isCw ? styles.cwBar : styles.ccwBar} ${isOn ? styles.active : ""}`}
+                                            className={`${styles.bar} ${styles[`bar_${level}`]} ${isCw ? styles.cwBar : styles.ccwBar} ${isOn ? styles.active : ""}`}
                                             onClick={() =>
                                                 setPortConfig(port, isOn ? null : { port, speed: directionSpeed(direction, level) })
                                             }
@@ -131,7 +154,7 @@ export const DirectionDash = ({ direction, onUpdate, configuration }) => {
                                             aria-label={`Motor ${port} ${level} ${DIRECTION_TEXT[direction]}`}
                                         >
                                             <Icon
-                                                className={`${styles.barIcon} ${isCw ? "" : styles.flipped}`}
+                                                className={styles.barIcon}
                                                 aria-hidden="true"
                                             />
                                         </button>

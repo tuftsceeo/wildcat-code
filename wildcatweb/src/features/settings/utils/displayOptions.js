@@ -41,7 +41,6 @@ const SCHEMA = {
         angle: POSITION_ANGLE_MODES,
         steps: POSITION_DIAL_STEPS,
         statusText: "flag", // "Turn the dial" and "No change"
-        leaveOut: "flag", // ✕ to leave a motor out of the step
     },
     lights: {
         labels: "flag", // "Hub Light: Red" and the "Light Color" heading
@@ -60,7 +59,7 @@ const SCHEMA = {
 };
 
 export const DEFAULT_DISPLAY_OPTIONS = {
-    position: { angle: "hidden", steps: "quarter", statusText: false, leaveOut: false },
+    position: { angle: "hidden", steps: "quarter", statusText: false },
     lights: { labels: false },
     time: { display: "dots", max: 10 },
     color: { names: false },

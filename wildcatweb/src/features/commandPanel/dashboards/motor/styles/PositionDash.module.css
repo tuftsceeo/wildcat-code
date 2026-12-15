@@ -23,42 +23,6 @@
     align-items: center;
 }
 
-.headerLine {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    width: 100%;
-}
-
-.leaveOutButton {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--color-transparent);
-    border: var(--border-width-thin) solid var(--color-gray-medium);
-    border-radius: var(--radius-sm);
-    color: var(--color-gray-bold);
-    cursor: pointer;
-    padding: 0;
-    width: calc(var(--font-size-base) * 1.5);
-    height: calc(var(--font-size-base) * 1.5);
-}
-
-.leaveOutButton svg {
-    width: var(--font-size-base);
-    height: var(--font-size-base);
-}
-
-.leaveOutButton:hover {
-    border-color: var(--color-text);
-    color: var(--color-text);
-}
-
-.leaveOutButton:focus-visible {
-    outline: var(--border-width-standard) solid var(--panel-border);
-    outline-offset: 2px;
-}
-
 /* The dial a student turns */
 .dial {
     width: var(--dial-size);
