@@ -142,9 +142,10 @@ const ACTION_SUBTYPE_OPTION = {
  *
  * @param {Object} actionOptions - Actions settings
  * @param {string} selectedSubtype - Currently selected subtype
+ * @param {Object} senseOptions - Sense settings
  * @returns {Object} Filtered control types
  */
-const getVisibleControlTypes = (actionOptions, selectedSubtype) => {
+const getVisibleControlTypes = (actionOptions, selectedSubtype, senseOptions) => {
     const action = {};
     Object.entries(CONTROL_TYPES.action).forEach(([key, value]) => {
         const optionKey = ACTION_SUBTYPE_OPTION[key];
@@ -152,7 +153,14 @@ const getVisibleControlTypes = (actionOptions, selectedSubtype) => {
             action[key] = value;
         }
     });
-    return { ...CONTROL_TYPES, action };
+    // Sense steps: the Sense settings tab uses the subtype names as keys
+    const input = {};
+    Object.entries(CONTROL_TYPES.input).forEach(([key, value]) => {
+        if (!senseOptions || senseOptions[key] !== false || key === selectedSubtype) {
+            input[key] = value;
+        }
+    });
+    return { ...CONTROL_TYPES, action, input };
 };
 
 /**
@@ -436,6 +444,7 @@ export const CommandPanel = ({
             // Generate code specifically for this instruction
             const code = generateSlotCode(tempInstruction, portStates, {
                 simplifyColors,
+                autoWait,
             });
             console.log("CommandPanel: Generated Python Code for test:", code);
 
@@ -700,13 +709,13 @@ export const CommandPanel = ({
     };
 
     // Get voice settings from context
-    const { language, voice, volume, actionOptions, simplifyColors } =
+    const { language, voice, volume, actionOptions, senseOptions, simplifyColors, autoWait } =
         useCustomization();
 
-    // Action subtypes the Actions settings allow (plus the one already chosen)
+    // Subtypes the Actions and Sense settings allow (plus the one already chosen)
     const visibleControlTypes = React.useMemo(
-        () => getVisibleControlTypes(actionOptions, selectedSubtype),
-        [actionOptions, selectedSubtype],
+        () => getVisibleControlTypes(actionOptions, selectedSubtype, senseOptions),
+        [actionOptions, selectedSubtype, senseOptions],
     );
 
     // Play the audio description with the selected robot voice
@@ -847,7 +856,7 @@ export const CommandPanel = ({
                                   isComponentVisible("subtype-selector")) ||
                               !shouldApplyMissionConstraints ? (
                                 <SubtypeSelector
-                                    controlTypes={CONTROL_TYPES}
+                                    controlTypes={visibleControlTypes}
                                     selectedType={selectedType}
                                     selectedSubtype={selectedSubtype}
                                     onSubtypeSelect={handleSubtypeSelect}

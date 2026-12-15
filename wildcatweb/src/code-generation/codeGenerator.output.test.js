@@ -227,3 +227,35 @@ describe("End of run", () => {
         expect(generateSlotCode(program[1], portStates, { endOfRun: "zero" })).not.toContain("End of run");
     });
 });
+
+describe("Auto-wait: 1 second after each action (Settings > Sense)", () => {
+    const speed = { type: "action", subtype: "motor", configuration: [{ port: "A", speed: 500 }] };
+    const stopA = { type: "action", subtype: "motorStop", configuration: [{ port: "A", stop: true }] };
+    const light = { type: "action", subtype: "lights", configuration: { color: "red" } };
+    const wait = { type: "input", subtype: "time", configuration: { seconds: 2 } };
+    const end = { type: "special", subtype: "stop", isStopInstruction: true };
+    const pauses = (code) => code.split("\n").filter((line) => line.includes("sleep_ms(1000)")).length;
+
+    it("is off by default: no extra pauses", () => {
+        expect(pauses(generatePythonCode([speed, stopA, end], portStates))).toBe(0);
+    });
+
+    it("adds a pause after each action", () => {
+        const code = generatePythonCode([speed, stopA, light, end], portStates, { autoWait: true });
+        expect(pauses(code)).toBe(3);
+        const lines = code.split("\n").map((line) => line.trim());
+        const run = lines.indexOf("motor.run(port.A, 500)");
+        expect(lines.slice(run + 1, run + 3)).toEqual(["# Auto-wait: 1 second after each action", "await runloop.sleep_ms(1000)"]);
+    });
+
+    it("skips the pause when the next step is already a Wait, and never adds one after a sense step", () => {
+        const code = generatePythonCode([speed, wait, stopA, end], portStates, { autoWait: true });
+        expect(pauses(code)).toBe(1); // after Stop only
+    });
+
+    it("Test of an action runs for the same second", () => {
+        expect(generateSlotCode(speed, portStates, { autoWait: true })).toContain("await runloop.sleep_ms(1000)");
+        expect(generateSlotCode(speed, portStates)).toContain("await runloop.sleep_ms(500)");
+        expect(generateSlotCode(wait, portStates, { autoWait: true })).not.toContain("sleep_ms(1000)");
+    });
+});

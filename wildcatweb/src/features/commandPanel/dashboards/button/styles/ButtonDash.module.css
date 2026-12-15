@@ -540,3 +540,9 @@
         opacity: 1;
     }
 }
+
+/* The slider is a keyboard switch (Space or Enter) */
+.sliderTrack:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}

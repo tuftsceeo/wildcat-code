@@ -248,7 +248,8 @@ Step 1 of the hide-labels settings: sub-options under Motor Position in Settings
 Less is the default: angle hidden, quarter-turn dial, no "Turn the dial" / "No change" line,
 no ✕ button. Hidden text stays in the dial's screen-reader words. Generated code is
 unchanged; the description panel follows the angle setting. Simulated hub at 1280×800: 19 of 19
-automated checks pass, plus 4 description checks, no console errors.
+automated checks pass, plus 4 description checks, no console errors. Step 2 (Stop, Lights):
+6 of 6. Step 3 (Sense tab, auto-wait): 14 of 14.
 Screenshots in `notes/screenshots-display/`.
 
 | # | Step | Expected | Result | Notes |
@@ -279,6 +280,16 @@ Screenshots in `notes/screenshots-display/`.
 | 10.24 | Lights default | No "Hub Light" heading, no "Hub Light: Red" line, no "Light Color" heading; hub picture centered | pass | Circles keep their "Light Red" labels |
 | 10.25 | Lights labels on | Headings and preview line shown | pass | |
 | 10.26 | Modern, Pastel, high contrast | Stop bars and light circles readable | pass | |
+| 10.27 | Settings > Sense tab | After Actions; Wait, Button, Color switches on; each has sub-options; Pacing switch off | pass | Step 3. 8 tabs fit at 1024 and 1920; portrait scrolls the tab bar like before |
+| 10.28 | Turn sense steps off | Last one on is locked ("At least one sense step must stay on."); SENSE picker hides the ones turned off | pass | Fixed: the Sense picker was given the full list |
+| 10.29 | Wait default | 3 dots, no "seconds" word; aria-valuetext "3 seconds"; + stops at 10 | pass | |
+| 10.30 | Wait Number / Words; longest 60 | "3"; "3" + "seconds"; can go past 10 | pass | Saved waits over 10 show as a number |
+| 10.31 | Button default | No PRESSED / RELEASED words; the slider is now a keyboard switch (Space/Enter, role="switch") | pass | Words on shows all three |
+| 10.32 | Color default | No "Current Color" line or "WAIT FOR COLOR" heading; sensor box centered; swatches keep labels | pass | Names on shows both |
+| 10.33 | Auto-wait off | Play code unchanged | pass | |
+| 10.34 | Auto-wait on | Play: `await runloop.sleep_ms(1000)` after each action, not when the next step is a Wait; Test of an action pauses 1000 ms instead of 500 | pass | Unit tests cover the Wait rule |
+| 10.35 | On a hub: auto-wait on, Speed then Stop | Motor runs about 1 second, then stops | robot | |
+| 10.36 | Themes and dyslexia font | Sense tab and Wait dots readable | pass | Dots sample drawn (the "•••" character was a block in the dyslexia font) |
 
 ## Anything else noticed
 

@@ -8,6 +8,8 @@
 import React, { useState, useEffect, useCallback, useRef, memo } from "react";
 import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import { Disc, Cable, BluetoothSearching, BluetoothConnected } from "lucide-react";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/ButtonDash.module.css";
 
 /**
@@ -30,6 +32,11 @@ const SingleButtonDash = memo(
     ({ port, onUpdate, configuration, isDisconnected, onDismiss, showLabels = true, isMissionMode = false, dispatchTaskEvent = null, currSlotNumber }) => {
         // Initialize state from props or defaults
         const [waitCondition, setWaitCondition] = useState(configuration?.waitCondition || "pressed");
+
+        // Settings > Sense > Button: "Pressed" / "Released" words are off by
+        // default; the button picture and its arrow show the state
+        const { displayOptions } = useCustomization();
+        const showWords = showLabels && displayGroup(displayOptions, "button").words;
 
         // Get BLE context to access live button state
         const { portStates, DEVICE_TYPES } = useBLE();
@@ -116,16 +123,26 @@ const SingleButtonDash = memo(
                     {/* Command section - shows programmed condition */}
 
                     <div className={`${styles.sliderWithLabels} ${waitCondition === "pressed" ? styles.active : ""}`}>
-                        {showLabels && <div className={styles.releasedLabel}>RELEASED</div>}
+                        {showWords && <div className={styles.releasedLabel}>RELEASED</div>}
 
                         <div
                             className={`${styles.sliderTrack} ${waitCondition === "pressed" ? styles.active : ""}`}
                             onClick={handleWaitConditionChange}
+                            onKeyDown={(event) => {
+                                if (event.key === " " || event.key === "Enter") {
+                                    event.preventDefault();
+                                    handleWaitConditionChange();
+                                }
+                            }}
+                            role="switch"
+                            tabIndex={0}
+                            aria-checked={waitCondition === "pressed"}
+                            aria-label={`Button ${port}: wait until pressed`}
                         >
                             <div className={styles.sliderThumb}></div>
                         </div>
 
-                        {showLabels && <div className={styles.pressedLabel}>PRESSED</div>}
+                        {showWords && <div className={styles.pressedLabel}>PRESSED</div>}
                     </div>
                 </div>
                 {/* Large button visualization for the command (as coded) */}
@@ -138,7 +155,7 @@ const SingleButtonDash = memo(
                             <div className={`${styles.arrowIndicator} ${waitCondition === "pressed" ? styles.arrowDown : styles.arrowUp}`}></div>
                         </div>
 
-                        <div className={styles.buttonStatus}>{waitCondition === "pressed" ? "PRESSED" : "RELEASED"}</div>
+                        {showWords && <div className={styles.buttonStatus}>{waitCondition === "pressed" ? "PRESSED" : "RELEASED"}</div>}
                     </div>
 
                     {/* Live state section - shows current sensor state */}

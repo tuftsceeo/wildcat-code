@@ -10,6 +10,15 @@ import { useCustomization } from "../../../context/CustomizationContext";
 import { displayGroup, setDisplayOption } from "../utils/displayOptions";
 import styles from "../styles/ActionSettings.module.css";
 
+/** Three small dots, drawn (a "•••" character is missing in some fonts) */
+const SampleDots = () => (
+    <span className={styles.sampleDots}>
+        <span />
+        <span />
+        <span />
+    </span>
+);
+
 /** The controls for each step, in the order they show */
 export const STEP_DISPLAY_CONTROLS = {
     position: [
@@ -43,7 +52,7 @@ export const STEP_DISPLAY_CONTROLS = {
             key: "display",
             legend: "Show the seconds as",
             choices: [
-                { value: "dots", label: "Dots", sample: "•••" },
+                { value: "dots", label: "Dots", sample: <SampleDots /> },
                 { value: "number", label: "Number", sample: "3" },
                 { value: "words", label: "Words", sample: "3 seconds" },
             ],

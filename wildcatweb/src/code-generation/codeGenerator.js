@@ -406,6 +406,22 @@ const slotToLines = (slot, portStates = {}, options = {}) => {
     return [];
 };
 
+/** Pause after each action when Settings > Sense > "Wait 1 second after each action" is on */
+export const AUTO_WAIT_MS = 1000;
+
+/**
+ * Whether a step gets the auto-wait: action steps do, unless the next step
+ * is already a Wait step
+ *
+ * @param {Object} slot - This step
+ * @param {Object} next - The step after it
+ * @returns {boolean} Add the pause
+ */
+const needsAutoWait = (slot, next) =>
+    slot?.type === "action" && !(next?.type === "input" && next?.subtype === "time");
+
+const autoWaitLines = (indent) => [`${indent}# Auto-wait: 1 second after each action`, `${indent}await runloop.sleep_ms(${AUTO_WAIT_MS})`];
+
 /**
  * Generates Python code for the whole program (Play)
  *
@@ -425,6 +441,9 @@ const generatePythonCode = (slots, portStates = {}, options = {}) => {
             code.push(`${INDENT}# ORBITSlot_${index + 1}`);
             code.push(`${INDENT}print("ORBITSlot_${index + 1}")`);
             code.push(...slotCode);
+            if (options.autoWait && needsAutoWait(slot, slots[index + 1])) {
+                code.push(...autoWaitLines(INDENT));
+            }
         }
     });
 
@@ -458,7 +477,9 @@ const generateSlotCode = (slot, portStates = {}, options = {}) => {
         ...slotToLines(slot, portStates, { ...options, test: true }),
     ];
     if (slot.type === "action") {
-        code.push(`${INDENT}await runloop.sleep_ms(500)`);
+        // A tested action runs briefly before the program ends; with the
+        // auto-wait on it runs for the same second it would in Play
+        code.push(`${INDENT}await runloop.sleep_ms(${options.autoWait ? AUTO_WAIT_MS : 500})`);
     }
     code.push("");
     code.push("runloop.run(main())");

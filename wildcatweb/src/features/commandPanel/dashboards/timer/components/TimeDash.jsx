@@ -6,7 +6,12 @@
  */
 
 import React, { useState, useEffect, useRef } from "react";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/TimeDash.module.css";
+
+/** Dots show the seconds up to this many; more show as a number */
+const MAX_DOTS = 10;
 
 /**
  * Time dashboard component for configuring wait durations
@@ -29,6 +34,11 @@ export const TimeDash = ({
 }) => {
     // Initialize seconds from configuration or default to 3
     const [seconds, setSeconds] = useState(configuration?.seconds || 3);
+
+    // Settings > Sense > Wait: how the seconds show and the longest wait
+    const { displayOptions } = useCustomization();
+    const { display, max: maxSeconds } = displayGroup(displayOptions, "time");
+    const showDots = display === "dots" && seconds <= MAX_DOTS;
 
     // Animation state
     const [progress, setProgress] = useState(0);
@@ -128,11 +138,11 @@ export const TimeDash = ({
     }, [configuration, seconds, onUpdate]);
 
     /**
-     * Increase seconds (max 60)
+     * Increase seconds (up to the longest wait in Settings > Sense)
      * Directly calls onUpdate to avoid effect-based update loop
      */
     const increaseSeconds = () => {
-        if (seconds < 60) {
+        if (seconds < maxSeconds) {
             const newSeconds = seconds + 1;
             setSeconds(newSeconds);
             if (onUpdate) {
@@ -297,26 +307,35 @@ export const TimeDash = ({
                     </button>
 
                     <div
-                        className={styles.timeInput}
+                        className={`${styles.timeInput} ${showDots ? styles.timeDots : ""}`}
                         role="spinbutton"
                         aria-valuenow={seconds}
                         aria-valuemin={1}
-                        aria-valuemax={60}
+                        aria-valuemax={Math.max(maxSeconds, seconds)}
+                        aria-valuetext={`${seconds} ${seconds === 1 ? "second" : "seconds"}`}
                     >
-                        {seconds}
+                        {showDots
+                            ? Array.from({ length: seconds }).map((_, index) => (
+                                  <span
+                                      key={index}
+                                      className={styles.timeDot}
+                                      aria-hidden="true"
+                                  />
+                              ))
+                            : seconds}
                     </div>
 
                     <button
                         className={styles.timeButton}
                         onClick={increaseSeconds}
-                        disabled={seconds >= 60}
+                        disabled={seconds >= maxSeconds}
                         aria-label="Increase seconds"
                     >
                         +
                     </button>
                 </div>
 
-                <div className={styles.timeUnit}>seconds</div>
+                {display === "words" && <div className={styles.timeUnit}>{seconds === 1 ? "second" : "seconds"}</div>}
             </div>
 
             {/* Base Ten Block Visualization */}

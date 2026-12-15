@@ -298,3 +298,27 @@
 }
 
 /* Note: Preserve existing TimeDash styles for time controls, etc. */
+/* Seconds as dots (Settings > Sense > Wait): rows of five */
+.timeDots {
+    width: auto;
+    min-width: 80px;
+    height: auto;
+    min-height: 50px;
+    display: grid;
+    grid-template-columns: repeat(5, var(--spacing-4));
+    gap: var(--spacing-2);
+    padding: var(--spacing-2);
+    justify-content: center;
+    align-content: center;
+}
+
+.timeDot {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    border-radius: 50%;
+    background-color: var(--color-timer-main);
+}
+
+:global(body.high-contrast) .timeDot {
+    background-color: var(--color-text);
+}

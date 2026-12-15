@@ -287,3 +287,8 @@
         opacity: 0.7;
     }
 }
+
+/* Without the "Current Color" text, the box fits the sensor picture */
+.liveReadingCompact {
+    align-self: center;
+}

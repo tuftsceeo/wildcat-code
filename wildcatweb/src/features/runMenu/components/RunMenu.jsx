@@ -187,6 +187,7 @@ export const RunMenu = ({
         MAX_STEPS,
         simplifyColors,
         endOfRun,
+        autoWait,
     } = useCustomization();
 
     // Get mission context
@@ -217,6 +218,7 @@ export const RunMenu = ({
             const code = generatePythonCode(slotData, portStates, {
                 simplifyColors,
                 endOfRun,
+                autoWait,
             });
 
             if (DEBUG_RUN_MENU) {
@@ -272,6 +274,7 @@ export const RunMenu = ({
         portStates,
         simplifyColors,
         endOfRun,
+        autoWait,
         ble,
         isMissionMode,
         currentMission,

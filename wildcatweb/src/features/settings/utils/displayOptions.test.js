@@ -51,3 +51,22 @@ describe("displayOptions", () => {
         expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "stop", "words", true).stop.words).toBe(true);
     });
 });
+
+describe("senseOptions", () => {
+    // eslint-disable-next-line global-require
+    const { DEFAULT_SENSE_OPTIONS, normalizeSenseOptions, toggleSenseOption, isLastSenseOption } = require("./senseOptions");
+
+    it("defaults to all sense steps on", () => {
+        expect(DEFAULT_SENSE_OPTIONS).toEqual({ time: true, button: true, color: true });
+        expect(normalizeSenseOptions(undefined)).toEqual(DEFAULT_SENSE_OPTIONS);
+        expect(normalizeSenseOptions({ time: false })).toEqual({ time: false, button: true, color: true });
+    });
+
+    it("keeps at least one on", () => {
+        expect(normalizeSenseOptions({ time: false, button: false, color: false })).toEqual(DEFAULT_SENSE_OPTIONS);
+        const one = { time: true, button: false, color: false };
+        expect(isLastSenseOption(one, "time")).toBe(true);
+        expect(toggleSenseOption(one, "time")).toEqual(one);
+        expect(toggleSenseOption(one, "color")).toEqual({ time: true, button: false, color: true });
+    });
+});

@@ -8,6 +8,7 @@ import React, { createContext, useState, useContext, useEffect } from "react";
 import { AVAILABLE_LANGUAGES, COMPLEXITY_LEVELS } from "../translations/loader";
 import { DEFAULT_ACTION_OPTIONS, normalizeActionOptions } from "../features/settings/utils/actionOptions";
 import { DEFAULT_DISPLAY_OPTIONS, normalizeDisplayOptions } from "../features/settings/utils/displayOptions";
+import { DEFAULT_SENSE_OPTIONS, normalizeSenseOptions } from "../features/settings/utils/senseOptions";
 
 // Create context
 const CustomizationContext = createContext();
@@ -96,6 +97,9 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const [undoMode, setUndoModeState] = useState("off");
     const [endOfRun, setEndOfRunState] = useState("stay");
     const [displayOptions, setDisplayOptionsState] = useState(DEFAULT_DISPLAY_OPTIONS);
+    const [senseOptions, setSenseOptionsState] = useState(DEFAULT_SENSE_OPTIONS);
+    // Wait 1 second after each action step (Play and Test)
+    const [autoWait, setAutoWaitState] = useState(false);
 
     // Setters that keep every value valid
     const setActionOptions = (value) => setActionOptionsState(normalizeActionOptions(value));
@@ -103,6 +107,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     const setUndoMode = (value) => setUndoModeState(UNDO_MODES.includes(value) ? value : "off");
     const setEndOfRun = (value) => setEndOfRunState(END_OF_RUN_OPTIONS.includes(value) ? value : "stay");
     const setDisplayOptions = (value) => setDisplayOptionsState(normalizeDisplayOptions(value));
+    const setSenseOptions = (value) => setSenseOptionsState(normalizeSenseOptions(value));
+    const setAutoWait = (value) => setAutoWaitState(value === true);
 
     // Load settings from localStorage on mount
     useEffect(() => {
@@ -147,6 +153,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 setUndoMode(parsed.undoMode);
                 setEndOfRun(parsed.endOfRun);
                 setDisplayOptions(parsed.displayOptions);
+                setSenseOptions(parsed.senseOptions);
+                setAutoWait(parsed.autoWait);
             }
         } catch (error) {
             console.error("Error loading settings from localStorage:", error);
@@ -178,6 +186,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 undoMode,
                 endOfRun,
                 displayOptions,
+                senseOptions,
+                autoWait,
             };
             localStorage.setItem("customizationSettings", JSON.stringify(settings));
         } catch (error) {
@@ -205,6 +215,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         undoMode,
         endOfRun,
         displayOptions,
+        senseOptions,
+        autoWait,
     ]);
 
     // Apply theme and accessibility settings to document
@@ -308,6 +320,8 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setUndoMode("off");
         setEndOfRun("stay");
         setDisplayOptions(DEFAULT_DISPLAY_OPTIONS);
+        setSenseOptions(DEFAULT_SENSE_OPTIONS);
+        setAutoWait(false);
         setCustomColors({
             primary: "#00ff00",
             secondary: "#00bfff",
@@ -382,6 +396,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setEndOfRun,
         displayOptions,
         setDisplayOptions,
+        senseOptions,
+        setSenseOptions,
+        autoWait,
+        setAutoWait,
 
         // Utility functions
         resetSettings,

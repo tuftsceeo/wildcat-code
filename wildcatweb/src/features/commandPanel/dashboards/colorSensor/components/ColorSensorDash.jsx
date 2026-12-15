@@ -10,6 +10,7 @@ import { XCircle, Cable } from "lucide-react";
 import styles from "../styles/ColorSensorDash.module.css";
 import { useCustomization } from "../../../../../context/CustomizationContext";
 import { getDisplayColor, isMergedAway } from "../utils/colorGroups";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
 
 // Color options with their display names, values, and hex colors
 export const COLOR_OPTIONS = [
@@ -71,7 +72,10 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
     const [isConnected, setIsConnected] = useState(false);
 
     // Simplify colors (#33): hide folded colors; a saved folded color shows as its group
-    const { simplifyColors } = useCustomization();
+    const { simplifyColors, displayOptions } = useCustomization();
+    // Settings > Sense > Color: color names and the heading are off by
+    // default; the swatches and the sensor picture show the colors
+    const showNames = displayGroup(displayOptions, "color").names;
     const visibleOptions = COLOR_OPTIONS.filter((option) => !isMergedAway(option.value, simplifyColors));
     const shownColor = getDisplayColor(selectedColor, simplifyColors);
 
@@ -113,7 +117,7 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
             <div className={styles.portLabel}>Color Sensor {port}</div>
             {/* Live sensor reading */}
             {isConnected && (
-                <div className={styles.liveReading}>
+                <div className={`${styles.liveReading} ${showNames ? "" : styles.liveReadingCompact}`}>
                     <div className={styles.sensorVisual}>
                         {/* Realistic sensor visualization with nested structure */}
                         <div className={styles.sensorBody}>
@@ -133,16 +137,18 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
                             </div>
                         </div>
                     </div>
-                    <div className={styles.readingLabel}>
-                        <span>Current Color: </span>
-                        <span className={styles.colorValue}>{currentColorReading}</span>
-                    </div>
+                    {showNames && (
+                        <div className={styles.readingLabel}>
+                            <span>Current Color: </span>
+                            <span className={styles.colorValue}>{currentColorReading}</span>
+                        </div>
+                    )}
                 </div>
             )}
 
             {/* Color palette */}
             <div className={styles.colorPalette}>
-                <div className={styles.paletteLabel}>WAIT FOR COLOR</div>
+                {showNames && <div className={styles.paletteLabel}>WAIT FOR COLOR</div>}
                 <div className={styles.colorCircles}>
                     {visibleOptions.map((option) => (
                         <button

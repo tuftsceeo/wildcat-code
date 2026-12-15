@@ -269,3 +269,29 @@ body.high-contrast .segmentSelected {
     background-color: var(--color-text);
     color: var(--color-background);
 }
+
+/* A second group of switches on the same tab (e.g. Pacing on the Sense tab) */
+.sectionTitle {
+    width: 100%;
+    max-width: 500px;
+    margin: var(--spacing-6) 0 var(--spacing-2);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.sampleDots {
+    display: inline-flex;
+    gap: 2px;
+    align-items: center;
+}
+
+.sampleDots span {
+    width: 0.4em;
+    height: 0.4em;
+    border-radius: 50%;
+    background-color: currentColor;
+}
