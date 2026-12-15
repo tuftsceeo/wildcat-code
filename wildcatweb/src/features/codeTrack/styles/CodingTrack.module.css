@@ -432,7 +432,7 @@
     transform: var(--button-scale-default);
 }
 
-.emptyChoice:hover:not(.emptyChoiceActive) {
+.emptyChoice:hover {
     transform: var(--button-scale-hover);
 }
 
@@ -441,11 +441,38 @@
     outline-offset: 2px;
 }
 
-.emptyChoiceActive {
-    border-color: var(--button-selected-border);
-    color: var(--button-selected-text);
-    background-color: var(--button-selected-bg);
-    box-shadow: var(--glow-secondary);
+/* The current choice, once ACTION or SENSE is chosen: words, not buttons.
+   Stacked type over step in the tall column; one row in portrait */
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    margin: 0;
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-lg);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--panel-text);
+}
+
+.emptyStatePart {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+}
+
+.emptyStateSeparator {
+    width: var(--font-size-lg);
+    height: var(--font-size-lg);
+    color: var(--color-gray-bold);
+    transform: rotate(90deg);
+}
+
+/* The Button step's icon is drawn upside down, as on its step button */
+.emptyIconFlipped {
+    transform: scaleY(-1);
 }
 
 .emptyChoiceIcon {
@@ -469,8 +496,18 @@
         gap: var(--spacing-2);
     }
 
-    .emptyChoose {
+    .emptyChoose,
+    .emptyState {
         font-size: var(--font-size-sm);
+    }
+
+    .emptyState {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .emptyStateSeparator {
+        transform: none;
     }
 
     .emptyChoice,

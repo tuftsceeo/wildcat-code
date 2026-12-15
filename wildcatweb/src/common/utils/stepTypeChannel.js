@@ -2,32 +2,39 @@
  * @file stepTypeChannel.js
  * @description A small link between the Command Panel, which owns the
  * ACTION / SENSE choice, and the Code Track, whose empty step mirrors those
- * two buttons. The panel publishes its state; the Code Track reads it and can
+ * two buttons. The panel publishes its state (type, subtype and whether the
+ * buttons are offered); the Code Track reads it to show the current state and can
  * ask the panel to choose a type. Requests go through the panel's own handler,
  * so mission rules still apply.
  */
 
-let state = { type: null, available: false };
+const EMPTY = { type: null, subtype: null, subtypeName: null, available: false };
+const KEYS = Object.keys(EMPTY);
+let state = EMPTY;
 const stateListeners = new Set();
 const requestListeners = new Set();
 
 /**
  * The Command Panel's current choice
  *
- * @returns {{type: (string|null), available: boolean}} type is "action",
- * "input" or null; available is false when the ACTION / SENSE buttons are not
- * offered (not editing, or a mission hides or locks them)
+ * @returns {{type: (string|null), subtype: (string|null), subtypeName: (string|null), available: boolean}}
+ * type is "action", "input" or null; subtype is the chosen step (e.g.
+ * "button") and subtypeName its name (e.g. "Button"), or null; available is
+ * false when the ACTION / SENSE buttons are not offered (not editing, or a
+ * mission hides or locks them)
  */
 export const getStepTypeState = () => state;
 
 /**
  * Publish the Command Panel's choice (called by the Command Panel)
  *
- * @param {{type: (string|null), available: boolean}} next - New state
+ * @param {Object} next - New state, as getStepTypeState returns; missing
+ * keys count as null (false for available)
  */
 export const publishStepTypeState = (next) => {
-    if (next.type === state.type && next.available === state.available) return;
-    state = { type: next.type, available: next.available };
+    const full = Object.fromEntries(KEYS.map((key) => [key, next[key] ?? EMPTY[key]]));
+    if (KEYS.every((key) => full[key] === state[key])) return;
+    state = full;
     stateListeners.forEach((listener) => listener(state));
 };
 

@@ -401,7 +401,26 @@ Screenshots: `notes/screenshots-display/20a-speed-bars-reset-ccw.png`, `20b-spee
 | 13.C11 | Reset mark size | — | open: design decision | Same size as the old ✕: 1.5 × the base font (about 24 px at 1280). Below the 44 px touch target. Make it bigger? |
 | 13.C12 | Robot: Clockwise A medium, reset B; Position A +90°, then reset | A turns at medium; B doesn't move. Position reset motor stays put | user to run | |
 
+### Group D: Code Track shows the current state
+
+Screenshots: `notes/screenshots-display/21a-codetrack-state-action-cw.png`, `21b-codetrack-state-portrait.png`.
+
+| # | Check | Expected | Result | Notes |
+|---|---|---|---|---|
+| 13.D1 | New step, nothing chosen (1280×800, 768×1024) | CHOOSE, ACTION and SENSE buttons, arrow | pass (sim) | Unchanged |
+| 13.D2 | Choose ACTION or SENSE | CHOOSE, buttons and arrow gone; only the type's icon and word, as text | pass (sim) | |
+| 13.D3 | Choose each of the 9 steps | Type, then the step's icon and word: stacked with a ⌄ in landscape, one row with › in portrait | pass (sim) | Same icons as the step buttons; Button's icon flipped like its button |
+| 13.D4 | Switch ACTION → SENSE after choosing a step | Step cleared; shows SENSE only | pass (sim) | |
+| 13.D5 | Save with Next | Saved block shows; the new step shows CHOOSE again | pass (sim) | Going back to a saved step shows its block |
+| 13.D6 | Code Track "Choose Sense" on a new step | Chooses SENSE in the panel too | pass (sim) | |
+| 13.D7 | State text contrast, 3 themes × high contrast | ≥ 4.5:1 | pass | 9.28–21.00. A green step word was tried and dropped: 3.05 Modern, 3.11 Pastel |
+| 13.D8 | Long word: COUNTERCLOCKWISE at 1024×768, dyslexia font | Fits the code column | pass (sim) | Fills it exactly with large text |
+| 13.D9 | Jest, build, hardcoded colors | 105/105 (new channel test); no new build warnings; none added | pass | 38 sim checks, no console errors |
+| 13.D10 | Mission mode, ACTION / SENSE locked | Pictures without frames before a choice; state after | not run | No mission in the simulator run |
+
 ## Anything else noticed
+
+- **Large text mode: all spacing tokens are invalid.** `body.large-text` defines `--spacing-*` as `calc(… * var(--spacing-scale-factor))`, and `--spacing-scale-factor` is never defined (`--font-scale-factor` is defined only under the dyslexia font; `tokens.css` notes large text is unfinished). So every gap and padding collapses in large text. Since Group C, the Clockwise and Counterclockwise bars are flat there (24 px each): their heights use `--spacing-5`. Defining `--spacing-scale-factor: var(--scale-factor)` brings spacing back, but large-text spacing is about double, so the bars become 78–250 px tall. Left for when large text is finished.
 
 - ~~Inactive (dashed) STOP bars use `--color-gray-medium` text on the background: 3.72:1 Retro, 2.32:1 Modern, 2.03:1 Pastel.~~ Resolved in Group B (13.B4): the off bar now uses `--color-gray-extreme` on `--color-gray-subtle`.
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).

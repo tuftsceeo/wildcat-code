@@ -9,8 +9,10 @@ import {
 describe("stepTypeChannel", () => {
     afterEach(() => publishStepTypeState({ type: null, available: false }));
 
+    const empty = { type: null, subtype: null, subtypeName: null, available: false };
+
     it("starts with nothing chosen and the buttons not offered", () => {
-        expect(getStepTypeState()).toEqual({ type: null, available: false });
+        expect(getStepTypeState()).toEqual(empty);
     });
 
     it("tells listeners about changes, once per change", () => {
@@ -22,10 +24,25 @@ describe("stepTypeChannel", () => {
         stop();
         publishStepTypeState({ type: "input", available: true });
         expect(seen).toEqual([
-            { type: null, available: true },
-            { type: "action", available: true },
+            { ...empty, available: true },
+            { ...empty, type: "action", available: true },
         ]);
-        expect(getStepTypeState()).toEqual({ type: "input", available: true });
+        expect(getStepTypeState()).toEqual({ ...empty, type: "input", available: true });
+    });
+
+    it("carries the chosen subtype and its name", () => {
+        const seen = [];
+        const stop = subscribeStepTypeState((state) => seen.push(state));
+        publishStepTypeState({ type: "input", available: true });
+        publishStepTypeState({ type: "input", subtype: "button", subtypeName: "Button", available: true });
+        publishStepTypeState({ type: "input", subtype: "button", subtypeName: "Button", available: true });
+        publishStepTypeState({ type: "action", available: true });
+        stop();
+        expect(seen).toEqual([
+            { ...empty, type: "input", available: true },
+            { type: "input", subtype: "button", subtypeName: "Button", available: true },
+            { ...empty, type: "action", available: true },
+        ]);
     });
 
     it("passes requests to the handler until it stops", () => {
