@@ -208,6 +208,11 @@ the 4 misses are script expectations, see 8.18 and 8.19). Screenshots in
 | 8.19 | Run Menu "Counterclockwise" in the normal font | Fits beside its icon | P (sim) | Wraps as "Counter-/clockwise"; script expected one line |
 | 8.20 | Themes, high contrast, reduce motion | New screens readable; motor picture doesn't spin with reduce motion | P (sim) | Pastel Stop bar: "STOP" text is low contrast on pink |
 | 8.21 | Large text | Unchanged by this branch | P (sim) | Large text is unfinished; left as it was |
+| 8.22 | Spanish descriptions with a color (light or color sensor) | Color dot after the color word, as in English | P (sim) | `rosa`, `azul claro` and the rest; `azul claro` is one light-blue dot. Sheet 6 |
+| 8.23 | Spanish color names | Pink reads "rosa", Light Blue "azul claro" | P (sim) | Were "pink" and "azur" in `es.json` |
+| 8.24 | Spanish light descriptions, gender | "Luz de color rojo", not "Luz rojo" | P (code) | Colors always follow "de color" or "detecte", so the masculine name is correct |
+| 8.25 | Color step set to Unknown | "Wait until Color Sensor D sees nothing." / "...no vea nada."; middle panel "WAIT TO SEE NOTHING"; "?" dot | P (sim) | Was "detects unknown". Color steps now say "sees" (es "vea") at every level but advanced, which keeps "detects". The picker's "Unknown" label is unchanged |
+| 8.26 | Spanish "Esperar" at the icon reading level | Timer icon, like English "Wait" | P (sim) | |
 
 ## Anything else noticed
 

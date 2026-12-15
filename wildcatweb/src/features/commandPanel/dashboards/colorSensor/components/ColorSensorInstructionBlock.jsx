@@ -105,7 +105,9 @@ const ColorSensorInstructionBlock = ({ configuration }) => {
                     </div>
                     <div className={styles.sensorLabel}>{`COLOR SENSOR ${port}`}</div>
                 </div>
-                <div className={styles.waitLabel}>WAIT FOR {colorLabel?.toUpperCase() || "COLOR"}</div>
+                <div className={styles.waitLabel}>
+                    {isUnknown ? "WAIT TO SEE NOTHING" : `WAIT FOR ${colorLabel?.toUpperCase() || "COLOR"}`}
+                </div>
             </div>
         </BaseInstructionBlock>
     );

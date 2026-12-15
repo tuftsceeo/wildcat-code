@@ -15,3 +15,24 @@ describe("hub light icons", () => {
         expect(icons("Color Sensor D light blue")).toEqual(["D", "lightblue"]);
     });
 });
+
+describe("Spanish color dots", () => {
+    test("each Spanish color word gets its dot", () => {
+        expect(icons("rojo verde azul amarillo blanco negro rosa naranja morado turquesa")).toEqual([
+            "red", "green", "blue", "yellow", "white", "black", "pink", "orange", "purple", "teal",
+        ]);
+    });
+    test("azul claro is one light blue dot", () => {
+        expect(icons("Esperar hasta que Sensor de Color D vea azul claro.")).toEqual(["wait", "D", "lightblue"]);
+    });
+    test("hub light description in Spanish", () => {
+        expect(icons("La luz del hub se pone de color rojo.")).toEqual(["light", "red"]);
+    });
+});
+
+describe("seeing nothing", () => {
+    test("nothing / nada show the unknown dot", () => {
+        expect(icons("Wait until Color Sensor D sees nothing.")).toEqual(["wait", "D", "unknown"]);
+        expect(icons("Esperar hasta que Sensor de Color D no vea nada.")).toEqual(["wait", "D", "unknown"]);
+    });
+});

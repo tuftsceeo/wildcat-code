@@ -40,6 +40,28 @@ const COLOR_MAPPING = {
     unknown: "#FFFFFF",
 };
 
+// Spanish color words in descriptions (from es.json, plus feminine forms),
+// mapped to their COLOR_MAPPING key. "azul claro" is handled in
+// segmentDescriptionText.
+const SPANISH_COLOR_WORDS = {
+    negro: "black",
+    negra: "black",
+    rosa: "pink",
+    morado: "purple",
+    morada: "purple",
+    violeta: "purple",
+    azul: "blue",
+    turquesa: "teal",
+    verde: "green",
+    amarillo: "yellow",
+    amarilla: "yellow",
+    naranja: "orange",
+    rojo: "red",
+    roja: "red",
+    blanco: "white",
+    blanca: "white",
+};
+
 /**
  * ColorCircle component for displaying color icons
  *
@@ -258,12 +280,23 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         let numberValue = null;
 
         // Check for multi-word color concepts first
+        const nextClean = (words[index + 1] || "").replace(/[.,;:!?]$/, "").toLowerCase();
         if (prevWord === "light" && lowerWord === "blue") {
             // Handle "light blue" as a single color concept
             iconType = "lightblue";
+        } else if (lowerWord === "azul" && nextClean === "claro") {
+            // Spanish "azul claro" (light blue): the dot goes on "azul"
+            iconType = "lightblue";
+        } else if (prevWord === "azul" && lowerWord === "claro") {
+            iconType = null;
         } else if (Object.keys(COLOR_MAPPING).includes(lowerWord)) {
             // Single word color
             iconType = lowerWord;
+        } else if (SPANISH_COLOR_WORDS[lowerWord]) {
+            iconType = SPANISH_COLOR_WORDS[lowerWord];
+        } else if (lowerWord === "nothing" || lowerWord === "nada") {
+            // Color sensor sees no color: same "?" dot as the Unknown choice
+            iconType = "unknown";
         }
         // Direction words
         else if (lowerWord === "clockwise" || lowerWord === "clockwise" || lowerWord === "horario") iconType = "clockwise";
@@ -277,7 +310,7 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         else if (lowerWord === "pressed") iconType = "pressed";
         else if (lowerWord === "released") iconType = "released";
         // Timer-related words
-        else if (lowerWord === "wait" || lowerWord === "waits") iconType = "wait";
+        else if (lowerWord === "wait" || lowerWord === "waits" || lowerWord === "esperar" || lowerWord === "espera") iconType = "wait";
         else if (lowerWord === "seconds") iconType = "seconds";
         // Hub light words. "light blue" is a color (handled above), and before
         // "off" the off icon alone says it

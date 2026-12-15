@@ -39,3 +39,19 @@ describe("descriptions for the new action steps", () => {
         expect(text).toBe("Motor A turns clockwise at medium speed.");
     });
 });
+
+describe("color words in Spanish and Unknown", () => {
+    const light = (color) => ({ type: "action", subtype: "lights", configuration: { color } });
+    const sensor = (color) => ({ type: "input", subtype: "color", configuration: { port: "D", color } });
+    test("light colors read as nouns after 'de color', so masculine is correct", () => {
+        expect(generateDescription(light("red"), "es", "icon_only", 1)).toBe("Luz de color rojo");
+        expect(generateDescription(light("red"), "es", "beginner", 1)).toBe("Luz del hub de color rojo");
+        expect(generateDescription(light("pink"), "es", "intermediate", 1)).toBe("La luz del hub se pone de color rosa.");
+        expect(generateDescription(light("azure"), "es", "intermediate", 1)).toBe("La luz del hub se pone de color azul claro.");
+    });
+    test("Unknown reads as seeing nothing", () => {
+        expect(generateDescription(sensor("unknown"), "en", "intermediate", 1)).toBe("Wait until Color Sensor D sees nothing.");
+        expect(generateDescription(sensor("unknown"), "es", "intermediate", 1)).toBe("Esperar hasta que Sensor de Color D no vea nada.");
+        expect(generateDescription(sensor("teal"), "en", "intermediate", 1)).toBe("Wait until Color Sensor D sees teal.");
+    });
+});

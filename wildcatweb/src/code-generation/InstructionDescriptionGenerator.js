@@ -114,8 +114,11 @@ export const generateDescription = (instruction, language = "en", complexityLeve
         const portText = getUIText(`color${config.port || "A"}`, language);
         const color = config.color || "red";
 
-        // Get translated text from the appropriate template
-        let translatedText = getTranslatedText("color_action", language, complexityLevel, { port: portText, color });
+        // "Unknown" means the sensor sees no color, so it gets its own sentence
+        let translatedText =
+            color === "unknown"
+                ? getTranslatedText("color_none", language, complexityLevel, { port: portText })
+                : getTranslatedText("color_action", language, complexityLevel, { port: portText, color });
 
         // For text_only and advanced levels, adjust for first slot if needed
         if ((complexityLevel === "text_only" || complexityLevel === "advanced") && slotNumber === 0) {
