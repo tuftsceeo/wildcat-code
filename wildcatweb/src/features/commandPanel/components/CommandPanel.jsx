@@ -88,6 +88,34 @@ const CONTROL_TYPES = {
 };
 
 /**
+ * Which Actions setting controls each action subtype. Subtypes not listed
+ * here are always shown.
+ */
+const ACTION_SUBTYPE_OPTION = {
+    motor: "speed",
+};
+
+/**
+ * Control types to offer for new steps, given the Actions settings. The
+ * selected subtype always stays, so a saved step whose option was turned off
+ * still shows.
+ *
+ * @param {Object} actionOptions - Actions settings
+ * @param {string} selectedSubtype - Currently selected subtype
+ * @returns {Object} Filtered control types
+ */
+const getVisibleControlTypes = (actionOptions, selectedSubtype) => {
+    const action = {};
+    Object.entries(CONTROL_TYPES.action).forEach(([key, value]) => {
+        const optionKey = ACTION_SUBTYPE_OPTION[key];
+        if (!optionKey || actionOptions?.[optionKey] || key === selectedSubtype) {
+            action[key] = value;
+        }
+    });
+    return { ...CONTROL_TYPES, action };
+};
+
+/**
  * CommandPanel provides the interface for creating code actions with Phase 2 enhancements
  *
  * @component
@@ -366,7 +394,9 @@ export const CommandPanel = ({
             }
 
             // Generate code specifically for this instruction
-            const code = generateSlotCode(tempInstruction, portStates);
+            const code = generateSlotCode(tempInstruction, portStates, {
+                simplifyColors,
+            });
             console.log("CommandPanel: Generated Python Code for test:", code);
 
             // Clear the program slot on the robot
@@ -630,7 +660,14 @@ export const CommandPanel = ({
     };
 
     // Get voice settings from context
-    const { language, voice, volume } = useCustomization();
+    const { language, voice, volume, actionOptions, simplifyColors } =
+        useCustomization();
+
+    // Action subtypes the Actions settings allow (plus the one already chosen)
+    const visibleControlTypes = React.useMemo(
+        () => getVisibleControlTypes(actionOptions, selectedSubtype),
+        [actionOptions, selectedSubtype],
+    );
 
     // Play the audio description with the selected robot voice
     const handlePlayAudio = (text) => {
@@ -745,7 +782,7 @@ export const CommandPanel = ({
                                     isComponentVisible("subtype-selector")) ||
                                 !shouldApplyMissionConstraints ? (
                                     <SubtypeSelector
-                                        controlTypes={CONTROL_TYPES}
+                                        controlTypes={visibleControlTypes}
                                         selectedType={selectedType}
                                         selectedSubtype={selectedSubtype}
                                         onSubtypeSelect={handleSubtypeSelect}

@@ -138,6 +138,46 @@ Still open from this round:
 | 6.4 | Chromebook screen size, if available | Layout fits without scrolling | ? | Not checked; at 1280×800 it fits |
 | 6.5 | Leave connected for 10+ minutes, then Play | Still runs | robot | |
 
+## 7. Settings-driven features: branch `features-settings-basics` (2026-12-15)
+
+Simulated hub at 1280×800; *(sim)* results from an automated browser run. Generated
+Python is also covered by unit tests (`codeGenerator.output.test.js`), which lock the
+Play and Test output for every existing step type.
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 7.1 | ACTION and SENSE buttons (#34) | Lightning icon on ACTION, eye icon on SENSE, same color as the button text | P (sim) | Checked in Retro, Clean and high contrast |
+| 7.2 | Settings > Actions tab | Six rows; Speed on by default and locked ("At least one action step must stay on") | P (sim) | The other five show "Coming soon" until their steps are built |
+| 7.3 | Actions tab: try to turn Speed off | Stays on | P (sim) | |
+| 7.4 | Settings > More > Color Choices (#33) | Three checkboxes, all on by default | P (sim) | |
+| 7.5 | Color step with all merges on | Picker shows Black, Purple, Blue, Green, Yellow, Red, White, Unknown | P (sim) | |
+| 7.6 | Color step saved as Teal (merges off), then turn Simplify Blues on | Picker and middle panel show Blue; Play waits for any blue | P (code) | Generates `not in (color.BLUE, color.AZURE, color.TURQUOISE)` |
+| 7.7 | Color step with merges on, on a hub | Showing any color in the group ends the wait | robot | |
+| 7.8 | Settings > More > Undo (#39) | Off by default; no Undo/Redo buttons | P (sim) | |
+| 7.9 | Undo set to "Undo and Redo" | Undo and Redo appear left of the Simulated badge, grayed out until there is a change | P (sim) | |
+| 7.10 | Save a step, Add Step, then Undo twice and Redo twice | Each Undo steps back (step count too); Redo puts them back | P (sim) | |
+| 7.11 | Undo while a program runs, or with unsaved edits | Undo and Redo are grayed out | P (sim) | Enabled again after the run ends |
+| 7.12 | Drag a step in the Run Menu, then Undo | Old order comes back | P (sim) | Drag worked under automation |
+| 7.13 | Change the step count in Settings, then Undo | Nothing to undo (history clears) | P (sim) | |
+| 7.14 | Reload the page | Actions, Color Choices and Undo settings kept | P (sim) | |
+| 7.15 | Keyboard on the Actions tab | Tab moves between switches with a visible focus ring; Space can't break a rule | P (sim) | |
+| 7.16 | Each Color Choices box off on its own | Only that group's colors come back | P (sim) | Blues off: 10 circles; Pink or Orange off: 9 |
+| 7.17 | Undo limit | Six saves: Undo works 5 times, then grays out | P (sim) | |
+| 7.18 | Undo, then save a new change | Redo grays out | P (sim) | |
+| 7.19 | Existing steps (Speed, Wait, Button, Color): Test and Play | Same Python as before this branch | P (sim) | Also locked by snapshot tests |
+| 7.20 | Themes: Retro, Clean, Pastel, plus high contrast and reduce motion | New screens readable; nothing clipped or overlapping | P (sim) | Screenshots reviewed |
+| 7.21 | Saved Teal step with Simplify Blues on: Run Menu step icon | Blue droplet, like the rest of the app | F (sim) | Still teal: `RunMenu.jsx` (~line 520) colors the icon from the saved value. Fix: pass it through `getDisplayColor` |
+
+Full click-through 2026-12-15: 25 automated checks, all pass except 7.21; no console errors.
+
+**Found while checking (not caused by this branch)**
+
+- Dyslexia font and Large text: font sizes (and, for Large text, spacing) become invalid
+  because `--font-scale-factor` and `--spacing-scale-factor` are never defined
+  (`tokens.css`, `body.dyslexia-font` and `body.large-text`). Color circles shrink to
+  4 px slivers; with Large text the whole layout squeezes (step labels and description
+  text overlap). The new ACTIONS tab label runs into LANGUAGE under the dyslexia font.
+
 ## Anything else noticed
 
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).

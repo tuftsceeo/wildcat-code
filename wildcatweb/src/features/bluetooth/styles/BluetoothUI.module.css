@@ -150,3 +150,42 @@ body[data-theme="pastel"] .missionIcon {
     opacity: 0.85;
     white-space: nowrap;
 }
+
+/* Undo and Redo (#39) */
+.historyButton {
+    width: var(--bluetooth-button-size);
+    height: var(--bluetooth-button-size);
+    background-color: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    color: var(--panel-text);
+}
+
+.historyIcon {
+    width: 32px;
+    height: 32px;
+    transition: transform var(--transition-normal);
+}
+
+.historyButton:hover:not(:disabled) .historyIcon {
+    transform: scale(1.2);
+}
+
+.historyButton:active:not(:disabled) .historyIcon {
+    transform: scale(0.95);
+}
+
+.historyButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--button-default-border);
+    outline-offset: 2px;
+}
+
+.historyButton:disabled {
+    color: var(--color-gray-medium);
+    cursor: not-allowed;
+}

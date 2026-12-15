@@ -6,13 +6,14 @@
  */
 
 import React, { useState, useRef, useEffect } from "react";
-import { X, Type, Palette, Volume2, Layers, Globe, Accessibility, UserRound, SlidersHorizontal, MessageCircleMore, Users, ChevronDown } from "lucide-react";
+import { X, Type, Palette, Volume2, Layers, Globe, Accessibility, UserRound, SlidersHorizontal, MessageCircleMore, Users, ChevronDown, Zap } from "lucide-react";
 import Portal from "../../../common/components/Portal";
 import { useCustomization } from "../../../context/CustomizationContext";
 import ThemeSettings from "./ThemeSettings";
 import ReadingLevelSettings from "./ReadingLevelSettings";
 import LanguageSettings from "./LanguageSettings";
 import StepsSettings from "./StepsSettings";
+import ActionSettings from "./ActionSettings";
 import PlaceholderSettings from "./PlaceholderSettings";
 import VoiceSettings from "./VoiceSettings";
 import AccessibilitySettings from "./AccessibilitySettings";
@@ -115,6 +116,14 @@ const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
             priority: "high",
         },
         {
+            id: "actions",
+            icon: <Zap size={32} />,
+            name: "Actions",
+            color: "var(--color-info-main)",
+            available: true,
+            priority: "high",
+        },
+        {
             id: "language",
             icon: <Globe size={32} />,
             name: "Language",
@@ -192,6 +201,8 @@ const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
                         onUpdateMissionSteps={updateMissionSteps}
                     />
                 );
+            case "actions":
+                return <ActionSettings />;
             case "language":
                 return <LanguageSettings />;
             case "voice":

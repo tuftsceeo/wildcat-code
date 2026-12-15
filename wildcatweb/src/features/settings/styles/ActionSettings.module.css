@@ -1,0 +1,160 @@
+/* Actions settings tab (#36, #37, #38). Theme variables only. */
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+}
+
+.title {
+    font-size: var(--font-size-xl);
+    color: var(--color-text);
+    text-align: center;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wider);
+    font-family: var(--font-family-active);
+}
+
+.subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-bold);
+    text-align: center;
+    font-family: var(--font-family-active);
+    margin: var(--spacing-2) 0 var(--spacing-4);
+}
+
+.optionList {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+}
+
+.option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    background-color: var(--panel-bg);
+    border: var(--border-width-thin) solid var(--panel-border);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-3);
+    transition: all var(--transition-normal);
+}
+
+.option:hover {
+    border-color: var(--button-default-border);
+}
+
+.optionLabel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-3);
+    cursor: pointer;
+}
+
+.locked .optionLabel {
+    cursor: not-allowed;
+}
+
+.optionName {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+}
+
+.optionHint,
+.lockReason {
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-bold);
+    font-family: var(--font-family-active);
+    line-height: var(--line-height-relaxed);
+}
+
+.lockReason {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+}
+
+/* Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 48px;
+    height: 24px;
+}
+
+.switchInput {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+}
+
+.switchSlider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-gray-medium);
+    border-radius: 24px;
+    transition: all var(--transition-normal);
+    pointer-events: none;
+}
+
+.switchSlider::before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--color-background);
+    border-radius: 50%;
+    transition: all var(--transition-normal);
+}
+
+.switchInput:checked + .switchSlider {
+    background-color: var(--color-secondary-main);
+}
+
+.switchInput:checked + .switchSlider::before {
+    transform: translateX(24px);
+}
+
+.switchInput:focus-visible + .switchSlider {
+    outline: var(--border-width-standard) solid var(--button-default-border);
+    outline-offset: 2px;
+}
+
+.locked .switchSlider {
+    opacity: 0.5;
+}
+
+/* High contrast */
+body.high-contrast .switchSlider {
+    border: var(--border-width-thin) solid var(--color-text);
+}
+
+body.high-contrast .switchInput:checked + .switchSlider {
+    background-color: var(--color-text);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+body[data-reduce-motion="true"] .container {
+    animation: none;
+}

@@ -9,6 +9,8 @@ import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructionBlock";
 import styles from "../styles/ColorSensorInstructionBlock.module.css";
 import { COLOR_OPTIONS } from "./ColorSensorDash";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { getDisplayColor } from "../utils/colorGroups";
 
 // Color mapping for visualization - matching the dashboard colors
 const COLOR_MAP = {
@@ -64,7 +66,11 @@ const UnknownIcon = () => (
  */
 const ColorSensorInstructionBlock = ({ configuration }) => {
     const { portStates, DEVICE_TYPES } = useBLE();
-    const { port, color } = configuration || {};
+    const { port, color: savedColor } = configuration || {};
+
+    // Simplify colors (#33): a folded color shows as its group's color
+    const { simplifyColors } = useCustomization();
+    const color = getDisplayColor(savedColor, simplifyColors);
 
     // Check if sensor is connected
     const isConnected = port && portStates?.[port]?.deviceType === DEVICE_TYPES.COLOR_SENSOR;

@@ -7,7 +7,7 @@
  * @updated February 2025
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import { CommandPanel } from "./features/commandPanel/components/CommandPanel.jsx";
@@ -26,6 +26,7 @@ import CustomizationPage from "./features/settings/components/CustomizationPage.
 import MissionSelector from "./features/missions/components/MissionSelector.jsx";
 import MissionOverlay from "./features/missions/components/MissionOverlay.jsx";
 import UnsavedChangesModal from "./common/components/UnsavedChangesModal.jsx";
+import { useSlotHistory } from "./common/hooks/useSlotHistory";
 
 import {
     CustomizationProvider,
@@ -284,7 +285,11 @@ function AppWithCustomizationContext() {
  */
 function AppContent() {
     // Get step count directly from CustomizationContext
-    const { stepCount: missionSteps } = useCustomization();
+    const {
+        stepCount: missionSteps,
+        setStepCount,
+        undoMode,
+    } = useCustomization();
 
     // Get BLE context for error detection and execution state
     const { portStates, isRunning, currentlyExecutingStep, isConnected } =
@@ -355,6 +360,13 @@ function AppContent() {
         slots.push(createStopInstruction());
         return slots;
     });
+
+    // Undo/redo (#39): copies of slotData from before each change
+    const slotHistory = useSlotHistory();
+    const { record: recordHistory, clear: clearHistory } = slotHistory;
+    const slotDataRef = useRef(slotData);
+    slotDataRef.current = slotData;
+    const isUndoOn = undoMode !== "off";
 
     /**
      * Phase 2: Handle execution state changes for automatic mode switching
@@ -486,8 +498,11 @@ function AppContent() {
             });
 
             setSlotData(newSlotData);
+
+            // The step count changed in Settings: older history no longer fits
+            clearHistory();
         }
-    }, [missionSteps, currSlotNumber, setCurrSlotNumber, setIsEditingMode]); // Added dependencies
+    }, [missionSteps, currSlotNumber, setCurrSlotNumber, setIsEditingMode, clearHistory]); // Added dependencies
 
     // Log when missionSteps change for debugging
     useEffect(() => {
@@ -498,6 +513,7 @@ function AppContent() {
     useEffect(() => {
         const handleSlotDataUpdate = (event) => {
             const { slotData: newSlotData } = event.detail;
+            recordHistory(slotDataRef.current);
             setSlotData(newSlotData);
         };
 
@@ -505,7 +521,7 @@ function AppContent() {
         return () => {
             window.removeEventListener("updateSlotData", handleSlotDataUpdate);
         };
-    }, []);
+    }, [recordHistory]);
 
     // Check if this is the first app launch
     useEffect(() => {
@@ -535,6 +551,7 @@ function AppContent() {
 
     // Handle updates to slot configuration
     const handleSlotUpdate = (slotConfig) => {
+        recordHistory(slotData);
         setSlotData((prevData) => {
             const newData = [...prevData];
             newData[currSlotNumber] = {
@@ -543,6 +560,38 @@ function AppContent() {
             };
             return newData;
         });
+    };
+
+    // Undo is blocked while running, during a mission, or with unsaved edits
+    const isMissionActive = ENABLE_MISSION_MODE && missionContext.isMissionMode;
+    const canChangeHistory = !isRunning && !isMissionActive && !hasUnsavedChanges;
+
+    /**
+     * Put back a program from the undo history
+     * @param {Array} restored - slotData to restore
+     */
+    const restoreSlotData = (restored) => {
+        if (!restored) return;
+        setSlotData(restored);
+        // Adding a step changes the step count, so undoing it changes it back
+        if (restored.length !== missionSteps) {
+            setStepCount(restored.length);
+        }
+        // Keep the selected step on a configurable step
+        const lastConfigurableSlot = restored.length - 2;
+        if (currSlotNumber > lastConfigurableSlot) {
+            setCurrSlotNumber(Math.max(0, lastConfigurableSlot));
+        }
+    };
+
+    const handleUndo = () => {
+        if (!isUndoOn || !canChangeHistory) return;
+        restoreSlotData(slotHistory.undo(slotDataRef.current));
+    };
+
+    const handleRedo = () => {
+        if (undoMode !== "redo" || !canChangeHistory) return;
+        restoreSlotData(slotHistory.redo(slotDataRef.current));
     };
 
     /**
@@ -1051,6 +1100,11 @@ function AppContent() {
                         currSlotNumber={currSlotNumber}
                         missionSteps={missionSteps}
                         openSettings={() => setIsSettingsOpen(true)}
+                        undoMode={undoMode}
+                        canUndo={canChangeHistory && slotHistory.canUndo}
+                        canRedo={canChangeHistory && slotHistory.canRedo}
+                        onUndo={handleUndo}
+                        onRedo={handleRedo}
                     />
                 </div>
 

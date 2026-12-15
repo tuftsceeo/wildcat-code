@@ -6,6 +6,7 @@
 
 import React, { createContext, useState, useContext, useEffect } from "react";
 import { AVAILABLE_LANGUAGES, COMPLEXITY_LEVELS } from "../translations/loader";
+import { DEFAULT_ACTION_OPTIONS, normalizeActionOptions } from "../features/settings/utils/actionOptions";
 
 // Create context
 const CustomizationContext = createContext();
@@ -13,6 +14,25 @@ const CustomizationContext = createContext();
 // Constants for min/max steps
 export const MIN_STEPS = 3;
 export const MAX_STEPS = 10;
+
+// Simplify colors (#33): each merge shows one color for a group the robot still tells apart
+export const DEFAULT_SIMPLIFY_COLORS = { blues: true, pinkRed: true, orangeYellow: true };
+
+// Undo (#39): "off", "undo" or "redo" (undo and redo)
+export const UNDO_MODES = ["off", "undo", "redo"];
+
+// What motors do when a program ends: "stay", "start" (starting angle) or "zero"
+export const END_OF_RUN_OPTIONS = ["stay", "start", "zero"];
+
+const normalizeSimplifyColors = (value) => {
+    const result = { ...DEFAULT_SIMPLIFY_COLORS };
+    if (value && typeof value === "object") {
+        Object.keys(result).forEach((key) => {
+            if (typeof value[key] === "boolean") result[key] = value[key];
+        });
+    }
+    return result;
+};
 
 /**
  * Hook for accessing customization settings and functions from any component
@@ -69,6 +89,18 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         error: "#ff0000",
     });
 
+    // Settings-driven features
+    const [actionOptions, setActionOptionsState] = useState(DEFAULT_ACTION_OPTIONS);
+    const [simplifyColors, setSimplifyColorsState] = useState(DEFAULT_SIMPLIFY_COLORS);
+    const [undoMode, setUndoModeState] = useState("off");
+    const [endOfRun, setEndOfRunState] = useState("stay");
+
+    // Setters that keep every value valid
+    const setActionOptions = (value) => setActionOptionsState(normalizeActionOptions(value));
+    const setSimplifyColors = (value) => setSimplifyColorsState(normalizeSimplifyColors(value));
+    const setUndoMode = (value) => setUndoModeState(UNDO_MODES.includes(value) ? value : "off");
+    const setEndOfRun = (value) => setEndOfRunState(END_OF_RUN_OPTIONS.includes(value) ? value : "stay");
+
     // Load settings from localStorage on mount
     useEffect(() => {
         try {
@@ -105,6 +137,12 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 // Load color scheme and border thickness
                 setColorScheme(parsed.colorScheme || "default");
                 setBorderThickness(parsed.borderThickness || 4);
+
+                // Settings-driven features (missing values fall back to defaults)
+                setActionOptions(parsed.actionOptions);
+                setSimplifyColors(parsed.simplifyColors);
+                setUndoMode(parsed.undoMode);
+                setEndOfRun(parsed.endOfRun);
             }
         } catch (error) {
             console.error("Error loading settings from localStorage:", error);
@@ -131,6 +169,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 colorScheme,
                 borderThickness,
                 customColors,
+                actionOptions,
+                simplifyColors,
+                undoMode,
+                endOfRun,
             };
             localStorage.setItem("customizationSettings", JSON.stringify(settings));
         } catch (error) {
@@ -153,6 +195,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         colorScheme,
         borderThickness,
         customColors,
+        actionOptions,
+        simplifyColors,
+        undoMode,
+        endOfRun,
     ]);
 
     // Apply theme and accessibility settings to document
@@ -251,6 +297,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setReduceSound(false);
         setColorScheme("default");
         setBorderThickness(4);
+        setActionOptions(DEFAULT_ACTION_OPTIONS);
+        setSimplifyColors(DEFAULT_SIMPLIFY_COLORS);
+        setUndoMode("off");
+        setEndOfRun("stay");
         setCustomColors({
             primary: "#00ff00",
             secondary: "#00bfff",
@@ -313,6 +363,16 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
         setBorderThickness,
         customColors,
         setCustomColors,
+
+        // Settings-driven features
+        actionOptions,
+        setActionOptions,
+        simplifyColors,
+        setSimplifyColors,
+        undoMode,
+        setUndoMode,
+        endOfRun,
+        setEndOfRun,
 
         // Utility functions
         resetSettings,

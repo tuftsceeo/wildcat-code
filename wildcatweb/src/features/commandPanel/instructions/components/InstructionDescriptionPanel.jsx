@@ -13,6 +13,7 @@ import { COMPLEXITY_LEVELS, getTranslatedText } from "../../../../translations/l
 import { speakWithRobotVoice } from "../../../../common/utils/speechUtils";
 import { getIconForConcept, segmentDescriptionText, addTTSPauses } from "../../../../common/utils/iconMappings";
 import styles from "../styles/InstructionDescriptionPanel.module.css";
+import { withDisplayColor } from "../../dashboards/colorSensor/utils/colorGroups";
 
 /**
  * Panel that displays instruction descriptions with language/complexity support,
@@ -28,7 +29,7 @@ import styles from "../styles/InstructionDescriptionPanel.module.css";
  */
 const InstructionDescriptionPanel = ({ instruction, showAudio = true, onPlayAudio, slotNumber = 0 }) => {
     // Get settings from context
-    const { language, readingLevel, voice, volume } = useCustomization();
+    const { language, readingLevel, voice, volume, simplifyColors } = useCustomization();
 
     // Get complexity level configuration
     const complexity = COMPLEXITY_LEVELS[readingLevel] || COMPLEXITY_LEVELS.intermediate;
@@ -40,7 +41,7 @@ const InstructionDescriptionPanel = ({ instruction, showAudio = true, onPlayAudi
     const descriptionText = isStopInstruction
         ? getTranslatedText("stop_message", language, readingLevel)
         : instruction
-        ? generateDescription(instruction, language, readingLevel, slotNumber)
+        ? generateDescription(withDisplayColor(instruction, simplifyColors), language, readingLevel, slotNumber)
         : getTranslatedText("default_message", language, readingLevel);
 
     // Check if this is a multi-instruction description (with periods)

@@ -8,6 +8,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import { XCircle, Cable } from "lucide-react";
 import styles from "../styles/ColorSensorDash.module.css";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { getDisplayColor, isMergedAway } from "../utils/colorGroups";
 
 // Color options with their display names, values, and hex colors
 export const COLOR_OPTIONS = [
@@ -67,6 +69,11 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
     const { portStates, DEVICE_TYPES } = useBLE();
     const [selectedColor, setSelectedColor] = useState(configuration?.color || "black");
     const [isConnected, setIsConnected] = useState(false);
+
+    // Simplify colors (#33): hide folded colors; a saved folded color shows as its group
+    const { simplifyColors } = useCustomization();
+    const visibleOptions = COLOR_OPTIONS.filter((option) => !isMergedAway(option.value, simplifyColors));
+    const shownColor = getDisplayColor(selectedColor, simplifyColors);
 
     // Update connection state when port state changes
     useEffect(() => {
@@ -137,17 +144,18 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
             <div className={styles.colorPalette}>
                 <div className={styles.paletteLabel}>WAIT FOR COLOR</div>
                 <div className={styles.colorCircles}>
-                    {COLOR_OPTIONS.map((option) => (
+                    {visibleOptions.map((option) => (
                         <button
                             key={option.value}
-                            className={`${styles.colorCircle} ${selectedColor === option.value ? styles.selected : ""}`}
+                            className={`${styles.colorCircle} ${shownColor === option.value ? styles.selected : ""}`}
                             style={{ backgroundColor: option.hex }}
                             onClick={() => handleColorSelect(option.value)}
                             disabled={!isConnected}
                             aria-label={`Select ${option.label} color`}
+                            aria-pressed={shownColor === option.value}
                         >
                             {option.isUnknown && <UnknownIcon />}
-                            {selectedColor === option.value && <div className={styles.selectedIndicator}></div>}
+                            {shownColor === option.value && <div className={styles.selectedIndicator}></div>}
                         </button>
                     ))}
                 </div>

@@ -21,6 +21,20 @@ import popSound from "../../../assets/sounds/close.mp3";
 import bloopSound from "../../../assets/sounds/success.mp3";
 import voopSound from "../../../assets/sounds/error.mp3";
 
+// Simplify colors (#33): one checkbox per merge
+const COLOR_CHOICES = [
+    { key: "blues", label: "Simplify Blues", description: "Light Blue and Teal count as Blue." },
+    { key: "pinkRed", label: "Simplify Pink and Red", description: "Pink counts as Red." },
+    { key: "orangeYellow", label: "Simplify Orange and Yellow", description: "Orange counts as Yellow." },
+];
+
+// Undo (#39) choices
+const UNDO_CHOICES = [
+    { value: "off", label: "Off" },
+    { value: "undo", label: "Undo" },
+    { value: "redo", label: "Undo and Redo" },
+];
+
 const AccessibilitySettings = () => {
     const {
         volume,
@@ -29,6 +43,10 @@ const AccessibilitySettings = () => {
         setReduceSound,
         reduceMotion,
         setReduceMotion,
+        simplifyColors,
+        setSimplifyColors,
+        undoMode,
+        setUndoMode,
     } = useCustomization();
 
     // State for sound playback
@@ -96,6 +114,55 @@ const AccessibilitySettings = () => {
                         Disables or reduces animations and transitions
                     </p>
                 </div>
+            </section>
+
+            {/* Color Choices (#33) */}
+            <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Color Choices</h3>
+                {COLOR_CHOICES.map(({ key, label, description }) => (
+                    <div className={styles.setting} key={key}>
+                        <label className={styles.label}>
+                            <input
+                                type="checkbox"
+                                checked={simplifyColors[key]}
+                                onChange={(e) =>
+                                    setSimplifyColors({
+                                        ...simplifyColors,
+                                        [key]: e.target.checked,
+                                    })
+                                }
+                                className={styles.checkbox}
+                            />
+                            {label}
+                        </label>
+                        <p className={styles.description}>{description}</p>
+                    </div>
+                ))}
+            </section>
+
+            {/* Undo (#39) */}
+            <section className={styles.section}>
+                <h3 className={styles.sectionTitle}>Undo</h3>
+                <div role="radiogroup" aria-label="Undo">
+                    {UNDO_CHOICES.map(({ value, label }) => (
+                        <div className={styles.setting} key={value}>
+                            <label className={styles.label}>
+                                <input
+                                    type="radio"
+                                    name="undoMode"
+                                    value={value}
+                                    checked={undoMode === value}
+                                    onChange={() => setUndoMode(value)}
+                                    className={styles.checkbox}
+                                />
+                                {label}
+                            </label>
+                        </div>
+                    ))}
+                </div>
+                <p className={styles.description}>
+                    Students can undo their last 5 changes to the program.
+                </p>
             </section>
 
             {/* Sound Controls */}

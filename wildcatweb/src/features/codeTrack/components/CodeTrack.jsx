@@ -17,6 +17,7 @@ import {
     ClearSlotResponse,
 } from "../../bluetooth/ble_resources/messages";
 import { generateSlotCode } from "../../../code-generation/codeGenerator";
+import { useCustomization } from "../../../context/CustomizationContext";
 import { Buffer } from "buffer";
 import { CircleStop } from "lucide-react";
 
@@ -74,6 +75,7 @@ const CodeTrack = ({
     const isStopStep = slotData[currSlotNumber]?.type === "special";
 
     const { ble, isConnected, portStates } = useBLE();
+    const { simplifyColors } = useCustomization();
 
     /**
      * Navigate to a target slot, routing through onNavigateToStep when provided
@@ -193,7 +195,9 @@ const CodeTrack = ({
             }
 
             // Generate code specifically for this single instruction
-            const code = generateSlotCode(currentInstruction, portStates);
+            const code = generateSlotCode(currentInstruction, portStates, {
+                simplifyColors,
+            });
             console.log("Generated Python Code for current slot:", code);
 
             // Clear the program slot on the robot

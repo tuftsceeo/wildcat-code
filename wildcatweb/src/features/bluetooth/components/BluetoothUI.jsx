@@ -15,7 +15,7 @@ import { useBLE } from "../../bluetooth/context/BLEContext";
 import BluetoothConnectionOverlay from "./BluetoothConnectionOverlay";
 import { setSimulationInUrl } from "../ble_resources/simulated_ble";
 import MissionSelector from "../../missions/components/MissionSelector";
-import { Rocket } from "lucide-react";
+import { Rocket, Undo2, Redo2 } from "lucide-react";
 
 /**
  * Interface for Bluetooth connection and settings access
@@ -24,9 +24,22 @@ import { Rocket } from "lucide-react";
  * @param {Object} props - Component props
  * @param {number} props.currSlotNumber - Current slot number
  * @param {Function} props.openSettings - Callback to open settings panel
+ * @param {string} props.undoMode - Undo setting: "off", "undo" or "redo"
+ * @param {boolean} props.canUndo - Whether there is a change to undo
+ * @param {boolean} props.canRedo - Whether there is a change to redo
+ * @param {Function} props.onUndo - Undo the last change
+ * @param {Function} props.onRedo - Redo the last undone change
  * @returns {JSX.Element} Bluetooth UI component
  */
-export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
+export const BluetoothUI = ({
+    currSlotNumber,
+    openSettings,
+    undoMode = "off",
+    canUndo = false,
+    canRedo = false,
+    onUndo,
+    onRedo,
+}) => {
     const [showHelpDialog, setShowHelpDialog] = useState(false);
     // State to control the visibility of the connection overlay
     const [showConnectionModal, setShowConnectionModal] = useState(false);
@@ -150,6 +163,29 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
     return (
         <>
             <div className={styles.menu}>
+                {/* Undo and Redo (#39), shown when turned on in Settings */}
+                {undoMode !== "off" && (
+                    <button
+                        className={styles.historyButton}
+                        onClick={onUndo}
+                        disabled={!canUndo}
+                        aria-label="Undo"
+                        title="Undo"
+                    >
+                        <Undo2 className={styles.historyIcon} aria-hidden="true" />
+                    </button>
+                )}
+                {undoMode === "redo" && (
+                    <button
+                        className={styles.historyButton}
+                        onClick={onRedo}
+                        disabled={!canRedo}
+                        aria-label="Redo"
+                        title="Redo"
+                    >
+                        <Redo2 className={styles.historyIcon} aria-hidden="true" />
+                    </button>
+                )}
                 {isSimulated && (
                     <span
                         className={styles.simulatedBadge}

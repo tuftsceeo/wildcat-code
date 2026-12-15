@@ -8,6 +8,7 @@
  */
 
 import React from "react";
+import { Zap, Eye } from "lucide-react";
 import styles from "../styles/FunctionDefault.module.css";
 
 /**
@@ -31,6 +32,7 @@ const TypeSelector = ({ selectedType, onTypeChange }) => {
                     aria-pressed={selectedType === "action"}
                     aria-label="Select Action mode"
                 >
+                    <Zap className={styles.commandIcon} aria-hidden="true" />
                     ACTION
                 </button>
             </div>
@@ -43,6 +45,7 @@ const TypeSelector = ({ selectedType, onTypeChange }) => {
                     aria-pressed={selectedType === "input"}
                     aria-label="Select Sense mode"
                 >
+                    <Eye className={styles.commandIcon} aria-hidden="true" />
                     SENSE
                 </button>
             </div>

@@ -71,6 +71,11 @@
     text-transform: uppercase;
     transition: all var(--transition-normal);
     transform: var(--button-scale-default);
+    /* Icon (#34) sits beside the label */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
     transform-origin: center;
 }
 

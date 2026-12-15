@@ -1,0 +1,226 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Play program output is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+import force_sensor
+import color_sensor
+import color
+
+async def main():
+    # ORBITSlot_1
+    print(\\"ORBITSlot_1\\")
+    motor.run(port.A, 500)
+    motor.run(port.B, -1000)
+    # Motor E is disconnected or not detected
+    pass  # Skipping command for disconnected motor
+    # ORBITSlot_2
+    print(\\"ORBITSlot_2\\")
+    for i in range(3):
+        await sound.beep((440), 50, release=40)
+        await runloop.sleep_ms(900)
+    # ORBITSlot_3
+    print(\\"ORBITSlot_3\\")
+    motor.stop(port.A)
+    # ORBITSlot_4
+    print(\\"ORBITSlot_4\\")
+    # Wait until force sensor on port C is pressed
+    while not force_sensor.pressed(port.C):
+        await runloop.sleep_ms(50)
+    # ORBITSlot_5
+    print(\\"ORBITSlot_5\\")
+    # Wait until force sensor on port C is released
+    while force_sensor.pressed(port.C):
+        await runloop.sleep_ms(50)
+    # ORBITSlot_6
+    print(\\"ORBITSlot_6\\")
+    # Wait until color sensor on port D detects TURQUOISE
+    while color_sensor.color(port.D) != color.TURQUOISE:
+        await runloop.sleep_ms(50)
+    # ORBITSlot_7
+    print(\\"ORBITSlot_7\\")
+    # Color sensor on port F is disconnected or not detected
+    pass  # Skipping command for disconnected sensor
+
+runloop.run(main())"
+`;
+
+exports[`Play program with no port states is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+import force_sensor
+import color_sensor
+import color
+
+async def main():
+    # ORBITSlot_1
+    print(\\"ORBITSlot_1\\")
+    # Motor A is disconnected or not detected
+    pass  # Skipping command for disconnected motor
+    # Motor B is disconnected or not detected
+    pass  # Skipping command for disconnected motor
+    # Motor E is disconnected or not detected
+    pass  # Skipping command for disconnected motor
+    # ORBITSlot_2
+    print(\\"ORBITSlot_2\\")
+    for i in range(3):
+        await sound.beep((440), 50, release=40)
+        await runloop.sleep_ms(900)
+    # ORBITSlot_3
+    print(\\"ORBITSlot_3\\")
+    # Motor A is disconnected or not detected
+    pass  # Skipping command for disconnected motor
+    # ORBITSlot_4
+    print(\\"ORBITSlot_4\\")
+    # Force sensor on port C is disconnected or not detected
+    pass  # Skipping command for disconnected sensor
+    # ORBITSlot_5
+    print(\\"ORBITSlot_5\\")
+    # Force sensor on port C is disconnected or not detected
+    pass  # Skipping command for disconnected sensor
+    # ORBITSlot_6
+    print(\\"ORBITSlot_6\\")
+    # Color sensor on port D is disconnected or not detected
+    pass  # Skipping command for disconnected sensor
+    # ORBITSlot_7
+    print(\\"ORBITSlot_7\\")
+    # Color sensor on port F is disconnected or not detected
+    pass  # Skipping command for disconnected sensor
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 0 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+
+async def main():
+    motor.run(port.A, 500)
+    motor.run(port.B, -1000)
+    # Motor E is disconnected or not detected
+    pass  # Skipping command for disconnected motor
+    await runloop.sleep_ms(500)
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 1 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+
+async def main():
+    await sound.beep((440), 250, release=50)
+    for i in range(3):
+        await runloop.sleep_ms(900)
+        await sound.beep((440+80*(i%2)), 50, release=40+10*(i%2))
+    await sound.beep((440), 100)
+    await runloop.sleep_ms(50)
+    await sound.beep((300), 100, release=10)
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 2 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+
+async def main():
+    motor.stop(port.A)
+    await runloop.sleep_ms(500)
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 3 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+import force_sensor
+
+async def main():
+    # Wait until force sensor on port C is pressed
+    await sound.beep((440), 250, release=50)
+    while not force_sensor.pressed(port.C):
+        await runloop.sleep_ms(50)
+    await sound.beep((440), 100)
+    await runloop.sleep_ms(50)
+    await sound.beep((300), 100, release=10)
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 4 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+import force_sensor
+
+async def main():
+    # Wait until force sensor on port C is released
+    await sound.beep((440), 250, release=50)
+    while force_sensor.pressed(port.C):
+        await runloop.sleep_ms(50)
+    await sound.beep((440), 100)
+    await runloop.sleep_ms(50)
+    await sound.beep((300), 100, release=10)
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 5 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+import color_sensor
+import color
+
+async def main():
+    await sound.beep((440), 250, release=50)
+    # Wait until color sensor on port D detects TURQUOISE
+    while color_sensor.color(port.D) != color.TURQUOISE:
+        await runloop.sleep_ms(50)
+    await sound.beep((440), 100)
+    await runloop.sleep_ms(50)
+    await sound.beep((300), 100, release=10)
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 6 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+import color_sensor
+import color
+
+async def main():
+    # Color sensor on port F is disconnected or not detected
+    pass  # Skipping command for disconnected sensor
+
+runloop.run(main())"
+`;
+
+exports[`Test output for sample slot 7 is stable 1`] = `
+"import runloop
+import time
+from hub import port, sound
+import motor
+
+async def main():
+
+runloop.run(main())"
+`;

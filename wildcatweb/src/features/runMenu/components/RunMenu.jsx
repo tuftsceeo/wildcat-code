@@ -150,6 +150,7 @@ export const RunMenu = ({
         stepCount,
         setStepCount,
         MAX_STEPS,
+        simplifyColors,
     } = useCustomization();
 
     // Get mission context
@@ -177,7 +178,9 @@ export const RunMenu = ({
                 return;
             }
 
-            const code = generatePythonCode(slotData, portStates);
+            const code = generatePythonCode(slotData, portStates, {
+                simplifyColors,
+            });
 
             if (DEBUG_RUN_MENU) {
                 console.log(
@@ -230,6 +233,7 @@ export const RunMenu = ({
         isConnected,
         slotData,
         portStates,
+        simplifyColors,
         ble,
         isMissionMode,
         currentMission,
