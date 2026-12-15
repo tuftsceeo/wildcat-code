@@ -4,7 +4,7 @@
  * Updated with a mission selector button for easy mode switching
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import styles from "../styles/BluetoothUI.module.css";
 import bluetoothDefault from "../../../assets/images/bluetooth-med.svg";
 import bluetoothConnected from "../../../assets/images/bluetooth-connected-correct.svg";
@@ -13,6 +13,7 @@ import questionMark from "../../../assets/images/question-mark.svg";
 import HelpDialog from "../../../common/components/HelpDialog";
 import { useBLE } from "../../bluetooth/context/BLEContext";
 import BluetoothConnectionOverlay from "./BluetoothConnectionOverlay";
+import { setSimulationInUrl } from "../ble_resources/simulated_ble";
 import MissionSelector from "../../missions/components/MissionSelector";
 import { Rocket } from "lucide-react";
 
@@ -31,7 +32,21 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
     const [showConnectionModal, setShowConnectionModal] = useState(false);
     // State to control the visibility of the mission selector
     const [showMissionSelector, setShowMissionSelector] = useState(false);
-    const { ble, isConnected, setIsConnected } = useBLE();
+    const { ble, isConnected, setIsConnected, isSimulated, setSimulatedHub } =
+        useBLE();
+
+    // With ?simulate in the URL, connect the simulated hub
+    // on load, so the Connect screen doesn't appear. Runs once per page load.
+    const autoConnectTried = useRef(false);
+    useEffect(() => {
+        if (autoConnectTried.current || !isSimulated || isConnected) return;
+        autoConnectTried.current = true;
+        ble.connect().then((connectionSuccess) => {
+            if (connectionSuccess) {
+                setIsConnected(true);
+            }
+        });
+    }, [isSimulated, isConnected, ble, setIsConnected]);
 
     // Show connection overlay after a delay when disconnected
     useEffect(() => {
@@ -70,6 +85,26 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
         } else {
             await ble.disconnect();
             setIsConnected(false);
+            // After a trial, go back to the real-robot page: the next
+            // Connect goes to a real robot and a refresh doesn't simulate
+            if (isSimulated) {
+                setSimulatedHub(false);
+                setSimulationInUrl(false);
+            }
+        }
+    };
+
+    /**
+     * Connect to the simulated hub so the app can be tried without a robot
+     */
+    const handleTryWithoutRobot = async () => {
+        const simulatedBle = setSimulatedHub(true);
+        const connectionSuccess = await simulatedBle.connect();
+        if (connectionSuccess) {
+            setIsConnected(true);
+            setShowConnectionModal(false);
+            // Put ?simulate in the URL so a refresh stays simulated
+            setSimulationInUrl(true);
         }
     };
 
@@ -115,6 +150,14 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
     return (
         <>
             <div className={styles.menu}>
+                {isSimulated && (
+                    <span
+                        className={styles.simulatedBadge}
+                        title="No robot connected: using a simulated hub. Click the Bluetooth button to disconnect."
+                    >
+                        Simulated
+                    </span>
+                )}
                 <button
                     className={styles.connectButton}
                     onClick={handleBluetoothToggle}
@@ -178,6 +221,7 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
             {showConnectionModal && !isConnected && (
                 <BluetoothConnectionOverlay 
                     onConnect={handleBluetoothToggle}
+                    onTryWithoutRobot={handleTryWithoutRobot}
                     onClose={devEscapeOverlay}
                 />
             )}

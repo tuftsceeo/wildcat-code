@@ -18,6 +18,42 @@ const DEVICE_TYPES = {
 };
 
 /**
+ * Maps a stored color sensor value (from ColorSensorDash COLOR_OPTIONS) to the
+ * LEGO SPIKE Prime `color` module constant name. Used by both the Play and
+ * Test code paths so they always agree.
+ *
+ * @param {string} value - Stored color value (e.g. "teal", "azure", "unknown")
+ * @returns {string} SPIKE Prime color constant name (e.g. "TURQUOISE")
+ */
+const SPIKE_COLOR_CONSTANTS = {
+    pink: "MAGENTA",
+    orange: "ORANGE",
+    yellow: "YELLOW",
+    green: "GREEN",
+    blue: "BLUE",
+    black: "BLACK",
+    white: "WHITE",
+    purple: "PURPLE",
+    red: "RED",
+    azure: "AZURE",
+    teal: "TURQUOISE",
+    unknown: "UNKNOWN",
+    // Aliases kept for older saved programs
+    turquoise: "TURQUOISE",
+    gray: "UNKNOWN",
+};
+
+export function toSpikeColorConstant(value) {
+    if (Object.prototype.hasOwnProperty.call(SPIKE_COLOR_CONSTANTS, value)) {
+        return SPIKE_COLOR_CONSTANTS[value];
+    }
+    console.warn(
+        `toSpikeColorConstant: unmapped color value "${value}", using UNKNOWN`,
+    );
+    return "UNKNOWN";
+}
+
+/**
  * Safely checks if a device of the specified type is connected to the given port
  *
  * @param {Object} portStates - State of all ports from BLEContext
@@ -226,49 +262,8 @@ const generatePythonCode = (slots, portStates = {}) => {
             const portLetter = config.port || "A";
             let color = config.color || "red";
 
-            // Map the color names to the correct LEGO SPIKE Prime color constants
-            switch (color) {
-                case "pink":
-                    color = "MAGENTA";
-                    break;
-                case "orange":
-                    color = "ORANGE";
-                    break;
-                case "yellow":
-                    color = "YELLOW";
-                    break;
-                case "green":
-                    color = "GREEN";
-                    break;
-                case "blue":
-                    color = "BLUE";
-                    break;
-                case "black":
-                    color = "BLACK";
-                    break;
-                case "white":
-                    color = "WHITE";
-                    break;
-                case "purple":
-                    color = "PURPLE";
-                    break;
-                case "red":
-                    color = "RED";
-                    break;
-                case "azure":
-                    color = "AZURE";
-                    break;
-                case "turquoise":
-                    color = "TURQUOISE";
-                    break;
-                case "gray":
-                    color = "UNKNOWN";
-                    break;
-                default:
-                    // If the color doesn't match any known value, default to RED
-                    color = "RED";
-                    break;
-            }
+            // Map the stored color value to the LEGO SPIKE Prime color constant
+            color = toSpikeColorConstant(color);
             console.log(
                 `generatePythonCode: Color Sensor port: ${portLetter}, color: ${color}`,
             );
@@ -511,46 +506,8 @@ const generateSlotCode = (slot, portStates = {}) => {
         const portLetter = config.port || "A";
         let color = config.color || "red";
 
-        // Map the color names to the correct LEGO SPIKE Prime color constants
-        switch (color) {
-            case "pink":
-                color = "MAGENTA";
-                break;
-            case "orange":
-                color = "ORANGE";
-                break;
-            case "yellow":
-                color = "YELLOW";
-                break;
-            case "green":
-                color = "GREEN";
-                break;
-            case "blue":
-                color = "BLUE";
-                break;
-            case "black":
-                color = "BLACK";
-                break;
-            case "white":
-                color = "WHITE";
-                break;
-            case "purple":
-                color = "PURPLE";
-                break;
-            case "red":
-                color = "RED";
-                break;
-            case "azure":
-                color = "AZURE";
-                break;
-            case "teal":
-                color = "TURQUOISE";
-                break;
-            default:
-                // If the color doesn't match any known value, default to UNKNOWN
-                color = "UNKNOWN";
-                break;
-        }
+        // Map the stored color value to the LEGO SPIKE Prime color constant
+        color = toSpikeColorConstant(color);
         console.log(
             `generatePythonCode: Color Sensor port: ${portLetter}, color: ${color}`,
         );

@@ -8,6 +8,7 @@ import React from "react";
 import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructionBlock";
 import styles from "../styles/ColorSensorInstructionBlock.module.css";
+import { COLOR_OPTIONS } from "./ColorSensorDash";
 
 // Color mapping for visualization - matching the dashboard colors
 const COLOR_MAP = {
@@ -71,6 +72,10 @@ const ColorSensorInstructionBlock = ({ configuration }) => {
     // Check if the color is "unknown"
     const isUnknown = color === "unknown";
 
+    // Display the human-readable label (e.g. "Light Blue" for "azure")
+    const colorLabel =
+        COLOR_OPTIONS.find((option) => option.value === color)?.label || color;
+
     return (
         <BaseInstructionBlock>
             <div className={styles.colorSensorVisualization}>
@@ -94,7 +99,7 @@ const ColorSensorInstructionBlock = ({ configuration }) => {
                     </div>
                     <div className={styles.sensorLabel}>{`COLOR SENSOR ${port}`}</div>
                 </div>
-                <div className={styles.waitLabel}>WAIT FOR {color?.toUpperCase() || "COLOR"}</div>
+                <div className={styles.waitLabel}>WAIT FOR {colorLabel?.toUpperCase() || "COLOR"}</div>
             </div>
         </BaseInstructionBlock>
     );

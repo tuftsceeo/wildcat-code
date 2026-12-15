@@ -1,0 +1,143 @@
+# ORBIT hands-on test checklist (current `main`, as deployed)
+
+Goal: confirm what works in the current version before any changes. The live site
+(orbit-code.web.app) runs the same build as `main`, so results here apply to it.
+
+Mark each row **P** (pass), **F** (fail) or **?** (odd or unsure), and add notes.
+Items tagged *[finding #n]* check something from the code review.
+
+## Robot-free run, 2026-12-14
+
+Run in the Claude built-in browser at 1280×800 using the simulated hub
+("Try without robot" on the Connect screen, or `?simulate` in the URL).
+The simulated hub reports a medium motor on A, a large motor on B, a force sensor
+on C and a color sensor on D. Sensor waits complete on their own after ~1.5 s, so
+it checks the app side only: what the app shows, the code it generates, and how it
+reacts to hub events. Where the color code mattered, the generated Python was read
+from the browser console.
+
+Results are in the tables below, marked *(sim)*. Rows marked **robot** still need
+the hub. The robot side has worked in class, so those are low priority.
+
+**Failures and issues found**
+
+| Item | What happened | Severity |
+|---|---|---|
+| 4.5 / 4.6 | Play with a color step set to **Teal** or **Unknown** generates `color.RED`. Test generates the correct `TURQUOISE` / `UNKNOWN`. Cause: the picker sends `"teal"` and `"unknown"` (`ColorSensorDash.jsx:19,25`). The Play switch (`codeGenerator.js:230-269`) has cases for `"turquoise"` and `"gray"` instead, so both fall to `default: color = "RED"` (lines 266-268). The Test switch (lines 515-552) has `case "teal"`, and its default is `UNKNOWN`. | medium |
+| 2.10 | Edit a step, then use the Previous/Next arrow under the middle picture: moves with no prompt and the edit is lost (changed 3 s → 5 s, came back as 3 s). | medium |
+| 5.6 | Reduce motion: turned on, closed and reopened settings, it is off again and saved as off. | low |
+| new | Modern theme + high contrast: empty steps in the Run Menu are nearly invisible and the "?" icon on an empty step doesn't show; step labels are low contrast. Likely hardcoded colors instead of the theme's CSS variables (e.g. `color: white` at `RunMenu.module.css:434`). | low |
+| new | Color step set to Light Blue: the middle panel reads "WAIT FOR AZURE". It shows the internal value, not the picker label (`ColorSensorInstructionBlock.jsx:97`). `en.json` already has `"azure": "light blue"`. | low |
+| new | Settings > Steps tab: the Apply Changes button under the +/− counter shows as an empty white box until the count is changed (its text isn't visible while disabled). | low |
+| new | Settings toggle label "Dyslexia-Friendly Font" (`ThemeSettings.jsx:419`): rename to something like "OpenDyslexic font: designed to make reading easier". Whether it helps varies by person. | low |
+| new | Theme buttons in Settings have no accessible name (screen readers read "button"). | low |
+
+**Fixes applied 2026-12-14 (uncommitted, checked with the simulated hub; need a classroom check)**
+
+- Teal/Unknown on Play: one shared color mapping in `codeGenerator.js` (`toSpikeColorConstant`) used by Play and Test.
+- Middle panel shows the picker label ("WAIT FOR LIGHT BLUE").
+- Previous/Next arrows now work like the NEXT button: a complete edit is saved automatically and the arrow moves on (`handleArrowNavigate` in `App.js`).
+  - An edit that is not complete enough to save falls back to the "Save edits?" prompt, so nothing is lost silently.
+  - Clicking a step out of order in the Run Menu still shows "Save edits?".
+  - The Next arrow is enabled while a complete edit is unsaved (it saves on click).
+  - Like the Run Menu, an arrow sets viewing or editing mode from the target step. While a program runs, the arrows show the "stop to navigate" prompt.
+- Reduce motion now uses the shared setting and is saved.
+- High contrast: the cause was not `tokens.css`. It was a style block that `App.js` injects in high contrast, which hardcoded every disabled color as white (`rgba(255,255,255,…)`). It now uses `rgba(var(--color-text-rgb), …)`. Empty steps, disabled Play/Test and the Apply Changes button are readable in Retro, Modern and Antique.
+- "OpenDyslexic font" label; theme and reading-level buttons have names.
+- "Try without robot" appears after the Connect dialog has been open for 30 s.
+
+Still open from this round:
+- Fixed: the disabled Next arrow's screen-reader label now says "End" only on the last step, otherwise "Next (finish this step first)".
+- In a mission, the NAVIGATION event fires before the save prompt, so a cancelled move is still logged.
+
+**Checked and intended (not issues)**
+
+- Motor speed buttons partly under the motor picture: intended. The slower bars are shorter, with the animation overlapping them.
+- Help dialog placeholder text: known issue.
+- Missions set their own step count and overwrite sandbox code when switching modes: intended. Missions are a separate mode (set puzzles), not mixed with sandbox.
+- 4.4 highlight may skip a motor step: expected. Motor steps have no duration by default, so they finish at once. A timed action step is a possible future option.
+
+## Setup
+
+- Open **Chrome** (or Edge) at http://localhost:3000. Web Bluetooth works on localhost.
+- The dev server is running in the "ORBIT dev server" terminal tab. Stop it with Ctrl-C.
+- Hub: SPIKE Prime on SPIKE 3.x firmware, charged. Ports used below: motor on A,
+  second motor on B, force sensor (button) on C, color sensor on D. Adjust as needed.
+- No robot: click "Try without robot" on the Connect screen.
+- Optional: open Chrome DevTools > Console to see the app's log messages if something fails.
+
+| Hub firmware | Motors / sensors used | Chrome version | Device (Mac / Chromebook) |
+|---|---|---|---|
+| | | | |
+
+## 1. Connect
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 1.1 | Load the page | Connect Robot overlay after ~2 s | P (sim) | |
+| 1.2 | Click Connect, pick the hub | Overlay closes; Bluetooth icon shows connected | P (sim) | Real pairing: robot |
+| 1.3 | Plug or unplug a motor and sensor | Ports and devices update in the panels | robot | Simulated devices on A–D are detected and shown |
+| 1.4 | Turn hub off while connected | Disconnect pop-up appears | robot | |
+| 1.5 | Reconnect after 1.4 | Connects again without reloading the page | robot | Disconnect and reconnect of the simulated hub works |
+
+## 2. Build steps (one of each type)
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 2.1 | Motor step: port A, set speed/direction with the dial | Animal icon (snail/turtle/rabbit) matches speed; step shows configured | P (sim) | |
+| 2.2 | Motor step with two motors (A and B) | Both configured in one step | P (sim) | Generated `motor.run(port.A, -1000)` and `motor.run(port.B, 330)` |
+| 2.3 | Timer step: 3 s | Base-ten blocks show 3 | P (sim) | Defaults to 3 |
+| 2.4 | Button (force sensor) step: wait for pressed | Step shows configured | P (sim) | Defaults to "pressed" |
+| 2.5 | Color step: pick Red | Step shows configured | P (sim) | Live color readout updates |
+| 2.6 | Next/Done after each step | Saves and moves on; description text updates | P (sim) | |
+| 2.7 | Add Step, then drag a step to reorder | Order changes; Stop stays last | ? | Add Step works and Stop stays last. Dragging could not be automated (HTML5 drag-and-drop); check by hand |
+| 2.8 | Edit Step on an existing step, change it, press Done | Change kept | P (sim) | |
+| 2.9 | Edit a step, then click a different step in the left Run Menu | Unsaved-changes prompt appears | P (sim) | "Save edits?" with Save / Cancel / Skip; Cancel keeps the edit |
+| 2.10 | Edit a step, then use the **Previous/Next arrows under the middle picture** *[finding #2]* | Code suggests: moves without a prompt and the edit is lost | Fixed (sim) | Was F. Arrows now auto-save complete edits, like NEXT; out-of-order Run Menu clicks still prompt |
+
+## 3. Test single steps
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 3.1 | Test on the motor step | Motor runs briefly | robot | App side runs with no errors |
+| 3.2 | Test on the timer step | Hub beeps once per second | robot | |
+| 3.3 | Test on the button step | Waits until the sensor is pressed | robot | |
+| 3.4 | Test on a color step set to **Teal**, then **Unknown** | Teal: waits for teal. Unknown: waits until no color is seen | P (code) | Generates `color.TURQUOISE` and `color.UNKNOWN` |
+
+## 4. Play the whole program
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 4.1 | Play a motor, timer, button, color program | Runs in order; current step highlighted in the Run Menu and middle panel | P (sim) | Highlight followed steps 1→2→3→4 |
+| 4.2 | Stop button during a run | Robot stops; highlight clears; app returns to previous mode | P (sim) | Robot side: robot |
+| 4.3 | Program reaches the Stop step | Motors stop when the program ends | robot | Generated code has no explicit motor stop; relies on the hub stopping motors at program end |
+| 4.4 | Two motor steps back to back, then a timer | Highlight shows each step *[finding #12: may skip one]* | expected | Motor steps have no duration, so a skipped highlight is expected |
+| 4.5 | Play with a color step set to **Teal** *[finding #3]* | Code suggests: waits for **red** instead (bug) | Fixed (sim) | Was F. Now generates `color.TURQUOISE` |
+| 4.6 | Play with a color step set to **Unknown** *[finding #3]* | Code suggests: waits for **red** instead (bug) | Fixed (code) | Was F. Now generates `color.UNKNOWN` |
+| 4.7 | Play several times in a row | Each run uploads and starts cleanly | P (sim) | 3 runs, no console errors |
+
+## 5. Settings (gear icon)
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 5.1 | Change the number of steps | Run Menu shows the new count; existing steps kept | P (sim) | Apply Changes text invisible while disabled |
+| 5.2 | Reading level: try icon-only and text-only | Step descriptions change | P (sim) | Icon: "⏱ 4"; Complex: "The robot waits for 4 seconds." |
+| 5.3 | Language: Spanish | Step descriptions in Spanish (buttons stay English, known) | P (sim) | "El robot espera 4 segundos." |
+| 5.4 | Voice: pick a voice, use the speaker button | Description read aloud | ? | Needs listening; not checked |
+| 5.5 | Theme, high contrast, dyslexia font | Applied right away | P (sim) | Theme and high contrast checked; dyslexia font (further down the Theme tab) not checked |
+| 5.6 | Reduce motion on, close settings, reopen the Accessibility tab *[finding #4]* | Code suggests: switch is back off | Fixed (sim) | Was F. Now saved, and kept after reload |
+| 5.7 | Reload the page | Settings kept | P (sim) | |
+
+## 6. Other
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 6.1 | Reload the page after building a program | Program cleared (intended fresh start) | P (sim) | |
+| 6.2 | Rocket (mission) button next to the Bluetooth icon *[finding #6]* | Visible; starting a mission locks Add Step and dragging | P (sim) | Add Step hidden in mission; mission sets its own step count (intended) |
+| 6.3 | Help (?) button | Help dialog opens and closes | P (sim) | Placeholder text (known) |
+| 6.4 | Chromebook screen size, if available | Layout fits without scrolling | ? | Not checked; at 1280×800 it fits |
+| 6.5 | Leave connected for 10+ minutes, then Play | Still runs | robot | |
+
+## Anything else noticed
+
+- Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).

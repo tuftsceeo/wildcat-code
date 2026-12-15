@@ -27,10 +27,11 @@ const AccessibilitySettings = () => {
         setVolume,
         reduceSound,
         setReduceSound,
+        reduceMotion,
+        setReduceMotion,
     } = useCustomization();
 
-    // State for animation and sound preferences
-    const [reduceMotion, setReduceMotion] = React.useState(false);
+    // State for sound playback
     const [playingSound, setPlayingSound] = React.useState(null);
 
     // Audio refs for sound effects
@@ -39,11 +40,6 @@ const AccessibilitySettings = () => {
     const popAudio = useRef(new Audio(popSound));
     const bloopAudio = useRef(new Audio(bloopSound));
     const voopAudio = useRef(new Audio(voopSound));
-
-    // Effect to apply motion reduction
-    React.useEffect(() => {
-        document.body.dataset.reduceMotion = reduceMotion;
-    }, [reduceMotion]);
 
     // Effect to update volume on all sound effects
     React.useEffect(() => {

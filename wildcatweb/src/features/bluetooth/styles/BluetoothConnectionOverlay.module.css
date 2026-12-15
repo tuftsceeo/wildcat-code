@@ -159,6 +159,25 @@
     transform: var(--button-scale-active);
 }
 
+/* Secondary link-style button that connects to the simulated hub */
+.tryWithoutRobotButton {
+    margin-top: var(--spacing-3);
+    padding: 0;
+    background: none;
+    border: none;
+    color: #8a8a8a;
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    text-transform: none;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.tryWithoutRobotButton:hover,
+.tryWithoutRobotButton:focus-visible {
+    color: #b0b0b0;
+}
+
 /* Help instructions styles */
 .helpInstructions {
     width: 100%;

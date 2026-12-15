@@ -138,3 +138,15 @@ body[data-theme="pastel"] .missionIcon {
         gap: var(--spacing-1);
     }
 }
+/* Label shown when the app is using the simulated hub (?simulate) */
+.simulatedBadge {
+    align-self: center;
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 2px dashed currentColor;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+    white-space: nowrap;
+}

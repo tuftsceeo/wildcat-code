@@ -9,6 +9,10 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { newSpikeBLE } from "../ble_resources/spike_ble";
+import {
+    newSimulatedBLE,
+    isSimulationRequested,
+} from "../ble_resources/simulated_ble";
 
 const BLEContext = createContext();
 
@@ -151,7 +155,25 @@ export const useBLE = () => {
 };
 
 export const BLEProvider = ({ children }) => {
-    const [ble] = useState(() => newSpikeBLE());
+    // A simulated hub lets the app be tried without a robot. It is chosen with
+    // the "Try without robot" button on the Connect screen, or with ?simulate in the URL.
+    const [realBle] = useState(() => newSpikeBLE());
+    const [simulatedBle] = useState(() => newSimulatedBLE());
+    const [isSimulated, setIsSimulated] = useState(() =>
+        isSimulationRequested(),
+    );
+    const ble = isSimulated ? simulatedBle : realBle;
+
+    /**
+     * Switch between the real Bluetooth hub and the simulated hub.
+     * Only call while disconnected.
+     * @param {boolean} useSimulated - true for the simulated hub
+     * @returns {Object} The ble object that will be active
+     */
+    const setSimulatedHub = (useSimulated) => {
+        setIsSimulated(useSimulated);
+        return useSimulated ? simulatedBle : realBle;
+    };
     const [isConnected, setIsConnected] = useState(false);
     const [isRunning, setIsRunning] = useState(false);
     const [currentlyExecutingStep, setCurrentlyExecutingStep] = useState(null);
@@ -589,6 +611,8 @@ export const BLEProvider = ({ children }) => {
 
     const value = {
         ble,
+        isSimulated,
+        setSimulatedHub,
         isConnected,
         setIsConnected,
         isRunning,

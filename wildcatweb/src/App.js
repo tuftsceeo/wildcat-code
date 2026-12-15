@@ -222,20 +222,22 @@ function AppWithCustomizationContext() {
                     `;
                     }
 
-                    // Add disabled states with a fixed color (white with opacity)
+                    // Disabled states follow the theme's own text color, so they
+                    // stay visible on both dark (Retro) and light (Modern, Pastel)
+                    // backgrounds. Do not hardcode white or black here.
                     if (colorType === "primary") {
                         rules += `
                         body.high-contrast {
                             /* Disabled states */
-                            --button-disabled-bg: rgba(255, 255, 255, 0.3);
-                            --button-disabled-border: rgba(255, 255, 255, 0.3);
-                            --button-disabled-text: rgba(255, 255, 255, 0.5);
-                            --button-contained-disabled-bg: rgba(255, 255, 255, 0.3);
-                            --button-contained-disabled-border: rgba(255, 255, 255, 0.3);
-                            --button-contained-disabled-text: rgba(255, 255, 255, 0.5);
-                            --input-disabled-bg: rgba(255, 255, 255, 0.3);
-                            --input-disabled-border: rgba(255, 255, 255, 0.3);
-                            --input-disabled-text: rgba(255, 255, 255, 0.5);
+                            --button-disabled-bg: var(--color-background);
+                            --button-disabled-border: rgba(var(--color-text-rgb), 0.5);
+                            --button-disabled-text: rgba(var(--color-text-rgb), 0.7);
+                            --button-contained-disabled-bg: rgba(var(--color-text-rgb), 0.15);
+                            --button-contained-disabled-border: rgba(var(--color-text-rgb), 0.5);
+                            --button-contained-disabled-text: rgba(var(--color-text-rgb), 0.7);
+                            --input-disabled-bg: rgba(var(--color-text-rgb), 0.1);
+                            --input-disabled-border: rgba(var(--color-text-rgb), 0.5);
+                            --input-disabled-text: rgba(var(--color-text-rgb), 0.7);
                         }
                     `;
                     }
@@ -312,6 +314,8 @@ function AppContent() {
         useState(false);
     const [pendingSlotNumber, setPendingSlotNumber] = useState(null);
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+    // True when the unsaved edits form a complete step that can be saved
+    const [canSaveEdits, setCanSaveEdits] = useState(false);
     const [triggerSave, setTriggerSave] = useState(false);
 
     // Choose which slot state to use based on mission mode
@@ -682,6 +686,37 @@ function AppContent() {
     };
 
     /**
+     * Handle the Previous/Next arrows in the middle panel.
+     * Moving in sequence works like the NEXT button: complete edits are saved
+     * automatically. Incomplete edits fall back to the "Save edits?" prompt so
+     * they are not lost. Clicking a step out of order (Run Menu) still prompts.
+     * @param {number} stepIndex - Index of the step to move to
+     */
+    const handleArrowNavigate = (stepIndex) => {
+        if (isRunning) {
+            handleStepClickDuringExecution(stepIndex);
+            return;
+        }
+
+        if (isEditingMode && hasUnsavedChanges) {
+            if (!canSaveEdits) {
+                handleStepClick(stepIndex);
+                return;
+            }
+
+            // Save in CommandPanel, then move (same pattern as handleSaveAndContinue)
+            setTriggerSave(true);
+            setTimeout(() => {
+                proceedToStep(stepIndex);
+                setTriggerSave(false);
+            }, 100);
+            return;
+        }
+
+        proceedToStep(stepIndex);
+    };
+
+    /**
      * Handle navigation to a specific step (after unsaved changes check)
      * @param {number} stepIndex - Index of step to navigate to
      */
@@ -782,9 +817,11 @@ function AppContent() {
     /**
      * Handle unsaved changes status updates from CommandPanel
      * @param {boolean} hasChanges - Whether there are unsaved changes
+     * @param {boolean} isValid - Whether the edited step is complete enough to save
      */
-    const handleUnsavedChangesUpdate = (hasChanges) => {
+    const handleUnsavedChangesUpdate = (hasChanges, isValid = false) => {
         setHasUnsavedChanges(hasChanges);
+        setCanSaveEdits(hasChanges && isValid);
     };
 
     /**
@@ -998,6 +1035,8 @@ function AppContent() {
                     setCanRun={setCanRun}
                     currSlotNumber={currSlotNumber}
                     setCurrSlotNumber={setCurrSlotNumber}
+                    onNavigateToStep={handleArrowNavigate}
+                    canSaveEdits={isEditingMode && canSaveEdits}
                     missionSteps={missionSteps}
                     slotData={slotData}
                     isEditingMode={isEditingMode}

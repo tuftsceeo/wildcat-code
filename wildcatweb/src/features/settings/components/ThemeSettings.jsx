@@ -278,6 +278,7 @@ const ThemeSettings = () => {
                             className={`${styles.themeButton} ${theme === themeOption.id ? styles.activeTheme : ""}`}
                             onClick={() => setTheme(themeOption.id)}
                             aria-pressed={theme === themeOption.id}
+                            aria-label={`${themeOption.name} theme`}
                             data-active={theme === themeOption.id}
                             style={{
                                 backgroundColor: themePreview.bg,
@@ -416,7 +417,7 @@ const ThemeSettings = () => {
                 <h3 className={styles.fontOptionsHeader}>Reading Support</h3>
 
                 <div className={styles.fontToggle}>
-                    <span className={styles.toggleLabel}>Dyslexia-Friendly Font</span>
+                    <span className={styles.toggleLabel}>OpenDyslexic font</span>
                     <button
                         className={`${styles.toggleSwitch} ${useDyslexiaFont ? styles.toggleSwitchActive : ""}`}
                         onClick={() => setUseDyslexiaFont(!useDyslexiaFont)}
@@ -427,7 +428,7 @@ const ThemeSettings = () => {
                     </button>
                 </div>
 
-                <p className={styles.fontDescription}>{useDyslexiaFont ? "Using OpenDyslexic font to improve readability" : "Using standard font"}</p>
+                <p className={styles.fontDescription}>{useDyslexiaFont ? "Designed to make reading easier" : "Standard font"}</p>
             </div>
         </div>
     );
