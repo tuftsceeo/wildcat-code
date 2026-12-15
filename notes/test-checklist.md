@@ -166,9 +166,9 @@ Play and Test output for every existing step type.
 | 7.18 | Undo, then save a new change | Redo grays out | P (sim) | |
 | 7.19 | Existing steps (Speed, Wait, Button, Color): Test and Play | Same Python as before this branch | P (sim) | Also locked by snapshot tests |
 | 7.20 | Themes: Retro, Clean, Pastel, plus high contrast and reduce motion | New screens readable; nothing clipped or overlapping | P (sim) | Screenshots reviewed |
-| 7.21 | Saved Teal step with Simplify Blues on: Run Menu step icon | Blue droplet, like the rest of the app | F (sim) | Still teal: `RunMenu.jsx` (~line 520) colors the icon from the saved value. Fix: pass it through `getDisplayColor` |
+| 7.21 | Saved Teal step with Simplify Blues on: Run Menu step icon | Blue droplet, like the rest of the app | Fixed (sim) | Was F. `RunMenu.jsx` now passes the saved color through `getDisplayColor`: teal `#40E0D0` with merges off, blue `#3C90EE` with Simplify Blues on |
 
-Full click-through 2026-12-15: 25 automated checks, all pass except 7.21; no console errors.
+Full click-through 2026-12-15: 25 automated checks, all pass except 7.21 (fixed later on `features-display-options`); no console errors.
 
 **Found while checking (not caused by this branch)**
 

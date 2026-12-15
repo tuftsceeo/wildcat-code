@@ -45,6 +45,7 @@ import {
 import DraggableStepButton from "./DraggableStepButton";
 import { speedLevel } from "../../commandPanel/dashboards/motor/utils/directionUtils";
 import { getLightOption } from "../../commandPanel/dashboards/hubLight/utils/lightColors";
+import { getDisplayColor } from "../../commandPanel/dashboards/colorSensor/utils/colorGroups";
 import { toConfigArray } from "../../../common/utils/actionSubtypes";
 
 // Debug logging toggle - set to false to reduce console noise
@@ -565,7 +566,9 @@ export const RunMenu = ({
             configuration.color
         ) {
             const colorValue =
-                COLOR_MAPPING[configuration.color] || COLOR_MAPPING.unknown;
+                COLOR_MAPPING[
+                    getDisplayColor(configuration.color, simplifyColors)
+                ] || COLOR_MAPPING.unknown;
             return {
                 name: INSTRUCTION_DISPLAY[type][subtype].name,
                 icon: React.cloneElement(
