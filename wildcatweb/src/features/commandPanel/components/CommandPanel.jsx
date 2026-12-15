@@ -259,9 +259,9 @@ export const CommandPanel = ({
     // Communicate unsaved changes status to parent
     useEffect(() => {
         if (onUnsavedChangesUpdate) {
-            onUnsavedChangesUpdate(hasUnsavedChanges);
+            onUnsavedChangesUpdate(hasUnsavedChanges, hasValidConfiguration);
         }
-    }, [hasUnsavedChanges, onUnsavedChangesUpdate]);
+    }, [hasUnsavedChanges, hasValidConfiguration, onUnsavedChangesUpdate]);
 
     // Handle external save trigger (e.g., from "Save & Continue" modal)
     useEffect(() => {

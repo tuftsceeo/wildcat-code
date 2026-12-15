@@ -10,7 +10,7 @@ import { XCircle, Cable } from "lucide-react";
 import styles from "../styles/ColorSensorDash.module.css";
 
 // Color options with their display names, values, and hex colors
-const COLOR_OPTIONS = [
+export const COLOR_OPTIONS = [
     { value: "black", label: "Black", hex: "#000000" },
     { value: "pink", label: "Pink", hex: "#D432A3" },
     { value: "purple", label: "Purple", hex: "#8A2BE2" },

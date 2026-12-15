@@ -19,6 +19,7 @@ import styles from "../styles/CodingTrack.module.css";
  * @param {Object} props.currentInstruction - Current instruction data
  * @param {boolean} props.validInMission - Whether current configuration meets mission requirements
  * @param {boolean} props.isMissionMode - Whether we're currently in a mission
+ * @param {boolean} props.canSaveCurrentStep - Unsaved edits are complete, so Next can save them
  * @returns {JSX.Element} Navigation controls
  */
 const NavigationControls = ({
@@ -29,11 +30,15 @@ const NavigationControls = ({
     currentInstruction,
     validInMission = true,
     isMissionMode = false,
+    canSaveCurrentStep = false,
 }) => {
-    // Check if current step is completed (has an instruction configured)
-    const isCurrentStepCompleted = !!(
-        currentInstruction?.type && currentInstruction?.subtype
-    );
+    // Current step counts as completed if it is saved, or if its unsaved edits
+    // are complete (the Next arrow saves them automatically)
+    const isCurrentStepCompleted =
+        !!(currentInstruction?.type && currentInstruction?.subtype) ||
+        canSaveCurrentStep;
+
+    const isLastStep = currSlotNumber >= missionSteps - 1;
 
     // missionSteps is the COUNT, so max index is missionSteps-1
     const isPrevButtonDisabled = currSlotNumber <= 0;
@@ -43,7 +48,7 @@ const NavigationControls = ({
     // 2. Current step isn't completed OR
     // 3. In mission mode and configuration doesn't meet requirements
     const isNextButtonDisabled =
-        currSlotNumber >= missionSteps - 1 ||
+        isLastStep ||
         !isCurrentStepCompleted ||
         (isMissionMode && !validInMission);
 
@@ -66,9 +71,11 @@ const NavigationControls = ({
                 disabled={isNextButtonDisabled}
                 onClick={onNext}
                 aria-label={
-                    isNextButtonDisabled
+                    isLastStep
                         ? "End"
-                        : `Next Go to Step ${currSlotNumber + 2}`
+                        : isNextButtonDisabled
+                          ? "Next (finish this step first)"
+                          : `Next Go to Step ${currSlotNumber + 2}`
                 }
             />
         </div>

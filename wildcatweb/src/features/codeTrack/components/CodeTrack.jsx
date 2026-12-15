@@ -27,6 +27,11 @@ import { CircleStop } from "lucide-react";
  * @param {Object} props - Component props
  * @param {number} props.currSlotNumber - Current slot number
  * @param {Function} props.setCurrSlotNumber - Function to update current slot
+ * @param {boolean} [props.canSaveEdits] - Unsaved edits are complete and can be auto-saved by the arrows
+ * @param {Function} [props.onNavigateToStep] - Optional navigation handler
+ *   (e.g. App's handleStepClick) used by the Previous/Next arrows so they get
+ *   the same running-state and unsaved-changes checks as the Run Menu. Falls
+ *   back to setCurrSlotNumber when not provided.
  * @param {number} props.missionSteps - Total number of mission steps
  * @param {Array} props.slotData - Array of instruction configurations
  * @param {Function} props.setPyCode - Function to update Python code
@@ -36,6 +41,8 @@ import { CircleStop } from "lucide-react";
 const CodeTrack = ({
     currSlotNumber,
     setCurrSlotNumber,
+    onNavigateToStep,
+    canSaveEdits = false,
     missionSteps,
     slotData,
     setPyCode,
@@ -69,11 +76,25 @@ const CodeTrack = ({
     const { ble, isConnected, portStates } = useBLE();
 
     /**
+     * Navigate to a target slot, routing through onNavigateToStep when provided
+     * so unsaved edits trigger the "Save edits?" modal.
+     * @param {number} targetSlot - Slot index to navigate to
+     */
+    const navigateToSlot = (targetSlot) => {
+        if (onNavigateToStep) {
+            onNavigateToStep(targetSlot);
+        } else {
+            setCurrSlotNumber(targetSlot);
+        }
+    };
+
+    /**
      * Handle navigation to previous slot
      */
     const handlePrevious = () => {
         const prevSlot = Math.max(0, currSlotNumber - 1);
-        setCurrSlotNumber(prevSlot);
+        if (prevSlot === currSlotNumber) return;
+        navigateToSlot(prevSlot);
 
         // Dispatch navigation event for mission tracking
         if (isMissionMode) {
@@ -92,7 +113,8 @@ const CodeTrack = ({
     const handleNext = () => {
         // missionSteps is the COUNT, so max index is missionSteps-1
         const nextSlot = Math.min(currSlotNumber + 1, missionSteps - 1);
-        setCurrSlotNumber(nextSlot);
+        if (nextSlot === currSlotNumber) return;
+        navigateToSlot(nextSlot);
 
         // Dispatch navigation event for mission tracking
         if (isMissionMode) {
@@ -257,6 +279,7 @@ const CodeTrack = ({
                     onPrevious={handlePrevious}
                     onNext={handleNext}
                     currentInstruction={currentInstruction}
+                    canSaveCurrentStep={canSaveEdits}
                     // Pass mission validation for button state
                     validInMission={validateCurrentInstruction().isValid}
                     isMissionMode={

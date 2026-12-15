@@ -67,6 +67,11 @@ const ReadingLevelSettings = () => {
                         }`}
                         onClick={() => handleLevelSelect(level.id)}
                         aria-pressed={readingLevel === level.id}
+                        aria-label={
+                            language === "es"
+                                ? `Nivel de lectura: ${level.name.es || level.name.en}`
+                                : `${level.name.en} reading level`
+                        }
                     >
                         <div className={styles.optionIcon}>
                             {React.createElement(level.icon, {
