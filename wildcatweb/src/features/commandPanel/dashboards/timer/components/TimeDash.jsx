@@ -7,7 +7,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useCustomization } from "../../../../../context/CustomizationContext";
-import { displayGroup } from "../../../../settings/utils/displayOptions";
+import { displayGroup, showCaptions } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/TimeDash.module.css";
 
 /** Dots show the seconds up to this many; more show as a number */
@@ -292,7 +292,7 @@ export const TimeDash = ({
 
     return (
         <div className={styles.timeGroup}>
-            <div className={styles.timeName}>WAIT FOR</div>
+            {showCaptions(displayOptions) && <div className={styles.timeName}>WAIT FOR</div>}
 
             {/* Time controls with buttons and numeric display */}
             <div className={styles.timeControlGroup}>

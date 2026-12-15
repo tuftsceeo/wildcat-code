@@ -249,7 +249,7 @@ Less is the default: angle hidden, quarter-turn dial, no "Turn the dial" / "No c
 no ✕ button. Hidden text stays in the dial's screen-reader words. Generated code is
 unchanged; the description panel follows the angle setting. Simulated hub at 1280×800: 19 of 19
 automated checks pass, plus 4 description checks, no console errors. Step 2 (Stop, Lights):
-6 of 6. Step 3 (Sense tab, auto-wait): 14 of 14.
+6 of 6. Step 3 (Sense tab, auto-wait): 14 of 14. Step 4 (Labels): 8 of 8.
 Screenshots in `notes/screenshots-display/`.
 
 | # | Step | Expected | Result | Notes |
@@ -290,6 +290,12 @@ Screenshots in `notes/screenshots-display/`.
 | 10.34 | Auto-wait on | Play: `await runloop.sleep_ms(1000)` after each action, not when the next step is a Wait; Test of an action pauses 1000 ms instead of 500 | pass | Unit tests cover the Wait rule |
 | 10.35 | On a hub: auto-wait on, Speed then Stop | Motor runs about 1 second, then stops | robot | |
 | 10.36 | Themes and dyslexia font | Sense tab and Wait dots readable | pass | Dots sample drawn (the "•••" character was a block in the dyslexia font) |
+| 10.37 | More tab > Labels | Port letter only (default) or full names; Show captions off by default | pass | Step 4. Help text points to Use Command Labels in the Steps tab, a different setting |
+| 10.38 | Default dashboards | Row headers "A", "B", "C", "D" (larger letter); screen readers hear "Motor A" | pass | |
+| 10.39 | Default middle panel | Position "A" + "¼" (no MOTOR, no TO); hub light, timer: picture only; button "C"; color "D" | pass | Values follow their own settings (angle, color names, button words, wait display) |
+| 10.40 | Middle-panel blocks | Each has a full aria-label, e.g. "Motor A to +90°", "Color sensor D: wait for blue" | pass | |
+| 10.41 | Full names + captions + names | "MOTOR A TO ¼", "HUB LIGHT RED", "PRESSED BUTTON C", "COLOR SENSOR D WAIT FOR BLUE"; Wait shows "WAIT FOR" | pass | |
+| 10.42 | Wait in the middle panel | No number with Dots (the blocks show it); "SECONDS" only with Words | pass | |
 
 ## Anything else noticed
 

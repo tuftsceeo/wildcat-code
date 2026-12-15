@@ -20,6 +20,9 @@ export const WAIT_DISPLAY_MODES = ["dots", "number", "words"];
 /** Wait step: the longest wait students can pick (seconds) */
 export const WAIT_MAX_CHOICES = [10, 60];
 
+/** Everywhere: port names as the letter ("A") or in full ("MOTOR A") */
+export const PORT_NAME_MODES = ["letter", "full"];
+
 /**
  * Allowed values for each option: an array lists the choices, "flag" means
  * true or false. The first group key is the step the option belongs to.
@@ -47,6 +50,10 @@ const SCHEMA = {
     color: {
         names: "flag", // "Current Color: Teal" and the "WAIT FOR COLOR" heading
     },
+    labels: {
+        portNames: PORT_NAME_MODES,
+        captions: "flag", // Words around the values: "WAIT FOR", "TO", "HUB LIGHT"
+    },
 };
 
 export const DEFAULT_DISPLAY_OPTIONS = {
@@ -56,6 +63,7 @@ export const DEFAULT_DISPLAY_OPTIONS = {
     time: { display: "dots", max: 10 },
     button: { words: false },
     color: { names: false },
+    labels: { portNames: "letter", captions: false },
 };
 
 const isValid = (allowed, value) => (allowed === "flag" ? typeof value === "boolean" : allowed.includes(value));
@@ -102,3 +110,23 @@ export const setDisplayOption = (options, group, key, value) => {
  * @returns {Object} That group's options
  */
 export const displayGroup = (options, group) => options?.[group] || DEFAULT_DISPLAY_OPTIONS[group];
+
+/**
+ * A port's name, as Settings > More > Labels chooses: the letter alone, or
+ * the full name. Screen-reader labels always use the full name.
+ *
+ * @param {string} fullName - e.g. "MOTOR A"
+ * @param {string} port - e.g. "A"
+ * @param {Object} options - Display options from the customization context
+ * @returns {string} "A" or "MOTOR A"
+ */
+export const portName = (fullName, port, options) =>
+    displayGroup(options, "labels").portNames === "full" ? fullName : port;
+
+/**
+ * Whether the words around the values show (Settings > More > Labels)
+ *
+ * @param {Object} options - Display options from the customization context
+ * @returns {boolean} Captions shown
+ */
+export const showCaptions = (options) => displayGroup(options, "labels").captions;

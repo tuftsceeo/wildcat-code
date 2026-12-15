@@ -7,6 +7,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Timer } from "lucide-react";
 import styles from "../../../../codeTrack/styles/CodingTrack.module.css";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
 
 /**
  * Base Ten Blocks Visualization for timer instructions
@@ -18,6 +20,11 @@ import styles from "../../../../codeTrack/styles/CodingTrack.module.css";
  * @returns {JSX.Element} Timer visualization with base ten blocks
  */
 const TimerAnimation = ({ seconds = 3, active = true }) => {
+    // Settings > Sense > Wait: with Dots, the blocks show the seconds (no
+    // number); the word "SECONDS" shows only with Words
+    const { displayOptions } = useCustomization();
+    const { display } = displayGroup(displayOptions, "time");
+    const showNumber = display !== "dots" || seconds > 10;
     // Animation state
     const [progress, setProgress] = useState(0);
     const animationRef = useRef(null);
@@ -131,7 +138,7 @@ const TimerAnimation = ({ seconds = 3, active = true }) => {
             {/* Time display */}
             <div className={styles.timerValue}>
                 <Timer className={styles.timerIcon} />
-                {seconds}
+                {showNumber && seconds}
             </div>
             
             {/* Base Ten Block Visualization */}
@@ -198,7 +205,7 @@ const TimerAnimation = ({ seconds = 3, active = true }) => {
                 </div>
             </div>
             
-            <div className={styles.timerUnit}>SECONDS</div>
+            {display === "words" && <div className={styles.timerUnit}>SECONDS</div>}
         </div>
     );
 };

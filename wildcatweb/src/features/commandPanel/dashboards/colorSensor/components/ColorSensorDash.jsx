@@ -11,6 +11,7 @@ import styles from "../styles/ColorSensorDash.module.css";
 import { useCustomization } from "../../../../../context/CustomizationContext";
 import { getDisplayColor, isMergedAway } from "../utils/colorGroups";
 import { displayGroup } from "../../../../settings/utils/displayOptions";
+import PortLabel from "../../../../settings/components/PortLabel";
 
 // Color options with their display names, values, and hex colors
 export const COLOR_OPTIONS = [
@@ -114,7 +115,12 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
 
     return (
         <div className={styles.colorSensorControl}>
-            <div className={styles.portLabel}>Color Sensor {port}</div>
+            <div className={styles.portLabel}>
+                <PortLabel
+                    kind="Color Sensor"
+                    port={port}
+                />
+            </div>
             {/* Live sensor reading */}
             {isConnected && (
                 <div className={`${styles.liveReading} ${showNames ? "" : styles.liveReadingCompact}`}>

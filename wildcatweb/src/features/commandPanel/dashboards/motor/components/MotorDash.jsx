@@ -11,6 +11,7 @@ import styles from "../styles/MotorDash.module.css";
 import { validateSpeed, sliderPositionToSpeed, speedToSliderPosition } from "../utils/motorSpeedUtils";
 import { BluetoothSearching, RefreshCwOff, Rabbit, Turtle, CircleStop, Snail, Cable } from "lucide-react";
 import DashMotorAnimation from "./DashMotorAnimation";
+import PortLabel from "../../../../settings/components/PortLabel";
 
 const FilledCircleStop = (props) => {
     return React.cloneElement(<CircleStop />, { fill: "#EB3327", ...props });
@@ -178,7 +179,11 @@ const SingleMotorDash = memo(({ port, onUpdate, configuration, isDisconnected, o
             data-initialized={isInitialized}
         >
             <div className={styles.motorHeader}>
-                <span className={styles.portLabel}>MOTOR {port}</span>
+                <PortLabel
+                    kind="Motor"
+                    port={port}
+                    className={styles.portLabel}
+                />
                 {isDisconnected && (
                     <>
                         <span className={styles.disconnectedLabel}>Disconnected</span>

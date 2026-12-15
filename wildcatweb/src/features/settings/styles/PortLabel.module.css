@@ -1,0 +1,7 @@
+/* A port letter on its own is drawn larger, so "A" reads as a label and
+   matches the letter printed on the hub */
+.letter {
+    font-size: 1.6em;
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+}

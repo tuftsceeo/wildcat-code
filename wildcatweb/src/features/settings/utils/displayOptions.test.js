@@ -70,3 +70,21 @@ describe("senseOptions", () => {
         expect(toggleSenseOption(one, "color")).toEqual({ time: true, button: false, color: true });
     });
 });
+
+describe("labels (Settings > More)", () => {
+    // eslint-disable-next-line global-require
+    const { portName, showCaptions } = require("./displayOptions");
+
+    it("defaults to port letters and no captions", () => {
+        expect(DEFAULT_DISPLAY_OPTIONS.labels).toEqual({ portNames: "letter", captions: false });
+        expect(portName("MOTOR A", "A", DEFAULT_DISPLAY_OPTIONS)).toBe("A");
+        expect(showCaptions(DEFAULT_DISPLAY_OPTIONS)).toBe(false);
+    });
+
+    it("full names and captions when turned on", () => {
+        const on = setDisplayOption(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "labels", "portNames", "full"), "labels", "captions", true);
+        expect(portName("MOTOR A", "A", on)).toBe("MOTOR A");
+        expect(showCaptions(on)).toBe(true);
+        expect(portName("MOTOR A", "A", undefined)).toBe("A");
+    });
+});

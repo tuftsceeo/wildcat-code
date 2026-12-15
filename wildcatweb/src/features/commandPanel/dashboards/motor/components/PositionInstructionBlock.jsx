@@ -9,15 +9,19 @@ import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructi
 import { PositionDial } from "./PositionDial";
 import { PositionAngle } from "./PositionAngle";
 import { useCustomization } from "../../../../../context/CustomizationContext";
+import { formatPosition } from "../utils/positionUtils";
+import { showCaptions } from "../../../../settings/utils/displayOptions";
+import PortLabel from "../../../../settings/components/PortLabel";
 import { toConfigArray } from "../../../../../common/utils/actionSubtypes";
 import styles from "../styles/PositionDash.module.css";
 
 const PositionInstructionBlock = ({ configuration }) => {
     const { displayOptions } = useCustomization();
     const angleMode = displayOptions?.position?.angle || "hidden";
+    const captions = showCaptions(displayOptions);
     const configs = toConfigArray(configuration).filter((config) => config.port && typeof config.position === "number");
     return (
-        <BaseInstructionBlock>
+        <BaseInstructionBlock label={configs.map(({ port, position }) => `Motor ${port} to ${formatPosition(position)}`).join(", ")}>
             <div className={styles.blockContainer}>
                 {configs.map(({ port, position }) => (
                     <div
@@ -31,11 +35,15 @@ const PositionInstructionBlock = ({ configuration }) => {
                             />
                         </div>
                         <div className={styles.blockLabel}>
-                            MOTOR {port}
+                            <PortLabel
+                                kind="Motor"
+                                port={port}
+                            />
                             {angleMode !== "hidden" && (
                                 <>
                                     <br />
-                                    TO <PositionAngle position={position} mode={angleMode} />
+                                    {captions && "TO "}
+                                    <PositionAngle position={position} mode={angleMode} />
                                 </>
                             )}
                         </div>

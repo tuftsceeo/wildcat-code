@@ -10,6 +10,7 @@ import { BluetoothSearching, Cable, Rabbit, Turtle, Snail } from "lucide-react";
 import DashMotorAnimation from "./DashMotorAnimation";
 import { useMotorPorts } from "./useMotorPorts";
 import { DIRECTION_LEVELS, directionSpeed, directionPictureSpeed, speedLevel } from "../utils/directionUtils";
+import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../styles/DirectionDash.module.css";
 
 const LEVEL_ICONS = { slow: Snail, medium: Turtle, fast: Rabbit };
@@ -17,7 +18,11 @@ const LEVEL_ICONS = { slow: Snail, medium: Turtle, fast: Rabbit };
 /** Header with the port name, and Dismiss for an unplugged motor */
 export const MotorRowHeader = ({ port, disconnected, onDismiss }) => (
     <div className={styles.rowHeader}>
-        <span className={styles.portLabel}>MOTOR {port}</span>
+        <PortLabel
+            kind="Motor"
+            port={port}
+            className={styles.portLabel}
+        />
         {disconnected && (
             <>
                 <span className={styles.disconnectedLabel}>Disconnected</span>

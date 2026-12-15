@@ -10,6 +10,7 @@ import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import { Disc, Cable, BluetoothSearching, BluetoothConnected } from "lucide-react";
 import { useCustomization } from "../../../../../context/CustomizationContext";
 import { displayGroup } from "../../../../settings/utils/displayOptions";
+import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../styles/ButtonDash.module.css";
 
 /**
@@ -103,7 +104,11 @@ const SingleButtonDash = memo(
             >
                 {/* Button header */}
                 <div className={styles.buttonHeader}>
-                    <span className={styles.portLabel}>BUTTON {port}</span>
+                    <PortLabel
+                        kind="Button"
+                        port={port}
+                        className={styles.portLabel}
+                    />
                     {isDisconnected && (
                         <>
                             <span className={styles.disconnectedLabel}>Disconnected</span>
