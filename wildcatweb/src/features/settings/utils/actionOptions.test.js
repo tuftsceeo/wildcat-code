@@ -54,3 +54,13 @@ describe("options whose step isn't built yet", () => {
         expect(BUILT_ACTION_OPTIONS).toContain("speed");
     });
 });
+
+describe("Motor position (#38)", () => {
+    test("is built and can be turned on", () => {
+        expect(BUILT_ACTION_OPTIONS).toContain("position");
+        expect(toggleActionOption(DEFAULT_ACTION_OPTIONS, "position", BUILT_ACTION_OPTIONS).position).toBe(true);
+    });
+    test("stays off by default until tested on a hub", () => {
+        expect(DEFAULT_ACTION_OPTIONS.position).toBe(false);
+    });
+});

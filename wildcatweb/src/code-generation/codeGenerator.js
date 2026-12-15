@@ -9,8 +9,9 @@ import {
     getMotorDescription,
 } from "../features/commandPanel/dashboards/motor/utils/motorSpeedUtils";
 import { getColorGroup } from "../features/commandPanel/dashboards/colorSensor/utils/colorGroups";
-import { toConfigArray } from "../common/utils/actionSubtypes";
+import { toConfigArray, isMotorAction } from "../common/utils/actionSubtypes";
 import { directionRunSpeed } from "../features/commandPanel/dashboards/motor/utils/directionUtils";
+import { POSITION_SPEED, toSpikePosition } from "../features/commandPanel/dashboards/motor/utils/positionUtils";
 
 // Constants for device types - match values in BLEContext.js
 const DEVICE_TYPES = {
@@ -188,6 +189,96 @@ const motorStopLines = (slot, portStates, indent) =>
     });
 
 /**
+ * Turn motors to angles from their 0 mark by the shortest path, all at the
+ * same time, and wait until every one has arrived.
+ *
+ * @param {Array<{port: string, position: number|string}>} moves - Motors and angles (a string is a Python name)
+ * @param {string} indent - Indentation
+ * @returns {string[]} Lines of Python
+ */
+const moveToPositionLines = (moves, indent) => {
+    const call = ({ port, position }) =>
+        `motor.run_to_absolute_position(port.${port}, ${position}, ${POSITION_SPEED}, direction=motor.SHORTEST_PATH)`;
+    if (moves.length === 1) {
+        return [`${indent}await ${call(moves[0])}`];
+    }
+    return [
+        ...moves.map((move) => `${indent}move_${move.port} = ${call(move)}`),
+        ...moves.map((move) => `${indent}await move_${move.port}`),
+    ];
+};
+
+/** Position step (#38): turn each chosen motor to its angle */
+const positionLines = (slot, portStates, indent) => {
+    const lines = [];
+    const moves = [];
+    toConfigArray(slot.configuration).forEach((config) => {
+        if (!config.port || typeof config.position !== "number") return;
+        if (!isDeviceConnected(portStates, config.port, DEVICE_TYPES.MOTOR)) {
+            lines.push(...disconnectedLines(indent, `Motor ${config.port}`, "motor"));
+            return;
+        }
+        moves.push({ port: config.port, position: toSpikePosition(config.position) });
+    });
+    return moves.length > 0 ? [...lines, ...moveToPositionLines(moves, indent)] : lines;
+};
+
+/**
+ * Connected motors that the program's motor steps use, in port order
+ *
+ * @param {Array} slots - All steps
+ * @param {Object} portStates - Port connection states
+ * @returns {string[]} Port letters
+ */
+const programMotorPorts = (slots, portStates) => {
+    const ports = new Set();
+    slots.forEach((slot) => {
+        if (!slot || !isMotorAction(slot.type, slot.subtype)) return;
+        toConfigArray(slot.configuration).forEach((config) => {
+            if (config.port && isDeviceConnected(portStates, config.port, DEVICE_TYPES.MOTOR)) {
+                ports.add(config.port);
+            }
+        });
+    });
+    return [...ports].sort();
+};
+
+/**
+ * End of run (Steps settings): lines at the start and end of the program.
+ * "stay" adds nothing; "start" remembers where each motor started and turns
+ * it back there; "zero" turns each motor to its 0 mark.
+ *
+ * @param {string} endOfRun - "stay", "start" or "zero"
+ * @param {string[]} ports - Motor ports the program uses
+ * @param {string} indent - Indentation
+ * @returns {{before: string[], after: string[]}} Lines of Python
+ */
+const endOfRunLines = (endOfRun, ports, indent) => {
+    if (ports.length === 0 || (endOfRun !== "start" && endOfRun !== "zero")) {
+        return { before: [], after: [] };
+    }
+    if (endOfRun === "start") {
+        return {
+            before: [
+                `${indent}# Remember where the motors start`,
+                ...ports.map((port) => `${indent}start_${port} = motor.absolute_position(port.${port})`),
+            ],
+            after: [
+                `${indent}# End of run: motors go back to where they started`,
+                ...moveToPositionLines(ports.map((port) => ({ port, position: `start_${port}` })), indent),
+            ],
+        };
+    }
+    return {
+        before: [],
+        after: [
+            `${indent}# End of run: motors go back to 0`,
+            ...moveToPositionLines(ports.map((port) => ({ port, position: 0 })), indent),
+        ],
+    };
+};
+
+/**
  * Hub light step: light the hub button in a color, or turn it off.
  * SPIKE 3's light module has only color(), so Off sets the light to BLACK.
  */
@@ -297,6 +388,9 @@ const slotToLines = (slot, portStates = {}, options = {}) => {
     if (slot.type === "action" && slot.subtype === "motorStop") {
         return motorStopLines(slot, portStates, indent);
     }
+    if (slot.type === "action" && slot.subtype === "position") {
+        return positionLines(slot, portStates, indent);
+    }
     if (slot.type === "action" && slot.subtype === "lights") {
         return lightLines(slot, indent);
     }
@@ -322,6 +416,8 @@ const slotToLines = (slot, portStates = {}, options = {}) => {
  */
 const generatePythonCode = (slots, portStates = {}, options = {}) => {
     const code = [...getImportLines(slots), "", "async def main():"];
+    const endOfRun = endOfRunLines(options.endOfRun, programMotorPorts(slots, portStates), INDENT);
+    code.push(...endOfRun.before);
 
     slots.forEach((slot, index) => {
         const slotCode = slotToLines(slot, portStates, { ...options, test: false });
@@ -331,6 +427,8 @@ const generatePythonCode = (slots, portStates = {}, options = {}) => {
             code.push(...slotCode);
         }
     });
+
+    code.push(...endOfRun.after);
 
     code.push("");
     code.push("runloop.run(main())");

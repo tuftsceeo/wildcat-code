@@ -12,7 +12,7 @@ export const ACTION_OPTION_KEYS = ["speed", "cw", "ccw", "stop", "position", "li
  * Options whose step type is built. The others show in the Actions tab as
  * "coming soon" and can't be turned on. Later branches add to this list.
  */
-export const BUILT_ACTION_OPTIONS = ["speed", "cw", "ccw", "stop", "lights"];
+export const BUILT_ACTION_OPTIONS = ["speed", "cw", "ccw", "stop", "position", "lights"];
 
 /**
  * Default: Speed only (today's behavior). Switches to Motor position once

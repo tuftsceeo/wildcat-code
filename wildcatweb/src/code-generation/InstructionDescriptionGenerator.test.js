@@ -55,3 +55,17 @@ describe("color words in Spanish and Unknown", () => {
         expect(generateDescription(sensor("teal"), "en", "intermediate", 1)).toBe("Wait until Color Sensor D sees teal.");
     });
 });
+
+describe("Motor position descriptions (#38)", () => {
+    const step = (configuration) => ({ type: "action", subtype: "position", configuration });
+    test("one motor", () => {
+        expect(generateDescription(step([{ port: "A", position: 90 }]), "en", "intermediate", 1)).toBe("Motor A turns to the +90° mark.");
+        expect(generateDescription(step([{ port: "A", position: 0 }]), "en", "beginner", 1)).toBe("Motor A turns to 0°");
+        expect(generateDescription(step([{ port: "A", position: -45 }]), "es", "intermediate", 1)).toBe("Motor A gira a la marca −45°.");
+    });
+    test("two motors", () => {
+        expect(generateDescription(step([{ port: "A", position: 90 }, { port: "B", position: 180 }]), "en", "intermediate", 1)).toBe(
+            "Motor A turns to the +90° mark. Motor B turns to the +180° mark.",
+        );
+    });
+});

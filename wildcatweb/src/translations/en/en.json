@@ -68,6 +68,7 @@
             "templates": {
                 "motor_action": "{port} {direction} {speed}",
                 "motor_stop": "{port} stops",
+                "motor_position": "{port} position {mark}",
                 "wait_action": "Wait {seconds}",
                 "button_action": "Wait {port} {condition}",
                 "color_action": "Wait {port} {color}",
@@ -83,6 +84,7 @@
             "templates": {
                 "motor_action": "{port} turns {direction} {speed}",
                 "motor_stop": "{port} stops",
+                "motor_position": "{port} turns to {mark}",
                 "wait_action": "Wait {seconds} seconds",
                 "button_action": "{port} wait {condition}",
                 "color_action": "{port} wait for {color}",
@@ -98,6 +100,7 @@
             "templates": {
                 "motor_action": "{port} turns {direction} at {speed} speed.",
                 "motor_stop": "{port} stops turning.",
+                "motor_position": "{port} turns to the {mark} mark.",
                 "wait_action": "Robot waits {seconds} seconds.",
                 "button_action": "Wait until {port} is {condition}.",
                 "color_action": "Wait until {port} sees {color}.",
@@ -113,6 +116,7 @@
             "templates": {
                 "motor_action": "{port} rotates {direction} at {speed} speed.",
                 "motor_stop": "{port} stops rotating.",
+                "motor_position": "{port} rotates to the {mark} mark.",
                 "wait_action": "The robot waits for {seconds} seconds.",
                 "button_action": "The robot waits until {port} is {condition}.",
                 "color_action": "The robot waits until {port} sees {color}.",
@@ -128,6 +132,7 @@
             "templates": {
                 "motor_action": "{port} rotates {direction} at {speed} speed.",
                 "motor_stop": "{port} stops rotating.",
+                "motor_position": "{port} rotates to the {mark} position, measured from its 0 mark.",
                 "wait_action": "The robot waits for {seconds} seconds.",
                 "button_action": "The robot pauses execution until the button on {port} is {condition}.",
                 "color_action": "The robot pauses execution until the color sensor on {port} detects {color}.",

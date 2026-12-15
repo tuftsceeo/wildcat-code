@@ -151,3 +151,79 @@ describe("Hub light step (#37)", () => {
         expect(generatePythonCode(slots, portStates)).toContain("from hub import port, sound");
     });
 });
+
+describe("Motor position step (#38)", () => {
+    const one = { type: "action", subtype: "position", configuration: [{ port: "A", position: 90 }] };
+    const two = { type: "action", subtype: "position", configuration: [{ port: "A", position: 180 }, { port: "B", position: -45 }] };
+
+    test("one motor turns to its angle and the step waits", () => {
+        const code = generateSlotCode(one, portStates);
+        expect(code).toContain("    await motor.run_to_absolute_position(port.A, 90, 660, direction=motor.SHORTEST_PATH)");
+    });
+
+    test("two motors move together; the step waits for both", () => {
+        const code = generatePythonCode([two], portStates);
+        expect(code).toContain(
+            [
+                "    move_A = motor.run_to_absolute_position(port.A, -180, 660, direction=motor.SHORTEST_PATH)",
+                "    move_B = motor.run_to_absolute_position(port.B, -45, 660, direction=motor.SHORTEST_PATH)",
+                "    await move_A",
+                "    await move_B",
+            ].join("\n"),
+        );
+    });
+
+    test("an unplugged motor is skipped", () => {
+        const code = generateSlotCode({ type: "action", subtype: "position", configuration: [{ port: "E", position: 45 }] }, portStates);
+        expect(code).toContain("# Motor E is disconnected or not detected");
+        expect(code).not.toContain("run_to_absolute_position");
+    });
+});
+
+describe("End of run", () => {
+    const program = [
+        { type: "action", subtype: "motor", configuration: [{ port: "B", speed: 500 }] },
+        { type: "action", subtype: "position", configuration: [{ port: "A", position: 90 }] },
+        { type: "action", subtype: "lights", configuration: { color: "red" } },
+    ];
+
+    test("Stay (default) adds nothing", () => {
+        expect(generatePythonCode(program, portStates)).toBe(generatePythonCode(program, portStates, { endOfRun: "stay" }));
+        expect(generatePythonCode(program, portStates)).not.toContain("End of run");
+    });
+
+    test("Back to 0 turns every motor the program uses to 0 at the end", () => {
+        const code = generatePythonCode(program, portStates, { endOfRun: "zero" });
+        expect(code).toContain(
+            [
+                "    # End of run: motors go back to 0",
+                "    move_A = motor.run_to_absolute_position(port.A, 0, 660, direction=motor.SHORTEST_PATH)",
+                "    move_B = motor.run_to_absolute_position(port.B, 0, 660, direction=motor.SHORTEST_PATH)",
+                "    await move_A",
+                "    await move_B",
+                "",
+                "runloop.run(main())",
+            ].join("\n"),
+        );
+    });
+
+    test("Back to start remembers where each motor started", () => {
+        const code = generatePythonCode(program, portStates, { endOfRun: "start" });
+        expect(code).toContain(
+            [
+                "async def main():",
+                "    # Remember where the motors start",
+                "    start_A = motor.absolute_position(port.A)",
+                "    start_B = motor.absolute_position(port.B)",
+                "    # ORBITSlot_1",
+            ].join("\n"),
+        );
+        expect(code).toContain("    move_A = motor.run_to_absolute_position(port.A, start_A, 660, direction=motor.SHORTEST_PATH)");
+    });
+
+    test("No motors, nothing added; Test never adds it", () => {
+        const lightsOnly = [{ type: "action", subtype: "lights", configuration: { color: "red" } }];
+        expect(generatePythonCode(lightsOnly, portStates, { endOfRun: "zero" })).not.toContain("End of run");
+        expect(generateSlotCode(program[1], portStates, { endOfRun: "zero" })).not.toContain("End of run");
+    });
+});

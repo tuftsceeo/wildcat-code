@@ -431,3 +431,82 @@ body.high-contrast .toggleSlider:before {
         transform: translateX(0);
     }
 }
+/* When the Program Ends (End of run board): one card per choice */
+.endOfRunGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+}
+
+.endOfRunChoice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2);
+    border: var(--border-width-standard) solid var(--panel-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--panel-bg);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    cursor: pointer;
+}
+
+/* The real radio stays for keyboards and screen readers, drawn as the ring */
+.endOfRunInput {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.endOfRunChoice:focus-within {
+    outline: var(--border-width-standard) solid var(--color-text);
+    outline-offset: 2px;
+}
+
+.endOfRunTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+}
+
+.endOfRunName {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+}
+
+.endOfRunRing {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: 3px solid var(--color-gray-medium);
+}
+
+.endOfRunDot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--color-transparent);
+}
+
+.endOfRunSelected .endOfRunRing {
+    border-color: var(--button-selected-border);
+}
+
+.endOfRunSelected .endOfRunDot {
+    background-color: var(--button-selected-border);
+}
+
+.endOfRunHint {
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-bold);
+    text-align: left;
+}

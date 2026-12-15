@@ -21,6 +21,7 @@ import {
     MousePointer, // For select action
     Lightbulb, // For the hub light
     LightbulbOff, // For the hub light turned off
+    Crosshair, // For motor position
 } from "lucide-react";
 
 // Color mapping for color sensor icons
@@ -197,6 +198,10 @@ export function getIconForConcept(concept, props = {}) {
         case "waits":
             return <Timer {...props} />;
 
+        // Motor position
+        case "position":
+            return <Crosshair {...props} />;
+
         // Hub light icons
         case "light":
         case "luz":
@@ -316,6 +321,8 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         // "off" the off icon alone says it
         else if ((lowerWord === "light" || lowerWord === "luz") && !/^(blue|off|apagada)/i.test(words[index + 1] || "")) iconType = "light";
         else if (lowerWord === "off" || lowerWord === "apagada" || lowerWord === "apaga") iconType = "off";
+        // Motor position words
+        else if (["position", "posición", "mark", "marca"].includes(lowerWord)) iconType = "position";
         // Selection words
         else if (lowerWord === "select" || lowerWord === "seleccionar") iconType = "select";
         // Choice words
@@ -323,7 +330,7 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         // Port letters
         else if (/^[A-F]$/.test(cleanWord)) iconType = cleanWord;
         // Check if this is a number (for seconds in wait instructions)
-        else if (/^\d+$/.test(cleanWord)) {
+        else if (/^[+\u2212-]?\d+°?$/.test(cleanWord)) {
             iconType = "number";
             numberValue = cleanWord;
         }

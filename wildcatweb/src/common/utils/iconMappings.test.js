@@ -36,3 +36,10 @@ describe("seeing nothing", () => {
         expect(icons("Esperar hasta que Sensor de Color D no vea nada.")).toEqual(["wait", "D", "unknown"]);
     });
 });
+
+describe("position icons", () => {
+    test("angle shows as a number and the mark as a crosshair", () => {
+        expect(icons("Motor A turns to the +90° mark.")).toEqual(["A", "number", "position"]);
+        expect(icons("Motor A posición −45°")).toEqual(["A", "position", "number"]);
+    });
+});

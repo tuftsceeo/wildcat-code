@@ -27,6 +27,7 @@ import {
     RotateCcw,
     Lightbulb,
     LightbulbOff,
+    Crosshair,
     ArchiveRestore,
     ArchiveX,
     Timer,
@@ -101,6 +102,10 @@ const INSTRUCTION_DISPLAY = {
         motorStop: {
             name: "Stop",
             icon: <CircleStop className={styles.commandIcon} />,
+        },
+        position: {
+            name: "Position",
+            icon: <Crosshair className={styles.commandIcon} />,
         },
         lights: {
             name: "Lights",
@@ -181,6 +186,7 @@ export const RunMenu = ({
         setStepCount,
         MAX_STEPS,
         simplifyColors,
+        endOfRun,
     } = useCustomization();
 
     // Get mission context
@@ -210,6 +216,7 @@ export const RunMenu = ({
 
             const code = generatePythonCode(slotData, portStates, {
                 simplifyColors,
+                endOfRun,
             });
 
             if (DEBUG_RUN_MENU) {
@@ -264,6 +271,7 @@ export const RunMenu = ({
         slotData,
         portStates,
         simplifyColors,
+        endOfRun,
         ble,
         isMissionMode,
         currentMission,

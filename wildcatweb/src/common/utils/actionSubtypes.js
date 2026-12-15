@@ -5,10 +5,10 @@
  */
 
 /** Action subtypes whose configuration lists motor ports */
-export const MOTOR_ACTION_SUBTYPES = ["motor", "cw", "ccw", "motorStop"];
+export const MOTOR_ACTION_SUBTYPES = ["motor", "cw", "ccw", "motorStop", "position"];
 
 /**
- * Whether a step drives motors (Speed, Clockwise, Counterclockwise, Stop)
+ * Whether a step drives motors (Speed, Clockwise, Counterclockwise, Stop, Position)
  *
  * @param {string} type - Step type
  * @param {string} subtype - Step subtype

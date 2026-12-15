@@ -6,6 +6,7 @@
 
 import { getSpeedDescription } from "../features/commandPanel/dashboards/motor/utils/motorSpeedUtils";
 import { speedLevel } from "../features/commandPanel/dashboards/motor/utils/directionUtils";
+import { formatPosition } from "../features/commandPanel/dashboards/motor/utils/positionUtils";
 import { getTranslatedText, getUIText } from "../translations/loader";
 import { isMotorAction, toConfigArray } from "../common/utils/actionSubtypes";
 
@@ -15,10 +16,11 @@ import { isMotorAction, toConfigArray } from "../common/utils/actionSubtypes";
  *
  * @param {Object} config - One motor's configuration
  * @param {string} subtype - Step subtype
- * @returns {{stop: boolean, direction?: string, level?: string}} Motion
+ * @returns {{stop: boolean, direction?: string, level?: string, mark?: string}} Motion
  */
 const describeMotion = (config, subtype) => {
     if (subtype === "motorStop") return { stop: true };
+    if (subtype === "position") return { stop: false, mark: formatPosition(config.position) };
     if (subtype === "cw" || subtype === "ccw") {
         const level = speedLevel(config.speed);
         if (!level) return { stop: true };
@@ -33,7 +35,10 @@ const describeMotion = (config, subtype) => {
 /** The configurations a motor step describes (Stop steps list only stopped motors) */
 const motorConfigs = (instruction) =>
     toConfigArray(instruction.configuration).filter(
-        (config) => config.port && (instruction.subtype !== "motorStop" || config.stop),
+        (config) =>
+            config.port &&
+            (instruction.subtype !== "motorStop" || config.stop) &&
+            (instruction.subtype !== "position" || typeof config.position === "number"),
     );
 
 /**
@@ -50,7 +55,7 @@ export const generateDescription = (instruction, language = "en", complexityLeve
         return "Empty slot";
     }
 
-    // Motor steps: Speed, Clockwise, Counterclockwise, Stop
+    // Motor steps: Speed, Clockwise, Counterclockwise, Stop, Position
     if (isMotorAction(instruction.type, instruction.subtype)) {
         const configs = motorConfigs(instruction);
         if (configs.length > 1) {
@@ -163,11 +168,13 @@ function generateSingleDescription(config, subtype, language, complexityLevel, s
     }
 
     // Get motor action text from the appropriate template
-    let translatedText = getTranslatedText("motor_action", language, complexityLevel, {
-        port: portText,
-        direction: motion.direction,
-        speed: motion.level,
-    });
+    let translatedText = motion.mark
+        ? getTranslatedText("motor_position", language, complexityLevel, { port: portText, mark: motion.mark })
+        : getTranslatedText("motor_action", language, complexityLevel, {
+              port: portText,
+              direction: motion.direction,
+              speed: motion.level,
+          });
 
     // For text_only and advanced levels, adjust for first slot if needed
     if ((complexityLevel === "text_only" || complexityLevel === "advanced") && slotNumber === 0) {
@@ -204,6 +211,8 @@ function generateMultiMotorDescription(configs, subtype, language, complexityLev
         if (motion.stop) {
             // Get base stop text without connector words
             description = getTranslatedText("motor_stop", language, complexityLevel, { port: portText });
+        } else if (motion.mark) {
+            description = getTranslatedText("motor_position", language, complexityLevel, { port: portText, mark: motion.mark });
         } else {
             // Get base action text without connector words
             description = getTranslatedText("motor_action", language, complexityLevel, {

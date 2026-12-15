@@ -214,6 +214,34 @@ the 4 misses are script expectations, see 8.18 and 8.19). Screenshots in
 | 8.25 | Color step set to Unknown | "Wait until Color Sensor D sees nothing." / "...no vea nada."; middle panel "WAIT TO SEE NOTHING"; "?" dot | P (sim) | Was "detects unknown". Color steps now say "sees" (es "vea") at every level but advanced, which keeps "detects". The picker's "Unknown" label is unchanged |
 | 8.26 | Spanish "Esperar" at the icon reading level | Timer icon, like English "Wait" | P (sim) | |
 
+## 9. Settings-driven features: branch `features-position-endofrun` (2026-12-15)
+
+Motor position (#38) and End of run. Defaults chosen: medium speed (660), shortest path,
+motors in one step move together and the step waits for all of them. Simulated hub at
+1280×800: 28 of 29 automated checks pass, no console errors (9.6 below; the miss was the
+script pressing TEST before saving). Screenshots in `notes/screenshots-branch3/`.
+
+| # | Step | Expected | Result | Notes |
+|---|---|---|---|---|
+| 9.1 | Settings > Actions | Motor Position can be turned on; no "Coming soon" left | P (sim) | Still off by default until tested on a hub |
+| 9.2 | New Position step | One dial per motor, gray, "Turn the dial"; Next hidden until a motor is set | P (sim) | Untouched dials wiggle twice |
+| 9.3 | Turn a dial with the arrow keys or by dragging | Snaps to 45°; green arc and "+90°" for clockwise, yellow and "−90°" for counterclockwise; Home goes to 0 | P (sim) | Screen reader hears "90 degrees clockwise". Keyboard focus brightens the track and ticks (no blue ring, to match the board) |
+| 9.4 | ✕ next to a set motor | Leaves that motor out of the step | P (sim) | |
+| 9.5 | Second Position step | Each dial starts where the earlier step left it; setting the same angle shows "No change" | P (sim) | |
+| 9.6 | Test and Play code | `await motor.run_to_absolute_position(port.A, 90, 660, direction=motor.SHORTEST_PATH)`; two motors start together, then `await` each | P (code) | +180 is sent as -180 (same spot) |
+| 9.7 | Saved step | Middle panel shows each dial "MOTOR A TO +90°"; Run Menu "Position" with a crosshair | P (sim) | |
+| 9.8 | Descriptions | "Motor A turns to the +90° mark." / "Motor A gira a la marca +90°."; icon level shows the crosshair and angle | P (sim) | |
+| 9.9 | Settings > Steps > When the Program Ends | Three choices, Stay selected; kept after reload; arrow keys move between them | P (sim) | |
+| 9.10 | Play with "Go Back to Where They Started" | Program remembers `motor.absolute_position` for each motor it uses and turns back at the end | P (code) | Test never adds it |
+| 9.11 | Play with "Go Back to 0" | Every motor the program uses turns to 0 at the end | P (code) | Programs with no motors add nothing |
+| 9.12 | Themes, high contrast, dyslexia font, reduce motion | Dials readable; same size with dyslexia font; no wiggle or turning animation with reduce motion | P (sim) | |
+| 9.17 | Screen sizes 1024×768, 1366×768, 1440×900, 1920×1080, 2560×1440, 768×1024 | Dials scale with the screen (95 to 219 px), stay inside the dashboard, no overlap; End of run cards fit | P (sim) | Fixed: dial was a fixed 132 px and labels wrapped at 1920+. Portrait scrolls, as it already did with a Speed step. Sheets 4 and 5 |
+| 9.18 | Python checked against the SPIKE 3 docs | `run_to_absolute_position(port, position, velocity, *, direction=...)` returns an awaitable; `motor.SHORTEST_PATH` is a direction constant; `motor.absolute_position(port)` returns -180 to 179 | P (docs) | Starting both moves and then awaiting each is not shown in the docs: 9.14 checks it |
+| 9.13 | On a hub: Position step | Motor stops at the chosen mark, by the shortest way | robot | |
+| 9.14 | On a hub: two motors in one step | Both move at the same time; next step starts after both arrive | robot | Relies on starting both moves, then awaiting each |
+| 9.15 | On a hub: +180° | Motor goes to the spot opposite 0 | robot | |
+| 9.16 | On a hub: each End of run choice | Stay does nothing; Start returns to the start; 0 returns to the 0 mark | robot | Checks `motor.absolute_position` |
+
 ## Anything else noticed
 
 - Test of a color step adds beeps before and after the wait; Play does not. Probably intended (signals the test started and finished).

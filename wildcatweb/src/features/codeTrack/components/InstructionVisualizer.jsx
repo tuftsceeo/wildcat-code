@@ -11,6 +11,7 @@ import MotorInstructionBlock from "../../commandPanel/dashboards/motor/component
 import TimerInstructionBlock from "../../commandPanel/dashboards/timer/components/TimerInstructionBlock";
 import ButtonInstructionBlock from "../../commandPanel/dashboards/button/components/ButtonInstructionBlock";
 import ColorSensorInstructionBlock from "../../commandPanel/dashboards/colorSensor/components/ColorSensorInstructionBlock";
+import PositionInstructionBlock from "../../commandPanel/dashboards/motor/components/PositionInstructionBlock";
 import HubLightInstructionBlock from "../../commandPanel/dashboards/hubLight/components/HubLightInstructionBlock";
 import { directionPictureSpeed } from "../../commandPanel/dashboards/motor/utils/directionUtils";
 import { toConfigArray } from "../../../common/utils/actionSubtypes";
@@ -51,6 +52,10 @@ const InstructionVisualizer = ({ instruction }) => {
             .filter((config) => config.stop)
             .map((config) => ({ port: config.port, speed: 0 }));
         return <MotorInstructionBlock configuration={configs} />;
+    }
+
+    if (instruction.type === "action" && instruction.subtype === "position") {
+        return <PositionInstructionBlock configuration={instruction.configuration} />;
     }
 
     if (instruction.type === "action" && instruction.subtype === "lights") {
