@@ -360,6 +360,25 @@
     border-top-color: var(--color-secondary-main);
 }
 
+/* Portrait: the panels stack and the Code Track takes its content's height,
+   so the absolutely placed TEST button and step arrows would sit over the
+   step. Reserve a band above and below the step for the arrows, and put TEST
+   back in the normal flow under the step. */
+@media (orientation: portrait) {
+    .slotDisplay {
+        /* Arrow (40px, see .navButton) plus its offset and a gap on each side */
+        padding-top: calc(40px + var(--spacing-4) * 2);
+        padding-bottom: calc(40px + var(--spacing-4) * 2);
+    }
+
+    .testButton {
+        position: static;
+        flex-shrink: 0;
+        margin-top: var(--spacing-4);
+        margin-bottom: 0;
+    }
+}
+
 /* Instruction block styles */
 .instructionBlock {
     display: flex;
