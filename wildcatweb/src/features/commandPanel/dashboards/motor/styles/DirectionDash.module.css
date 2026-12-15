@@ -158,8 +158,8 @@
 }
 
 .stopBar.active {
-    background-color: var(--color-error-main);
-    color: var(--color-on-error, var(--color-background));
+    background-color: var(--color-stop-sign);
+    color: var(--color-on-stop-sign);
     outline: none;
     box-shadow: var(--glow-error);
 }

@@ -666,7 +666,9 @@
 }
 
 .stopIcon {
-    color: var(--color-error-main);
+    color: var(--color-stop-sign);
+    fill: var(--color-stop-sign);
+    stroke: var(--color-on-stop-sign);
     margin-bottom: var(--spacing-4);
 }
 

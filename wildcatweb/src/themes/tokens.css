@@ -101,6 +101,12 @@
     --letter-spacing-wider: 0.05em;
     --letter-spacing-widest: 0.1em;
 
+    /* Stop sign: real-world red with white text. Fixed on purpose: the same in
+       every theme and contrast mode, like the LEGO colors. 5.9:1 contrast. */
+    --color-stop-sign-rgb: 200, 16, 46;
+    --color-stop-sign: rgb(var(--color-stop-sign-rgb));
+    --color-on-stop-sign: #ffffff;
+
     /* Animation and Transition - Enhanced for game-like feel */
     --transition-duration-fast: 150ms;
     --transition-duration-normal: 250ms;
@@ -113,6 +119,10 @@
     --transition-color: var(--transition-duration-slow) ease;
     --transition-position: var(--transition-duration-normal)
         cubic-bezier(0.4, 0, 0.2, 1);
+    /* Used by about 100 component rules; it was never defined, so those
+       transitions did not run. */
+    --transition-normal: var(--transition-duration-normal)
+        var(--transition-easing-standard);
 
     /* Easing Functions */
     --transition-easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
@@ -1661,6 +1671,7 @@ body[data-reduce-motion="true"] {
     --transition-bounce: 0ms;
     --transition-spring: 0ms;
     --transition-pulse: 0ms;
+    --transition-normal: 0ms;
 }
 
 body[data-reduce-sound="true"] {

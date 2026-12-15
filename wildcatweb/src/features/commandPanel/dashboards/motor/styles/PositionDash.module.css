@@ -140,6 +140,12 @@
     stroke-width: 6;
 }
 
+/* High contrast turns the track full white. Keep it thin so the colored arc,
+   the part that shows the chosen turn, stays the strongest mark. */
+:global(body.high-contrast) .track {
+    stroke-width: 2;
+}
+
 .arc {
     fill: none;
     stroke: var(--dial-tone);

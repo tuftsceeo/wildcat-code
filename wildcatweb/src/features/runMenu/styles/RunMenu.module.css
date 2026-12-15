@@ -570,8 +570,8 @@
     width: calc(var(--font-size-lg) * 1.5);
     height: calc(var(--font-size-lg) * 1.5);
     flex-shrink: 0;
-    stroke: var(--color-background); /* White outline/stroke */
-    fill: var(--color-error-main); /* Red fill - matches stop step button */
+    stroke: var(--color-on-stop-sign);
+    fill: var(--color-stop-sign); /* Stop sign red in every theme */
     stroke-width: 2;
 }
 

@@ -332,7 +332,9 @@
 }
 
 .stopIcon {
-    color: var(--color-error-main);
+    color: var(--color-stop-sign);
+    fill: var(--color-stop-sign);
+    stroke: var(--color-on-stop-sign);
     animation: pulse 2s infinite;
     flex: 0.25;
     align-content: flex-end;

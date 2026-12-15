@@ -20,11 +20,10 @@ import { displayGroup } from "../../../../settings/utils/displayOptions";
  * @returns {JSX.Element} Timer visualization with base ten blocks
  */
 const TimerAnimation = ({ seconds = 3, active = true }) => {
-    // Settings > Sense > Wait: with Dots, the blocks show the seconds (no
-    // number); the word "SECONDS" shows only with Words
+    // Settings > Sense > Wait: the number always shows (with Dots too); the
+    // word "SECONDS" shows only with Words
     const { displayOptions } = useCustomization();
     const { display } = displayGroup(displayOptions, "time");
-    const showNumber = display !== "dots" || seconds > 10;
     // Animation state
     const [progress, setProgress] = useState(0);
     const animationRef = useRef(null);
@@ -138,7 +137,7 @@ const TimerAnimation = ({ seconds = 3, active = true }) => {
             {/* Time display */}
             <div className={styles.timerValue}>
                 <Timer className={styles.timerIcon} />
-                {showNumber && seconds}
+                {seconds}
             </div>
             
             {/* Base Ten Block Visualization */}

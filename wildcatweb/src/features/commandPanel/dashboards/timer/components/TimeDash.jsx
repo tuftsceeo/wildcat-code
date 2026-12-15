@@ -308,21 +308,33 @@ export const TimeDash = ({
 
                     <div
                         className={`${styles.timeInput} ${showDots ? styles.timeDots : ""}`}
+                        style={
+                            showDots
+                                ? { gridTemplateColumns: `repeat(${Math.min(seconds, 5)}, var(--spacing-4))` }
+                                : undefined
+                        }
                         role="spinbutton"
                         aria-valuenow={seconds}
                         aria-valuemin={1}
                         aria-valuemax={Math.max(maxSeconds, seconds)}
                         aria-valuetext={`${seconds} ${seconds === 1 ? "second" : "seconds"}`}
                     >
-                        {showDots
-                            ? Array.from({ length: seconds }).map((_, index) => (
-                                  <span
-                                      key={index}
-                                      className={styles.timeDot}
-                                      aria-hidden="true"
-                                  />
-                              ))
-                            : seconds}
+                        {showDots ? (
+                            <>
+                                {Array.from({ length: seconds }).map((_, index) => (
+                                    <span
+                                        key={index}
+                                        className={styles.timeDot}
+                                        aria-hidden="true"
+                                    />
+                                ))}
+                                {/* The number stays with the dots: it builds
+                                    number recognition and helps the adult */}
+                                <span className={styles.timeDotsNumber}>{seconds}</span>
+                            </>
+                        ) : (
+                            seconds
+                        )}
                     </div>
 
                     <button

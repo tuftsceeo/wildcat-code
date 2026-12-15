@@ -52,7 +52,7 @@ export const STEP_DISPLAY_CONTROLS = {
             key: "display",
             legend: "Show the seconds as",
             choices: [
-                { value: "dots", label: "Dots", sample: <SampleDots /> },
+                { value: "dots", label: "Dots", sample: <><SampleDots /> 3</> },
                 { value: "number", label: "Number", sample: "3" },
                 { value: "words", label: "Words", sample: "3 seconds" },
             ],

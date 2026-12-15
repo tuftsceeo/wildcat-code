@@ -53,8 +53,10 @@ const DEBUG_RUN_MENU = false;
 
 const FilledCircleStop = (props) => {
     return React.cloneElement(<CircleStop />, {
-        fill: "#EB3327",
-        stroke: "white",
+        style: {
+            fill: "var(--color-stop-sign)",
+            stroke: "var(--color-on-stop-sign)",
+        },
         ...props,
     });
 };
