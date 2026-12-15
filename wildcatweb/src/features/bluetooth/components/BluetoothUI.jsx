@@ -13,7 +13,7 @@ import questionMark from "../../../assets/images/question-mark.svg";
 import HelpDialog from "../../../common/components/HelpDialog";
 import { useBLE } from "../../bluetooth/context/BLEContext";
 import BluetoothConnectionOverlay from "./BluetoothConnectionOverlay";
-import { isSimulationRequested } from "../ble_resources/simulated_ble";
+import { setSimulationInUrl } from "../ble_resources/simulated_ble";
 import MissionSelector from "../../missions/components/MissionSelector";
 import { Rocket } from "lucide-react";
 
@@ -72,10 +72,11 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
         } else {
             await ble.disconnect();
             setIsConnected(false);
-            // After a trial, the next Connect goes to a real robot
-            // (unless ?simulate is in the URL)
-            if (isSimulated && !isSimulationRequested()) {
+            // After a trial, go back to the real-robot page: the next
+            // Connect goes to a real robot and a refresh doesn't simulate
+            if (isSimulated) {
                 setSimulatedHub(false);
+                setSimulationInUrl(false);
             }
         }
     };
@@ -89,6 +90,8 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
         if (connectionSuccess) {
             setIsConnected(true);
             setShowConnectionModal(false);
+            // Put ?simulate in the URL so a refresh stays simulated
+            setSimulationInUrl(true);
         }
     };
 

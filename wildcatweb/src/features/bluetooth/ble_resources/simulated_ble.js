@@ -209,3 +209,26 @@ export function newSimulatedBLE() {
 export const isSimulationRequested = () =>
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("simulate");
+
+/**
+ * Add or remove ?simulate in the address bar without reloading the page,
+ * so a refresh keeps the current choice (simulated hub or real robot).
+ * Other query parameters and the #hash are kept.
+ * @param {boolean} on - true to add ?simulate, false to remove it
+ */
+export const setSimulationInUrl = (on) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (on) {
+        url.searchParams.set("simulate", "");
+    } else {
+        url.searchParams.delete("simulate");
+    }
+    // URLSearchParams writes "simulate=" for an empty value; show plain "?simulate"
+    const search = url.search.replace(/([?&])simulate=(?=&|$)/, "$1simulate");
+    window.history.replaceState(
+        window.history.state,
+        "",
+        url.pathname + search + url.hash,
+    );
+};
