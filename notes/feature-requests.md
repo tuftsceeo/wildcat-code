@@ -10,7 +10,7 @@ and each new variation is a setting a teacher can turn on, not a replacement. Se
 tabs (`CustomizationPage.jsx`: Theme, Reading, Voice, Steps, Language, More, and
 placeholders for Help, Profiles and Groups).
 
-**Actions settings (new tab, possibly hidden).** Toggles for which action options students see:
+**Actions settings (new Settings tab).** Toggles for which action options students see:
 - Speed (the current motor step: speed and direction together)
 - Clockwise
 - Counterclockwise
@@ -41,10 +41,13 @@ Defaults that differ from today (classroom programs and teachers will see a chan
 - Actions: Motor position (fallback: Clockwise + Stop) instead of Speed.
 - Simplify colors: on.
 
-Open questions:
-- How is the Actions tab hidden (teacher-only, a key combination, a URL option)?
-- When an option is turned off, what happens to saved programs that already use it (keep and show it, or flag the step)?
-- Should these settings be saved with the program, or only in the browser like the other settings?
+Decisions (2026-12-14):
+- The Actions tab is not hidden: it is a normal Settings tab.
+- Turning an option off doesn't touch saved programs: steps that use it still show and run; the option just can't be picked for new steps.
+- These settings are saved in the browser, like the other settings.
+- Design for the current UI (on `main`), so the changes can ship before the paperlike redesign.
+
+Still open: how motor position is set up at the start of a run (#38).
 
 ## Requests from open GitHub issues
 
