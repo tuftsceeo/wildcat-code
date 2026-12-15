@@ -6,8 +6,6 @@
 
 import React from "react";
 import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructionBlock";
-import { useCustomization } from "../../../../../context/CustomizationContext";
-import { displayGroup } from "../../../../settings/utils/displayOptions";
 import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../../../../codeTrack/styles/CodingTrack.module.css";
 import { Disc } from "lucide-react";
@@ -21,7 +19,6 @@ import { Disc } from "lucide-react";
  * @returns {JSX.Element} Visualization of button instruction
  */
 const ButtonInstructionBlock = ({ configuration }) => {
-    const { displayOptions } = useCustomization();
     // Handle empty configuration
     if (!configuration) {
         return (
@@ -59,9 +56,8 @@ const ButtonInstructionBlock = ({ configuration }) => {
                         ></div>
                     </div>
 
-                    {displayGroup(displayOptions, "button").words && (
-                        <div className={styles.buttonStatus}>{waitCondition === "pressed" ? "PRESSED" : "RELEASED"}</div>
-                    )}
+                    {/* Critical sight word: always shown */}
+                    <div className={styles.buttonStatus}>{waitCondition === "pressed" ? "PRESSED" : "RELEASED"}</div>
                     <div className={styles.motorLabel}><PortLabel
                             kind="Button"
                             port={port}

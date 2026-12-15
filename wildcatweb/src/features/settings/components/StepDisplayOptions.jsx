@@ -44,7 +44,6 @@ export const STEP_DISPLAY_CONTROLS = {
         { type: "switch", key: "statusText", label: "Show “Turn the dial” and “No change”" },
         { type: "switch", key: "leaveOut", label: "Show ✕ to leave a motor out" },
     ],
-    stop: [{ type: "switch", key: "words", label: "Show “Stop” and “Keep going” on the bars" }],
     lights: [{ type: "switch", key: "labels", label: "Show the color name and headings" }],
     time: [
         {
@@ -67,7 +66,6 @@ export const STEP_DISPLAY_CONTROLS = {
             ],
         },
     ],
-    button: [{ type: "switch", key: "words", label: "Show “Pressed” and “Released”" }],
     color: [{ type: "switch", key: "names", label: "Show color names and the heading" }],
 };
 

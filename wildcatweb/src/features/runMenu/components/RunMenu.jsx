@@ -31,7 +31,6 @@ import {
     RotateCcw,
     Lightbulb,
     LightbulbOff,
-    Crosshair,
     ArchiveRestore,
     ArchiveX,
     Timer,
@@ -49,6 +48,7 @@ import {
 import DraggableStepButton from "./DraggableStepButton";
 import AutoWaitSubStep from "./AutoWaitSubStep";
 import { speedLevel } from "../../commandPanel/dashboards/motor/utils/directionUtils";
+import { ClockHandIcon } from "../../commandPanel/dashboards/motor/components/ClockHandIcon";
 import { getLightOption } from "../../commandPanel/dashboards/hubLight/utils/lightColors";
 import { getDisplayColor } from "../../commandPanel/dashboards/colorSensor/utils/colorGroups";
 import { toConfigArray } from "../../../common/utils/actionSubtypes";
@@ -113,7 +113,7 @@ const INSTRUCTION_DISPLAY = {
         },
         position: {
             name: "Position",
-            icon: <Crosshair className={styles.commandIcon} />,
+            icon: <ClockHandIcon className={styles.commandIcon} />,
         },
         lights: {
             name: "Lights",

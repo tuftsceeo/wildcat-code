@@ -245,8 +245,8 @@
     text-align: center;
 }
 
-/* The angle (Settings > Actions > Motor Position): "¼" with a turn arrow,
-   or "+90°" */
+/* The angle (Settings > Actions > Motor Position): "¼" or "+90°", with a
+   clock hand pointing where the motor stops */
 .angle {
     display: inline-flex;
     align-items: center;
@@ -260,7 +260,7 @@
     line-height: 1;
 }
 
-.angleArrow {
+.angleHand {
     width: 1.4em;
     height: 1.4em;
 }

@@ -1,16 +1,15 @@
 /**
  * @file MotorStopDash.jsx
  * @description Stop step (#36). One bar per motor: STOP stops that motor,
- * KEEP GOING leaves it running. The words show only if Settings > Actions >
- * Stop turns them on: a solid red bar and a dashed outline already say it.
+ * KEEP GOING leaves it running. The words always show: they are critical
+ * sight words, and the bar's look alone doesn't tell an adult helping which
+ * state is chosen.
  */
 
 import React, { memo } from "react";
 import { CircleStop } from "lucide-react";
 import { useMotorPorts } from "./useMotorPorts";
 import { MotorRowHeader, MotorFace, MotorDashMessage } from "./DirectionDash";
-import { useCustomization } from "../../../../../context/CustomizationContext";
-import { displayGroup } from "../../../../settings/utils/displayOptions";
 import styles from "../styles/DirectionDash.module.css";
 
 /**
@@ -21,8 +20,6 @@ import styles from "../styles/DirectionDash.module.css";
  */
 export const MotorStopDash = ({ onUpdate, configuration }) => {
     const { isConnected, rows, setPortConfig, dismiss } = useMotorPorts(configuration, onUpdate);
-    const { displayOptions } = useCustomization();
-    const showWords = displayGroup(displayOptions, "stop").words;
 
     if (!isConnected || rows.length === 0) {
         return (
@@ -66,7 +63,7 @@ export const MotorStopDash = ({ onUpdate, configuration }) => {
                                         className={styles.barIcon}
                                         aria-hidden="true"
                                     />
-                                    {showWords && <span className={styles.stopText}>{isStop ? "Stop" : "Keep going"}</span>}
+                                    <span className={styles.stopText}>{isStop ? "Stop" : "Keep going"}</span>
                                 </button>
                             </div>
                         </div>

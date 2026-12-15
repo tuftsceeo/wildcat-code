@@ -6,6 +6,11 @@
  * numbers on. Hidden text stays in screen-reader labels.
  *
  * Every change and every loaded value goes through normalizeDisplayOptions.
+ *
+ * Critical sight words have no "hide" option and always show: PORT with the
+ * port letter, PRESSED / RELEASED on the Button step, STOP / KEEP GOING on the
+ * Stop step. They tell a student, and an adult helping, which state is
+ * chosen. Older saved stop.words and button.words values are dropped.
  */
 
 /** Position step: how the angle is shown */
@@ -38,18 +43,12 @@ const SCHEMA = {
         statusText: "flag", // "Turn the dial" and "No change"
         leaveOut: "flag", // ✕ to leave a motor out of the step
     },
-    stop: {
-        words: "flag", // "STOP" and "KEEP GOING" on the bars
-    },
     lights: {
         labels: "flag", // "Hub Light: Red" and the "Light Color" heading
     },
     time: {
         display: WAIT_DISPLAY_MODES,
         max: WAIT_MAX_CHOICES,
-    },
-    button: {
-        words: "flag", // "PRESSED" and "RELEASED"
     },
     color: {
         names: "flag", // "Current Color: Teal" and the "WAIT FOR COLOR" heading
@@ -62,10 +61,8 @@ const SCHEMA = {
 
 export const DEFAULT_DISPLAY_OPTIONS = {
     position: { angle: "hidden", steps: "quarter", statusText: false, leaveOut: false },
-    stop: { words: false },
     lights: { labels: false },
     time: { display: "dots", max: 10 },
-    button: { words: true },
     color: { names: false },
     labels: { portNames: "port", captions: false },
 };

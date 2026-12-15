@@ -8,8 +8,6 @@
 import React, { useState, useEffect, useCallback, useRef, memo } from "react";
 import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import { Disc, Cable, BluetoothSearching, BluetoothConnected, CheckCircle2 } from "lucide-react";
-import { useCustomization } from "../../../../../context/CustomizationContext";
-import { displayGroup } from "../../../../settings/utils/displayOptions";
 import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../styles/ButtonDash.module.css";
 
@@ -34,10 +32,6 @@ const SingleButtonDash = memo(
         // Initialize state from props or defaults
         const [waitCondition, setWaitCondition] = useState(configuration?.waitCondition || "pressed");
 
-        // Settings > Sense > Button: "Pressed" / "Released" under the two
-        // pictures (on by default; teachers can turn them off)
-        const { displayOptions } = useCustomization();
-        const showWords = showLabels && displayGroup(displayOptions, "button").words;
 
         // Get BLE context to access live button state
         const { portStates, DEVICE_TYPES } = useBLE();
@@ -169,11 +163,10 @@ const SingleButtonDash = memo(
                                         <span className={styles.sensorMask}></span>
                                         <span className={`${styles.arrowIndicator} ${condition === "pressed" ? styles.arrowDown : styles.arrowUp}`}></span>
                                     </span>
-                                    {showWords && (
-                                        <span className={styles.choiceWord} aria-hidden="true">
-                                            {condition === "pressed" ? "PRESSED" : "RELEASED"}
-                                        </span>
-                                    )}
+                                    {/* Critical sight word: always shown */}
+                                    <span className={styles.choiceWord} aria-hidden="true">
+                                        {condition === "pressed" ? "PRESSED" : "RELEASED"}
+                                    </span>
                                 </button>
                             );
                         })}

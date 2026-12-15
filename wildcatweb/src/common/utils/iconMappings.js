@@ -21,8 +21,8 @@ import {
     MousePointer, // For select action
     Lightbulb, // For the hub light
     LightbulbOff, // For the hub light turned off
-    Crosshair, // For motor position
 } from "lucide-react";
+import { ClockHandIcon } from "../../features/commandPanel/dashboards/motor/components/ClockHandIcon";
 
 // Color mapping for color sensor icons
 const COLOR_MAPPING = {
@@ -200,7 +200,7 @@ export function getIconForConcept(concept, props = {}) {
 
         // Motor position
         case "position":
-            return <Crosshair {...props} />;
+            return <ClockHandIcon {...props} />;
 
         // Hub light icons
         case "light":

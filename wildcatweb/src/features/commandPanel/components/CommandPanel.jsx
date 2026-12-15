@@ -14,7 +14,6 @@ import {
     RotateCw,
     RotateCcw,
     Lightbulb,
-    Crosshair,
     Timer,
     CircleStop,
     ArchiveRestore,
@@ -33,6 +32,7 @@ import { ClockwiseDash, CounterclockwiseDash } from "../dashboards/motor/compone
 import { MotorStopDash } from "../dashboards/motor/components/MotorStopDash.jsx";
 import { HubLightDash } from "../dashboards/hubLight/components/HubLightDash.jsx";
 import { PositionDash } from "../dashboards/motor/components/PositionDash.jsx";
+import { ClockHandIcon } from "../dashboards/motor/components/ClockHandIcon";
 import TypeSelector from "./TypeSelector";
 import InstructionDescriptionPanel from "../instructions/components/InstructionDescriptionPanel";
 import SubtypeSelector from "./SubtypeSelector";
@@ -88,7 +88,7 @@ const CONTROL_TYPES = {
         position: {
             name: "Position",
             component: PositionDash,
-            icon: <Crosshair className={styles.commandIcon} />,
+            icon: <ClockHandIcon className={styles.commandIcon} />,
         },
         lights: {
             name: "Lights",

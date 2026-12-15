@@ -1,13 +1,15 @@
 /**
  * @file PositionAngle.jsx
  * @description A Position step's angle, shown the way the teacher chose in
- * Settings > Actions: hidden, a fraction of a turn with a turn arrow (¼ ↻),
- * or degrees (+90°). The picture is aria-hidden; screen readers get words.
+ * Settings > Actions: hidden, a fraction of a turn (¼) or degrees (+90°),
+ * each with a clock-hand picture pointing where the motor stops. Not the
+ * circular arrows: those mean "keep turning" (Speed, Clockwise). The picture
+ * is aria-hidden; screen readers get words.
  */
 
 import React from "react";
-import { RotateCw, RotateCcw } from "lucide-react";
-import { formatPosition, positionFraction } from "../utils/positionUtils";
+import { ClockHandIcon } from "./ClockHandIcon";
+import { formatPosition, positionFraction, toSignedPosition } from "../utils/positionUtils";
 import styles from "../styles/PositionDash.module.css";
 
 /**
@@ -18,24 +20,17 @@ import styles from "../styles/PositionDash.module.css";
  * @returns {JSX.Element|null} The angle, or null when hidden
  */
 export const PositionAngle = ({ position, mode }) => {
-    if (mode === "fraction") {
-        const { fraction, direction } = positionFraction(position);
-        const Arrow = direction === "ccw" ? RotateCcw : RotateCw;
-        return (
-            <span className={styles.angle}>
-                <span className={styles.fraction}>{fraction}</span>
-                {direction && (
-                    <Arrow
-                        className={styles.angleArrow}
-                        aria-hidden="true"
-                    />
-                )}
-            </span>
-        );
-    }
-    if (mode === "degrees") {
-        return <span className={styles.angle}>{formatPosition(position)}</span>;
-    }
+    if (mode !== "fraction" && mode !== "degrees") return null;
+    const text = mode === "fraction" ? positionFraction(position).fraction : formatPosition(position);
+    return (
+        <span className={styles.angle}>
+            <span className={styles.fraction}>{text}</span>
+            <ClockHandIcon
+                className={styles.angleHand}
+                degrees={toSignedPosition(position)}
+            />
+        </span>
+    );
     return null;
 };
 

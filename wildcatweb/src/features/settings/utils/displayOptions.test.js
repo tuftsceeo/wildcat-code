@@ -1,4 +1,4 @@
-import { DEFAULT_DISPLAY_OPTIONS, normalizeDisplayOptions, setDisplayOption } from "./displayOptions";
+import { DEFAULT_DISPLAY_OPTIONS, PORT_NAME_MODES, normalizeDisplayOptions, setDisplayOption } from "./displayOptions";
 
 describe("displayOptions", () => {
     it("defaults to less: no angle, quarter turns, no status text, no ✕", () => {
@@ -25,7 +25,7 @@ describe("displayOptions", () => {
         });
         expect(result.position).toEqual({ angle: "fraction", steps: "eighth", statusText: true, leaveOut: true });
         expect(result.other).toBeUndefined();
-        expect(result.stop).toEqual(DEFAULT_DISPLAY_OPTIONS.stop);
+        expect(result.lights).toEqual(DEFAULT_DISPLAY_OPTIONS.lights);
     });
 
     it("sets one value and ignores invalid ones", () => {
@@ -37,18 +37,25 @@ describe("displayOptions", () => {
         expect(setDisplayOption(degrees, "missing", "angle", "degrees")).toEqual(degrees);
     });
 
-    it("defaults to less for Stop, Lights and the sense steps", () => {
-        expect(DEFAULT_DISPLAY_OPTIONS.stop).toEqual({ words: false });
+    it("defaults to less for Lights and the sense steps", () => {
         expect(DEFAULT_DISPLAY_OPTIONS.lights).toEqual({ labels: false });
         expect(DEFAULT_DISPLAY_OPTIONS.time).toEqual({ display: "dots", max: 10 });
-        expect(DEFAULT_DISPLAY_OPTIONS.button).toEqual({ words: true });
         expect(DEFAULT_DISPLAY_OPTIONS.color).toEqual({ names: false });
+    });
+
+    it("has no option to hide critical sight words", () => {
+        // PRESSED / RELEASED and STOP / KEEP GOING always show
+        expect(DEFAULT_DISPLAY_OPTIONS.button).toBeUndefined();
+        expect(DEFAULT_DISPLAY_OPTIONS.stop).toBeUndefined();
+        const old = normalizeDisplayOptions({ button: { words: false }, stop: { words: false } });
+        expect(old.button).toBeUndefined();
+        expect(old.stop).toBeUndefined();
+        expect(PORT_NAME_MODES).not.toContain("letter");
     });
 
     it("checks number choices too", () => {
         expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "time", "max", 60).time.max).toBe(60);
         expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "time", "max", 30).time.max).toBe(10);
-        expect(setDisplayOption(DEFAULT_DISPLAY_OPTIONS, "stop", "words", true).stop.words).toBe(true);
     });
 });
 
