@@ -125,6 +125,9 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                 origin.x += parseFloat(slotEl.style.left);
                 origin.y += parseFloat(slotEl.style.top);
             }
+            // Tray tiles follow the page scroll on a taller board
+            const trayEl = source.from === "tray" && el.closest("[data-tray-dy]");
+            if (trayEl) origin.y += Number(trayEl.dataset.trayDy) || 0;
             const toBoard = (ev) =>
                 clientToBoard(ev.clientX, ev.clientY, canvas.getBoundingClientRect(), Number(canvas.dataset.scale) || 1);
             const p0 = toBoard(e);

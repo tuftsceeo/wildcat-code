@@ -1,5 +1,6 @@
 // Board size follows the app's step count setting (3-10 steps)
-import { extraHeight, slotRects, G } from "./layout";
+import { extraHeight, slotRects, slotRect, goStopOffset, G } from "./layout";
+import { followOffset } from "./Tray";
 import { fitSteps, emptySteps } from "../model";
 import { validTargets } from "../drag/applyDrop";
 
@@ -25,4 +26,19 @@ test("fitSteps drops extra steps and pads with empty ones", () => {
 test("drop targets include steps beyond six", () => {
     const targets = validTargets(emptySteps(10), { from: "tray", cardType: "direction", value: "forward" }, {});
     expect(targets.map((t) => t.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test("Go/Stop sit just below the last step for any step count", () => {
+    [3, 6, 10].forEach((n) => {
+        const last = slotRect(n - 1);
+        const goY = G.GO.y + goStopOffset(n);
+        expect(goY - (last.y + last.h)).toBeCloseTo(G.GO.y - (slotRect(5).y + slotRect(5).h));
+    });
+});
+
+test("trays follow the scroll, up to the extra board height", () => {
+    expect(followOffset(0, 0.8, 400)).toBe(0);
+    expect(followOffset(160, 0.8, 400)).toBeCloseTo(200);
+    expect(followOffset(1000, 0.8, 400)).toBe(400);
+    expect(followOffset(500, 0.8, 0)).toBe(0);
 });

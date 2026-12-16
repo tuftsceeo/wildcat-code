@@ -87,6 +87,13 @@ export const senseRightEdge = (level) => {
  */
 export const extraHeight = (count = STEP_COUNT) => Math.max(0, count - STEP_COUNT) * G.STEP_DY;
 
+/**
+ * Go/Stop sit just below the last step: up for fewer than six steps, down for more.
+ * @param {number} count - Number of steps
+ * @returns {number} Offset from the six-step Go/Stop position, in board units
+ */
+export const goStopOffset = (count = STEP_COUNT) => (count - STEP_COUNT) * G.STEP_DY;
+
 /** @returns {{index:number,x:number,y:number,w:number,h:number}} Rect of one step slot (any step count) */
 export const slotRect = (index) => ({ index, x: G.STEP_X, y: G.STEP_Y0 + index * G.STEP_DY, w: G.WIDE_W, h: G.WIDE_H });
 

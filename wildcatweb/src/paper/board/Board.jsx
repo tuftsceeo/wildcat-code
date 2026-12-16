@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DIVIDER } from "../artwork/assets";
 import { STEP_COUNT } from "../model";
-import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter, extraHeight } from "./layout";
+import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter, extraHeight, goStopOffset } from "./layout";
 import StepSlot from "./StepSlot";
 import Tray from "./Tray";
 import TopBar from "./TopBar";
@@ -106,6 +106,7 @@ const Board = ({
         return () => window.removeEventListener("resize", onResize);
     }, []);
 
+    const viewportRef = useRef(null);
     const ownCanvasRef = useRef(null);
     const ref = canvasRef || ownCanvasRef;
 
@@ -120,7 +121,7 @@ const Board = ({
     const trayLift = drag && drag.source.from === "tray" && !drag.keyboard ? { ...drag.source, rect: drag.rect } : null;
 
     return (
-        <div className={styles.viewport} data-testid="paper-board">
+        <div ref={viewportRef} className={styles.viewport} data-testid="paper-board">
             <TopBar
                 width={CANVAS.w * scale}
                 onUndo={onUndo}
@@ -174,8 +175,8 @@ const Board = ({
                     {doneStepIndexes.map((i) => (
                         <Check key={i} index={i} finale={!isRunning} />
                     ))}
-                    <Tray level={level} hidden={hidden} lift={trayLift} />
-                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} dy={extra} />
+                    <Tray level={level} hidden={hidden} lift={trayLift} scrollRef={viewportRef} scale={scale} maxFollow={extra} />
+                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} dy={goStopOffset(list.length)} />
                     {children}
                     <DragLayer drag={drag} refused={refused} removed={removed} steps={list} level={level} renderTimerValue={renderTimerValue} opts={dropOptions} />
                 </div>
