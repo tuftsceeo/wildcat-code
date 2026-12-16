@@ -41,7 +41,9 @@ const Header = ({ x, label }) => (
  * @param {Array} props.steps - STEP_COUNT steps (see model.js)
  * @param {string} [props.level="paper"] - Picture level
  * @param {Object} [props.levels] - Per-key levels (direction, speed, color, button, time,
- *   sensorIdentity, controls); keys left out use `level`
+ *   controls); keys left out use `level`
+ * @param {boolean} [props.componentIcons] - Sensor icons as row labels / on sensor steps
+ *   (SENSE column shifted right); when left out, a single `level` other than "paper" shows them
  * @param {Object} [props.hidden] - cardType -> bool; hidden trays are not rendered
  * @param {number|null} [props.runningStepIndex]
  * @param {number[]} [props.doneStepIndexes]
@@ -53,17 +55,22 @@ const Header = ({ x, label }) => (
  * @param {boolean} [props.bluetoothConnected] - Robot (or simulated hub) connected
  * @param {Function} [props.onUndo]
  * @param {boolean} [props.canUndo]
+ * @param {string} [props.undoMode="undo"] - "off" hides Undo, "redo" adds Redo
+ * @param {Function} [props.onRedo]
+ * @param {boolean} [props.canRedo]
  * @param {Function} [props.renderTimerValue] - (index, step) => node
  * @param {React.Ref} [props.canvasRef] - Ref to the unscaled canvas element (for hit-testing)
  * @param {React.ReactNode} [props.children] - Extra layers drawn in board units
  * @param {Function} [props.onStepsChange] - (newSteps) => void, after a drop
  * @param {Function} [props.onTapStep] - (index) => void, tap on a placed step
  * @param {boolean} [props.locked] - Placed steps can't be dragged (stepper open)
+ * @param {number} [props.nudgeIncomplete] - Counter of Go taps refused because a step is incomplete
  */
 const Board = ({
     steps,
     level: defaultLevel = "paper",
     levels,
+    componentIcons,
     hidden = {},
     runningStepIndex = null,
     doneStepIndexes = [],
@@ -75,14 +82,20 @@ const Board = ({
     bluetoothConnected = false,
     onUndo,
     canUndo,
+    undoMode = "undo",
+    onRedo,
+    canRedo,
     renderTimerValue,
     canvasRef,
     children,
     onStepsChange,
     onTapStep,
     locked = false,
+    nudgeIncomplete = 0,
 }) => {
-    const level = levels ? { ...levels, default: defaultLevel } : defaultLevel;
+    const level = levels || componentIcons !== undefined
+        ? { ...levels, sensorIdentity: componentIcons ? "paper-color" : "paper", default: defaultLevel }
+        : defaultLevel;
     const [scale, setScale] = useState(fitScale);
     useEffect(() => {
         const onResize = () => setScale(fitScale());
@@ -93,9 +106,10 @@ const Board = ({
     const ownCanvasRef = useRef(null);
     const ref = canvasRef || ownCanvasRef;
 
+    const dropOptions = { componentIcons: !!componentIcons, hidden };
     const isRunning = running !== undefined ? running : runningStepIndex !== null;
     const list = steps || Array(STEP_COUNT).fill(null);
-    const { drag, onPointerDown, onKeyDown, pressed, refused, removed, message } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked });
+    const { drag, onPointerDown, onKeyDown, pressed, refused, removed, message } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked, dropOptions });
     const moving = drag || refused;
     const draggedIndex = moving && moving.source.from === "slot" ? moving.source.index : null;
     const trayLift = drag && drag.source.from === "tray" && !drag.keyboard ? { ...drag.source, rect: drag.rect } : null;
@@ -106,6 +120,9 @@ const Board = ({
                 width={CANVAS.w * scale}
                 onUndo={onUndo}
                 canUndo={canUndo}
+                undoMode={undoMode}
+                onRedo={onRedo}
+                canRedo={canRedo}
                 onBluetooth={onBluetooth}
                 bluetoothConnected={bluetoothConnected}
                 onOpenSettings={onOpenSettings}
@@ -142,6 +159,9 @@ const Board = ({
                             dragging={draggedIndex === i}
                             pressed={pressed && pressed.index === i ? pressed.n : 0}
                             arrived={pressed && pressed.index === i && pressed.cardType === "speed"}
+                            opts={dropOptions}
+                            draggingPart={moving && moving.source.part === "value" ? "value" : "card"}
+                            nudge={nudgeIncomplete}
                         />
                     ))}
                     {doneStepIndexes.map((i) => (
@@ -150,7 +170,7 @@ const Board = ({
                     <Tray level={level} hidden={hidden} lift={trayLift} />
                     <GoStop running={isRunning} onGo={onGo} onStop={onStop} />
                     {children}
-                    <DragLayer drag={drag} refused={refused} removed={removed} steps={list} level={level} renderTimerValue={renderTimerValue} />
+                    <DragLayer drag={drag} refused={refused} removed={removed} steps={list} level={level} renderTimerValue={renderTimerValue} opts={dropOptions} />
                 </div>
             </div>
             <LiveRegion message={message} testId="paper-drag-status" />

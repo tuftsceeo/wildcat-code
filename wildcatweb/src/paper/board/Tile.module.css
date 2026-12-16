@@ -85,3 +85,25 @@
     transform: none;
     filter: none;
 }
+
+/* Empty value spot (spec 3): dashed, no fill; high contrast swaps the stroke token */
+.spot {
+    position: absolute;
+    box-sizing: border-box;
+    border: var(--paper-value-spot-width) dashed var(--paper-value-spot-stroke);
+    border-radius: var(--paper-value-spot-radius);
+    pointer-events: none;
+}
+
+/* Timer number in its square (handoff 4.2) */
+.number {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--paper-font-mono);
+    font-weight: var(--paper-font-weight-bold);
+    font-size: var(--paper-font-board-value);
+    color: var(--color-text);
+}

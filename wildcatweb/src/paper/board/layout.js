@@ -89,6 +89,25 @@ export const slotRects = () =>
         h: G.WIDE_H,
     }));
 
+/** @returns {{x:number,y:number,w:number,h:number}} Value spot of a step slot: inset from the right edge, vertically centred (spec 3) */
+export const valueSpotRect = (index) => {
+    const s = slotRects()[index];
+    return { x: s.x + s.w - G.VALUE_INSET - G.SQ_W, y: s.y + (s.h - G.SQ_H) / 2, w: G.SQ_W, h: G.SQ_H };
+};
+
+/** @returns {{x:number,y:number,w:number,h:number}} Left-justified value card in a slot (spec 6a) */
+export const leftValueRect = (index) => {
+    const s = slotRects()[index];
+    return { x: s.x + G.VALUE_INSET, y: s.y + (s.h - G.SQ_H) / 2, w: G.SQ_W, h: G.SQ_H };
+};
+
+/** @returns {{index,part,x,y,w,h}} Rect of a drop target ({index, part:"slot"|"spot"}) */
+export const targetRect = ({ index, part }) => ({
+    index,
+    part,
+    ...(part === "spot" ? valueSpotRect(index) : (({ x, y, w, h }) => ({ x, y, w, h }))(slotRects()[index])),
+});
+
 /** @returns {{x:number,y:number,w:number,h:number}} Check rect for a step row */
 export const checkRect = (index) => ({
     x: G.CHECK.x,
@@ -149,7 +168,8 @@ export const trayTiles = (level, hidden = {}) => {
         }
         sy += G.SQ_H + G.SENSE_GAP2;
     }
-    if (!hidden.time) sq("time", "timer", senseX, sy);
+    // Timer is a full-size thing card at the timer's position (spec 4)
+    if (!hidden.time) tiles.push({ cardType: "time", value: "timer", x: senseX, y: sy, w: G.WIDE_W, h: G.WIDE_H, shape: "wide" });
     return tiles;
 };
 

@@ -39,3 +39,24 @@ export function clientToBoard(clientX, clientY, boardRect, scale) {
         y: (clientY - boardRect.top) / s,
     };
 }
+
+/**
+ * Closest drop target to a point (spec 5: "near" is measured to the target's rect)
+ *
+ * @param {{x:number,y:number}} point - Centre of the dragged card
+ * @param {Array<{index:number, part:string, x:number, y:number, w:number, h:number}>} targets
+ * @returns {{index:number, part:string}|null} Closest target within SNAP_DISTANCE
+ */
+export function nearestTarget(point, targets) {
+    let best = null;
+    let bestDist = Infinity;
+    (targets || []).forEach((t) => {
+        const d = distanceToRect(point, t);
+        if (d > SNAP_DISTANCE) return;
+        if (d < bestDist || (d === bestDist && t.index < best.index)) {
+            best = t;
+            bestDist = d;
+        }
+    });
+    return best ? { index: best.index, part: best.part } : null;
+}

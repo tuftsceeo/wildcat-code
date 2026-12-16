@@ -5,7 +5,7 @@
 }
 
 .empty {
-    background: var(--paper-slot-fill);
+    background: var(--color-gray-faint);
     border: var(--border-width-thin) solid var(--paper-slot-border);
 }
 
@@ -15,7 +15,7 @@
 }
 
 .dragging {
-    background: var(--paper-slot-fill);
+    background: var(--color-gray-faint);
     border: var(--paper-stroke-slot) solid var(--paper-slot-border);
 }
 
@@ -213,4 +213,39 @@
 :global(.motion-still) .filled:not(.running):hover {
     transform: none;
     filter: none;
+}
+
+/* Incomplete sensor step (spec 6b): its empty spot breathes (handoff 6.4 timing)
+   until filled; a refused Go tap plays one stronger breath (nudgeA/B restart it) */
+.incomplete {
+    opacity: calc(0.8 - 0.4 * var(--paper-landing-breathe));
+    animation: spot-breathe var(--paper-dur-breathe) var(--paper-ease-in-out) infinite alternate;
+}
+
+@keyframes spot-breathe {
+    from { opacity: calc(0.8 - 0.4 * var(--paper-landing-breathe)); }
+    to { opacity: calc(0.8 + 0.1 * var(--paper-landing-breathe)); }
+}
+
+.nudgeA {
+    animation: nudgeA var(--paper-dur-breathe) var(--paper-ease-in-out);
+}
+
+.nudgeB {
+    animation: nudgeB var(--paper-dur-breathe) var(--paper-ease-in-out);
+}
+
+@keyframes nudgeA {
+    0%, 100% { transform: scale(1); opacity: 0.8; border-color: var(--paper-value-spot-stroke); }
+    50% { transform: scale(1.06); opacity: 1; border-color: var(--paper-ink); }
+}
+
+@keyframes nudgeB {
+    0%, 100% { transform: scale(1); opacity: 0.8; border-color: var(--paper-value-spot-stroke); }
+    50% { transform: scale(1.06); opacity: 1; border-color: var(--paper-ink); }
+}
+
+/* Still: an incomplete spot is shown in ink at a steady .8 */
+:global(.motion-still) .incomplete {
+    opacity: 0.8;
 }

@@ -1,25 +1,20 @@
 /**
- * @file PaperSettings.jsx
- * @description Paper mode settings screen (handoff 5.11): per card type a
- * picture level and a Hide toggle, plus Sensor identity, Controls and Motion.
+ * @file PaperCardSettings.jsx
+ * @description Cards tab of the settings menu in the paper layout (handoff 5.11):
+ * per card type a picture level and a Hide toggle, the Controls level and
+ * Component icons. Reads and writes paperOptions in CustomizationContext.
  */
 import React, { useEffect, useRef, useState } from "react";
-import { CARD_TYPES, LEVELS } from "../model";
+import { CARD_TYPES, LEVELS, AVAILABLE_LEVELS } from "../model";
+import { useCustomization } from "../../context/CustomizationContext";
 import { STANDALONE } from "../artwork/assets";
 import { G } from "../board/layout";
-import Tile, { box, Svg, CardLayer, GlyphLayer, glyphFor } from "../board/Tile";
-import { EXTRA_LEVEL_KEYS, SIMPLIFY_KEYS, MOTIONS, CONTRASTS, getSetting, setSetting, isLevelAvailable } from "./paperSettings";
-import styles from "./PaperSettings.module.css";
+import Tile, { box, Svg, CardLayer, GlyphLayer } from "../board/Tile";
+import styles from "./PaperCardSettings.module.css";
+
+const isLevelAvailable = (level) => AVAILABLE_LEVELS.includes(level);
 
 const LEVEL_LABELS = { photo: "Photo", aac: "AAC", paper: "Paper", "paper-color": "Paper+Color", app: "App" };
-const MOTION_LABELS = { calm: "Calm", still: "Still" };
-const CONTRAST_LABELS = { standard: "Standard", high: "High" };
-// Simplify colors (same three switches as wildcatweb, colorGroups.js COLOR_MERGES)
-const SIMPLIFY_CHOICES = {
-    blues: { label: "Simplify Blues", description: "Light Blue and Teal count as Blue." },
-    pinkRed: { label: "Simplify Pink and Red", description: "Pink counts as Red." },
-    orangeYellow: { label: "Simplify Orange and Yellow", description: "Orange counts as Yellow." },
-};
 const TILE_PREVIEW = { direction: ["forward", "wide"], speed: ["fast"], color: ["red"], button: ["press"] };
 
 /** Preview artwork at board scale 1: { w, h, node } */
@@ -43,13 +38,6 @@ const previewArt = (key, level) => {
                 </>
             ),
         };
-    }
-    if (key === "sensorIdentity") {
-        const g = glyphFor("sensor-identity", "colorSensor", level);
-        if (level === "paper") {
-            return { w: g.w, h: g.h, node: <div className={styles.notShown} style={box(0, 0, g.w, g.h)}>Not shown at this level</div> };
-        }
-        return { w: g.w, h: g.h, node: <GlyphLayer cardType="sensor-identity" value="colorSensor" level={level} cw={g.w} ch={g.h} /> };
     }
     if (key === "controls") {
         const go = STANDALONE.go;
@@ -85,7 +73,7 @@ const Preview = ({ rowKey, level, still }) => {
 };
 const ROW_LABELS = {
     direction: "Direction", speed: "Speed", color: "Color", button: "Button", time: "Time",
-    sensorIdentity: "Sensor identity", controls: "Controls",
+    controls: "Controls",
 };
 
 const Segmented = ({ label, options, labels, value, isAvailable, onSelect, note }) => {
@@ -128,23 +116,21 @@ const Segmented = ({ label, options, labels, value, isAvailable, onSelect, note 
     );
 };
 
-const PaperSettings = ({ open, onClose, settings, onChange }) => {
-    if (!open) return null;
-    const update = (key, value) => {
-        const next = setSetting(settings, key, value);
-        if (next !== settings && onChange) onChange(next);
-    };
+const PaperCardSettings = () => {
+    const { paperOptions, setPaperOptions, reduceMotion } = useCustomization();
+    const { levels, hidden, componentIcons } = paperOptions;
+    const still = reduceMotion;
     const levelRow = (key, hideable) => (
         <div className={styles.row} key={key}>
             <div className={styles.label}>{ROW_LABELS[key]}</div>
-            <Preview rowKey={key} level={getSetting(settings, `level.${key}`)} still={getSetting(settings, "motion") === "still"} />
+            <Preview rowKey={key} level={levels[key]} still={still} />
             <Segmented
                 label={`${ROW_LABELS[key]} pictures`}
                 options={LEVELS}
                 labels={LEVEL_LABELS}
-                value={getSetting(settings, `level.${key}`)}
+                value={levels[key]}
                 isAvailable={isLevelAvailable}
-                onSelect={(v) => update(`level.${key}`, v)}
+                onSelect={(v) => setPaperOptions({ ...paperOptions, levels: { ...levels, [key]: v } })}
                 note="Photo, AAC, App: no pictures yet"
             />
             <div className={styles.toggle}>
@@ -153,8 +139,8 @@ const PaperSettings = ({ open, onClose, settings, onChange }) => {
                         <input
                             type="checkbox"
                             aria-label={`Hide ${ROW_LABELS[key]}`}
-                            checked={!!getSetting(settings, `hidden.${key}`)}
-                            onChange={(e) => update(`hidden.${key}`, e.target.checked)}
+                            checked={!!hidden[key]}
+                            onChange={(e) => setPaperOptions({ ...paperOptions, hidden: { ...hidden, [key]: e.target.checked } })}
                         />
                         Hide
                     </label>
@@ -163,63 +149,28 @@ const PaperSettings = ({ open, onClose, settings, onChange }) => {
         </div>
     );
     return (
-        <div className={styles.overlay} role="dialog" aria-modal="true" aria-labelledby="paper-settings-title">
-            <div className={styles.header}>
-                <h2 id="paper-settings-title" className={styles.title}>SETTINGS</h2>
-                <button type="button" className={styles.done} onClick={onClose}>Done</button>
-            </div>
-            <div className={styles.rows}>
-                {CARD_TYPES.map((t) => levelRow(t, true))}
-                {EXTRA_LEVEL_KEYS.map((k) => levelRow(k, false))}
-                <div className={styles.row}>
-                    <div className={styles.label}>Motion</div>
-                    <div className={styles.preview} aria-hidden="true" />
-                    <Segmented
-                        label="Motion"
-                        options={MOTIONS}
-                        labels={MOTION_LABELS}
-                        value={getSetting(settings, "motion")}
-                        isAvailable={() => true}
-                        onSelect={(v) => update("motion", v)}
-                    />
-                    <div className={styles.toggle} />
+        <div className={styles.rows} data-testid="paper-card-settings">
+            {CARD_TYPES.map((t) => levelRow(t, true))}
+            {levelRow("controls", false)}
+            <div className={styles.row}>
+                <div className={styles.label}>Component icons</div>
+                <div className={styles.preview} aria-hidden="true" />
+                <div className={styles.note}>Show the color sensor and button icons.</div>
+                <div className={styles.toggle}>
+                    <label className={styles.toggleLabel}>
+                        <input
+                            type="checkbox"
+                            role="switch"
+                            aria-label="Component icons"
+                            checked={componentIcons}
+                            onChange={(e) => setPaperOptions({ ...paperOptions, componentIcons: e.target.checked })}
+                        />
+                        On
+                    </label>
                 </div>
-                <div className={styles.row}>
-                    <div className={styles.label}>Contrast</div>
-                    <div className={styles.preview} aria-hidden="true" />
-                    <Segmented
-                        label="Contrast"
-                        options={CONTRASTS}
-                        labels={CONTRAST_LABELS}
-                        value={getSetting(settings, "contrast")}
-                        isAvailable={() => true}
-                        onSelect={(v) => update("contrast", v)}
-                    />
-                    <div className={styles.toggle} />
-                </div>
-                <h3 className={styles.sectionTitle}>Simplify colors</h3>
-                {SIMPLIFY_KEYS.map((k) => (
-                    <div className={styles.row} key={`simplify.${k}`}>
-                        <div className={styles.label}>{SIMPLIFY_CHOICES[k].label}</div>
-                        <div className={styles.preview} aria-hidden="true" />
-                        <div className={styles.note}>{SIMPLIFY_CHOICES[k].description}</div>
-                        <div className={styles.toggle}>
-                            <label className={styles.toggleLabel}>
-                                <input
-                                    type="checkbox"
-                                    role="switch"
-                                    aria-label={SIMPLIFY_CHOICES[k].label}
-                                    checked={!!getSetting(settings, `simplify.${k}`)}
-                                    onChange={(e) => update(`simplify.${k}`, e.target.checked)}
-                                />
-                                On
-                            </label>
-                        </div>
-                    </div>
-                ))}
             </div>
         </div>
     );
 };
 
-export default PaperSettings;
+export default PaperCardSettings;

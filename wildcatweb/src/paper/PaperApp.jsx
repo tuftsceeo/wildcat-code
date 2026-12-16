@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useRef, useState } from "react";
-import { emptySteps } from "./model";
+import { emptySteps, incompleteIndexes } from "./model";
 import Board from "./board/Board";
 import {
     BLEProvider,
@@ -15,9 +15,9 @@ import {
 import BluetoothUI from "../features/bluetooth/components/BluetoothUI";
 import usePaperRun from "./run/usePaperRun";
 import TimerStepper from "./stepper/TimerStepper";
-import PaperSettings from "./settings/PaperSettings";
-import usePaperSettings, { levelsFromSettings, hiddenFromSettings, effectiveMotion } from "./settings/usePaperSettings";
-import { getSimplifyColors } from "./settings/paperSettings";
+import { CustomizationProvider, useCustomization } from "../context/CustomizationContext";
+import CustomizationPage from "../features/settings/components/CustomizationPage";
+import { prefersReducedMotion } from "./settings/paperSettings";
 import "./fonts/fonts.css";
 import useSlotHistory from "../common/hooks/useSlotHistory";
 import LiveRegion from "./a11y/LiveRegion";
@@ -30,7 +30,6 @@ export const VISUALLY_HIDDEN = {
     clip: "rect(0 0 0 0)",
     whiteSpace: "nowrap",
 };
-const isHiddenKey = (k) => k.startsWith("hidden.");
 
 /**
  * @param {Object} props
@@ -76,9 +75,16 @@ const PaperRun = ({ steps, simplifyColors, children }) => {
         stop();
     };
 
+    // Go stays ready while a sensor step is incomplete: its spot breathes once instead (spec 6b)
+    const [nudgeIncomplete, setNudgeIncomplete] = useState(0);
     const onGo = () => {
         if (isRunning) return;
         if (!(steps || []).some(Boolean)) return;
+        if (incompleteIndexes(steps).length) {
+            setNudgeIncomplete((n) => n + 1);
+            setAnnouncement(`Step ${incompleteIndexes(steps)[0] + 1} needs a card`);
+            return;
+        }
         run(steps);
     };
     const onBluetooth = () => {
@@ -98,6 +104,7 @@ const PaperRun = ({ steps, simplifyColors, children }) => {
                 onStop,
                 onBluetooth,
                 bluetoothConnected: isConnected,
+                nudgeIncomplete,
             })}
             <LiveRegion message={announcement} testId="paper-run-status" />
             <BluetoothUI hideMenu controlRef={bluetoothRef} />
@@ -105,16 +112,18 @@ const PaperRun = ({ steps, simplifyColors, children }) => {
     );
 };
 
-const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {} }) => {
+const PaperLayout = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {} }) => {
     const [localSteps, setLocalSteps] = useState(emptySteps);
     const [localLevel] = useState("paper");
     const steps = stepsProp || localSteps;
     const level = levelProp || localLevel;
 
-    // Paper settings (gear): live levels, hidden trays, motion, contrast
-    const [settings, setSettings] = usePaperSettings();
+    // The app's settings (gear opens its menu with a Cards tab): paper levels,
+    // hidden trays, Component icons; motion, contrast, simplify colors, undo
+    const { paperOptions, setPaperOptions, reduceMotion, simplifyColors, undoMode } = useCustomization();
+    const { levels, hidden, componentIcons } = paperOptions;
     const [settingsOpen, setSettingsOpen] = useState(false);
-    const motion = effectiveMotion(settings);
+    const motion = reduceMotion || prefersReducedMotion() ? "still" : "calm";
 
     // Exposed for later tracks (drag) via boardProps / onChange
     const setSteps = (next) => {
@@ -122,31 +131,38 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
         if (onChange) onChange(next);
     };
 
-    // Undo (handoff 6.11): earlier steps arrays and hidden-tray changes,
-    // up to useSlotHistory's limit (5). A stepper open/close session is one entry.
+    // Undo (handoff 6.11), shown per the app's undoMode: earlier steps arrays
+    // and Hide-toggle changes (paperOptions.hidden), up to useSlotHistory's
+    // limit (5). A stepper open/close session is one entry.
     const history = useSlotHistory();
     const stepperRecorded = useRef(false);
     const changeSteps = (next) => {
         history.record({ steps });
         setSteps(next);
     };
-    const changeSettings = (next) => {
-        const hiddenKeys = Object.keys({ ...settings, ...next }).filter(isHiddenKey);
-        if (hiddenKeys.some((k) => !!settings[k] !== !!next[k])) {
-            const hidden = {};
-            hiddenKeys.forEach((k) => {
-                hidden[k] = !!settings[k];
-            });
-            history.record({ hidden });
+    // Hide toggles changed in the Cards tab (settings open) become undo
+    // entries; loading saved settings or restoring one does not
+    const sameHidden = (a, b) => Object.keys({ ...a, ...b }).every((k) => !!a[k] === !!b[k]);
+    const lastHidden = useRef(hidden);
+    const restoredHidden = useRef(null);
+    useEffect(() => {
+        const prev = lastHidden.current;
+        const restored = restoredHidden.current;
+        lastHidden.current = hidden;
+        restoredHidden.current = null;
+        if (restored && sameHidden(restored, hidden)) return;
+        if (settingsOpen && !sameHidden(prev, hidden)) history.record({ steps, hidden: prev });
+    }, [hidden]); // eslint-disable-line react-hooks/exhaustive-deps
+    const restore = (entry) => {
+        if (!entry) return;
+        if (entry.steps) setSteps(entry.steps);
+        if (entry.hidden && !sameHidden(entry.hidden, hidden)) {
+            restoredHidden.current = entry.hidden;
+            setPaperOptions({ ...paperOptions, hidden: entry.hidden });
         }
-        setSettings(next);
     };
-    const onUndo = () => {
-        const last = history.undo({ steps });
-        if (!last) return;
-        if (last.steps) setSteps(last.steps);
-        if (last.hidden) setSettings({ ...settings, ...last.hidden });
-    };
+    const onUndo = () => restore(history.undo({ steps, hidden }));
+    const onRedo = () => restore(history.redo({ steps, hidden }));
 
     // Timer stepper: index of the TIME step being edited, or null
     const [stepperIndex, setStepperIndex] = useState(null);
@@ -166,29 +182,24 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
         setSteps(next);
     };
 
-    useEffect(() => {
-        const previous = document.body.dataset.theme;
-        document.body.dataset.theme = "paper";
-        return () => {
-            if (previous === undefined) delete document.body.dataset.theme;
-            else document.body.dataset.theme = previous;
-        };
-    }, []);
-
     return (
         <BLEProvider>
         <div data-testid="paper-app" className={`motion-${motion}`} data-motion={motion}>
-            <PaperRun steps={steps} simplifyColors={getSimplifyColors(settings)}>
+            <PaperRun steps={steps} simplifyColors={simplifyColors}>
             {(run) => (
             <Board
                 steps={steps}
                 level={level}
-                levels={levelProp ? undefined : levelsFromSettings(settings)}
-                hidden={hiddenFromSettings(settings)}
+                levels={levelProp ? undefined : levels}
+                componentIcons={levelProp ? undefined : componentIcons}
+                hidden={hidden}
                 onOpenSettings={() => setSettingsOpen(true)}
                 onStepsChange={run.running ? () => {} : changeSteps}
                 onUndo={run.running || stepperOpen ? undefined : onUndo}
                 canUndo={history.canUndo}
+                undoMode={undoMode}
+                onRedo={run.running || stepperOpen ? undefined : onRedo}
+                canRedo={history.canRedo}
                 onTapStep={run.running ? () => {} : onTapStep}
                 {...run}
                 locked={stepperOpen || run.running}
@@ -203,14 +214,17 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
             </Board>
             )}
             </PaperRun>
-            <PaperSettings
-                open={settingsOpen}
-                onClose={() => setSettingsOpen(false)}
-                settings={settings}
-                onChange={changeSettings} />
+            {settingsOpen && <CustomizationPage layout="paper" close={() => setSettingsOpen(false)} />}
         </div>
         </BLEProvider>
     );
 };
+
+/** Paper mode is a layout of the app: same settings (storage "customizationSettings"), paper theme */
+const PaperApp = (props) => (
+    <CustomizationProvider themeOverride="paper">
+        <PaperLayout {...props} />
+    </CustomizationProvider>
+);
 
 export default PaperApp;

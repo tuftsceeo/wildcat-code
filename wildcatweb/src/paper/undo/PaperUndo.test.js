@@ -4,7 +4,7 @@
  * before each change via useSlotHistory; a stepper session is one entry.
  */
 import React from "react";
-import { render, act } from "@testing-library/react";
+import { render, act, screen } from "@testing-library/react";
 import PaperApp from "../PaperApp";
 
 let mockBoard;
@@ -82,4 +82,42 @@ test("undo disabled while mockRunning", () => {
     mockRunning = true;
     render(<PaperApp />);
     expect(mockBoard.onUndo).toBeUndefined();
+});
+
+test("Board gets the app's undoMode (default off) and redo works", () => {
+    localStorage.setItem("customizationSettings", JSON.stringify({ undoMode: "redo" }));
+    render(<PaperApp />);
+    expect(mockBoard.undoMode).toBe("redo");
+    place(0, motor);
+    act(() => mockBoard.onUndo());
+    expect(mockBoard.steps[0]).toBe(null);
+    expect(mockBoard.canRedo).toBe(true);
+    act(() => mockBoard.onRedo());
+    expect(mockBoard.steps[0]).toEqual(motor);
+});
+
+test("componentIcons from the app's paperOptions reaches Board", () => {
+    localStorage.setItem("customizationSettings", JSON.stringify({ paperOptions: { componentIcons: true } }));
+    render(<PaperApp />);
+    expect(mockBoard.componentIcons).toBe(true);
+    expect(mockBoard.levels.sensorIdentity).toBeUndefined();
+});
+
+test("Hide toggles in the Cards tab are undo entries", () => {
+    global.ResizeObserver = global.ResizeObserver || class { observe() {} unobserve() {} disconnect() {} };
+    render(<PaperApp />);
+    expect(mockBoard.undoMode).toBe("off");
+    act(() => mockBoard.onOpenSettings());
+    act(() => {
+        screen.getByRole("tab", { name: /Cards/ }).click();
+    });
+    act(() => {
+        screen.getByRole("checkbox", { name: "Hide Speed" }).click();
+    });
+    expect(mockBoard.hidden.speed).toBe(true);
+    expect(mockBoard.canUndo).toBe(true);
+    act(() => mockBoard.onUndo());
+    expect(mockBoard.hidden.speed).toBe(false);
+    act(() => mockBoard.onRedo());
+    expect(mockBoard.hidden.speed).toBe(true);
 });

@@ -1,7 +1,7 @@
 /**
  * @file TopBar.jsx
  * @description Fixed chrome above the scaled board (handoff Q4): 56 CSS px tall,
- * as wide as the rendered board. Undo on the left; Bluetooth and Settings on the right.
+ * as wide as the rendered board. Undo (and Redo) on the left; Bluetooth and Settings on the right.
  * Icons are drawn at their artwork size (scale 1), centred in 48 x 48 hit areas.
  */
 
@@ -26,9 +26,17 @@ const IconButton = ({ art, label, onClick, disabled, className = "", children })
     </button>
 );
 
-const TopBar = ({ width, onUndo, canUndo = false, onBluetooth, bluetoothConnected = false, onOpenSettings }) => (
+const TopBar = ({ width, onUndo, canUndo = false, undoMode = "undo", onRedo, canRedo = false, onBluetooth, bluetoothConnected = false, onOpenSettings }) => (
     <div className={styles.bar} style={{ width }}>
-        <IconButton art={UNDO} label="Undo" onClick={onUndo} disabled={!canUndo || !onUndo} />
+        {/* Undo follows the app's undoMode: "off" none, "undo", "redo" Undo + Redo */}
+        <div className={styles.left}>
+            {undoMode !== "off" && (
+                <IconButton art={UNDO} label="Undo" onClick={onUndo} disabled={!canUndo || !onUndo} />
+            )}
+            {undoMode === "redo" && (
+                <IconButton art={UNDO} label="Redo" onClick={onRedo} disabled={!canRedo || !onRedo} className={styles.redo} />
+            )}
+        </div>
         <div className={styles.right}>
             <IconButton
                 art={STANDALONE.bluetooth}

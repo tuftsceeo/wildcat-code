@@ -7,6 +7,7 @@ import {
     DEVICE_TYPES,
     isMotorType,
 } from "../../features/bluetooth/context/BLEContext";
+import { incompleteIndexes, isIncomplete } from "../model";
 
 /** Motor speeds for the speed cards; a motor step with no speed card is medium */
 export const SPEEDS = { fast: 1000, medium: 660, slow: 330 };
@@ -50,6 +51,7 @@ const usableMotorPorts = (portStates) => {
  * @returns {Object|null} Slot, or null for an unknown step
  */
 export const stepToSlot = (step, portStates) => {
+    if (isIncomplete(step)) return null;
     switch (step.kind) {
         case "motor": {
             const s = SPEEDS[step.speed] || SPEEDS[DEFAULT_SPEED];
@@ -120,6 +122,17 @@ export const paperToSlots = (steps, portStates) => {
         stepIndexBySlot.push(i);
     });
     return { slots, stepIndexBySlot };
+};
+
+/**
+ * Whether the board can run: no step is incomplete (spec 6b). Go checks this
+ * and makes the incomplete spots breathe instead of running.
+ *
+ * @returns {{ok:boolean, incomplete:number[]}}
+ */
+export const runCheck = (steps) => {
+    const incomplete = incompleteIndexes(steps);
+    return { ok: incomplete.length === 0, incomplete };
 };
 
 export default paperToSlots;

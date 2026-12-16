@@ -83,3 +83,18 @@ describe("paperToSlots", () => {
         expect(code).toMatch(/color_sensor\.color\(port\.B\) not in \(color\.BLUE, color\.AZURE, color\.TURQUOISE\)/);
     });
 });
+
+describe("incomplete steps (spec 6b)", () => {
+    const { runCheck: rc, paperToSlots: p2s } = require("./paperToSlots");
+    const { isIncomplete, incompleteIndexes } = require("../model");
+    test("sensor with an empty spot is incomplete and never runs", () => {
+        const steps = [{ kind: "color", color: null }, { kind: "button", button: "press" }, null, { kind: "button", button: null }];
+        expect(isIncomplete(steps[0])).toBe(true);
+        expect(isIncomplete(steps[1])).toBe(false);
+        expect(isIncomplete(null)).toBe(false);
+        expect(incompleteIndexes(steps)).toEqual([0, 3]);
+        expect(rc(steps)).toEqual({ ok: false, incomplete: [0, 3] });
+        expect(rc([{ kind: "stop" }]).ok).toBe(true);
+        expect(p2s(steps, {}).stepIndexBySlot).toEqual([1]);
+    });
+});

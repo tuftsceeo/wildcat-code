@@ -20,6 +20,10 @@ const phaseFor = (t, lift) => {
     return away ? "refill" : "lifted";
 };
 
+/** Direction tray cards show their empty speed spot unless speed is hidden (spec 3) */
+export const hasSpot = (t, hidden = {}) =>
+    t.cardType === "direction" && t.value !== "stop-motor" && !hidden.speed;
+
 const Tray = ({ level, hidden = {}, lift }) => (
     <div className={styles.tray} data-tray-level={levelFor(level, "default")}>
         {trayTiles(level, hidden).map((t) =>
@@ -28,7 +32,7 @@ const Tray = ({ level, hidden = {}, lift }) => (
                     <GlyphLayer cardType={t.cardType} value={t.value} level={level} cw={t.w} ch={t.h} />
                 </div>
             ) : (
-                <Tile key={`${t.cardType}-${t.value}`} {...t} level={level} drag="tray" phase={phaseFor(t, lift)} />
+                <Tile key={`${t.cardType}-${t.value}`} {...t} level={level} drag="tray" phase={phaseFor(t, lift)} spot={hasSpot(t, hidden)} />
             ),
         )}
     </div>

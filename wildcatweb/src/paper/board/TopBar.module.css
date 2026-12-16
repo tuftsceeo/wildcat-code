@@ -10,9 +10,15 @@
     background: var(--paper-chrome-bg);
 }
 
-.right {
+.right,
+.left {
     display: flex;
     align-items: center;
+}
+
+/* Redo: the Undo artwork mirrored */
+.redo .art {
+    transform: scaleX(-1);
 }
 
 .icon {

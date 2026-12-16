@@ -11,7 +11,7 @@ import {
     ClearSlotRequest,
     ClearSlotResponse,
 } from "../../features/bluetooth/ble_resources/messages";
-import { paperToSlots } from "./paperToSlots";
+import { paperToSlots, runCheck } from "./paperToSlots";
 
 /** Colour merges pinned for paper mode */
 export const PINNED_SIMPLIFY_COLORS = {
@@ -107,6 +107,7 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
 
     const start = useCallback(
         async (steps) => {
+            if (!runCheck(steps).ok) return false; // incomplete steps never run
             let activeBle = ble;
             if (!isConnected) {
                 activeBle = setSimulatedHub(true);

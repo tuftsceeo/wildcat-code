@@ -1,6 +1,6 @@
 import {
     TAP_THRESHOLD_PX, SNAP_DISTANCE, isTap, distanceToRect,
-    nearestSlot, tileCentre, clientToBoard,
+    nearestSlot, nearestTarget, tileCentre, clientToBoard,
 } from "./geometry";
 
 const r = { x: 0, y: 0, w: 100, h: 50 };
@@ -55,4 +55,16 @@ test("clientToBoard", () => {
     const board = { left: 100, top: 50, width: 640, height: 400 };
     expect(clientToBoard(420, 150, board, 0.5)).toEqual({ x: 640, y: 200 });
     expect(clientToBoard(100, 50, board, 1)).toEqual({ x: 0, y: 0 });
+});
+
+test("nearestTarget picks the single closest target rect within 40", () => {
+    const ts = [
+        { index: 0, part: "slot", x: 0, y: 0, w: 100, h: 50 },
+        { index: 1, part: "spot", x: 200, y: 0, w: 50, h: 50 },
+    ];
+    expect(nearestTarget({ x: 50, y: 25 }, ts)).toEqual({ index: 0, part: "slot" });
+    expect(nearestTarget({ x: 165, y: 25 }, ts)).toEqual({ index: 1, part: "spot" });
+    expect(nearestTarget({ x: 140, y: 25 }, [ts[0], { ...ts[1], x: 180 }])).toEqual({ index: 0, part: "slot" });
+    expect(nearestTarget({ x: 300, y: 25 }, ts)).toBeNull();
+    expect(nearestTarget({ x: 0, y: 0 }, [])).toBeNull();
 });

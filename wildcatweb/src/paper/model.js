@@ -31,8 +31,10 @@ export const AVAILABLE_LEVELS = ["paper", "paper-color"];
  *   { kind: "motor",  direction: "forward" | "backward", speed: "fast" | "medium" | "slow" | null }
  *   { kind: "stop" }                                   (the stop-motor glyph)
  *   { kind: "time",   seconds: 1..99 }
- *   { kind: "color",  color: one of COLORS }
- *   { kind: "button", button: "press" | "not-pressed" }
+ *   { kind: "color",  color: one of COLORS | null }
+ *   { kind: "button", button: "press" | "not-pressed" | null }
+ * A null colour/button is a sensor card with an empty value spot; it only
+ * happens with Component icons on, and the step is incomplete (spec 6b).
  */
 export const STEP_KINDS = ["motor", "stop", "time", "color", "button"];
 
@@ -61,4 +63,52 @@ export const stepFromTile = (cardType, value) => {
         default:
             return null;
     }
+};
+
+/** Card types that are VALUE cards (half size); the rest are THING cards (spec 2) */
+export const VALUE_CARD_TYPES = ["speed", "color", "button"];
+export const isValueCard = (cardType) => VALUE_CARD_TYPES.includes(cardType);
+
+/** @returns {boolean} A sensor step whose value spot is empty (spec 6b) */
+export const isIncomplete = (step) =>
+    !!step &&
+    ((step.kind === "color" && !step.color) || (step.kind === "button" && !step.button));
+
+/** @returns {number[]} Indexes of incomplete steps */
+export const incompleteIndexes = (steps) =>
+    (steps || []).reduce((acc, step, i) => (isIncomplete(step) ? [...acc, i] : acc), []);
+
+/**
+ * Whether a step has a value spot (spec 3)
+ *
+ * @param {Object|null} step
+ * @param {Object} [opts] - { componentIcons, hidden }
+ * @returns {boolean}
+ */
+export const hasValueSpot = (step, opts = {}) => {
+    if (!step) return false;
+    switch (step.kind) {
+        case "motor":
+            return !(opts.hidden && opts.hidden.speed);
+        case "time":
+            return true;
+        case "color":
+        case "button":
+            return !!opts.componentIcons;
+        default:
+            return false;
+    }
+};
+
+/**
+ * The value card sitting in a step, as a tray-like source, or null
+ *
+ * @returns {{cardType:string, value:string}|null}
+ */
+export const valueOf = (step) => {
+    if (!step) return null;
+    if (step.kind === "motor" && step.speed) return { cardType: "speed", value: step.speed };
+    if (step.kind === "color" && step.color) return { cardType: "color", value: step.color };
+    if (step.kind === "button" && step.button) return { cardType: "button", value: step.button };
+    return null;
 };

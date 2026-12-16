@@ -5,30 +5,41 @@
  */
 
 import React from "react";
-import { G, slotRects, hasSensorIdentity } from "./layout";
-import { box, CardLayer, GlyphLayer, labelFor } from "./Tile";
+import { G, slotRects } from "./layout";
+import { box, CardLayer, GlyphLayer, labelFor, EmptySpot, SPOT_X, SPOT_Y } from "./Tile";
+import { hasValueSpot, isIncomplete } from "../model";
 import styles from "./StepSlot.module.css";
 
-const RIGHT_X = G.WIDE_W - G.VALUE_INSET - G.SQ_W;
-const RIGHT_Y = (G.WIDE_H - G.SQ_H) / 2;
+const RIGHT_X = SPOT_X;
+const RIGHT_Y = SPOT_Y;
 
 const SENSOR_ID = {
     color: { value: "colorSensor", w: 85.52, h: 85.52 },
     button: { value: "buttonDevice", w: 76.43, h: 76.42 },
 };
 
-/** Square value tile on the right of the step */
-const RightTile = ({ cardType, value, level, className }) => (
+/**
+ * Value card (half size) inside a step: on the value spot, or left-justified
+ * (spec 6a). Draggable on its own as part "value" when index is given.
+ */
+const ValueCard = ({ cardType, value, level, className, x = RIGHT_X, index }) => (
     <div
         className={`${styles.part} ${className || ""}`}
-        style={box(RIGHT_X, RIGHT_Y, G.SQ_W, G.SQ_H)}
+        style={box(x, RIGHT_Y, G.SQ_W, G.SQ_H)}
         data-card-type={cardType}
         data-value={value}
+        data-drag={index !== undefined ? "slot" : undefined}
+        data-step-index={index}
+        data-part={index !== undefined ? "value" : undefined}
     >
         <CardLayer shape="square" />
         <GlyphLayer cardType={cardType} value={value} level={level} cw={G.SQ_W} ch={G.SQ_H} />
     </div>
 );
+
+/** @returns {boolean} The step is drawn on a wide thing card (spec 2); a colour/button with icons off is a value card alone */
+export const hasThingCard = (step, opts = {}) =>
+    !!step && !((step.kind === "color" || step.kind === "button") && !opts.componentIcons);
 
 /** Describe a step for screen readers */
 const describe = (step) => {
@@ -41,15 +52,19 @@ const describe = (step) => {
         case "time":
             return `Wait ${step.seconds} seconds`;
         case "color":
-            return `Wait for ${labelFor(step.color)}`;
+            return step.color ? `Wait for ${labelFor(step.color)}` : "Colour sensor, needs a colour";
         case "button":
-            return `Wait for button ${labelFor(step.button)}`;
+            return step.button ? `Wait for button ${labelFor(step.button)}` : "Button sensor, needs a button card";
         default:
             return "";
     }
 };
 
-export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0 }) => {
+/**
+ * Contents of a filled step. `opts` = {componentIcons, hidden}; `valueIndex`
+ * makes the value card draggable on its own; `spotClass` is added to an empty spot.
+ */
+export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0, opts = {}, valueIndex, spotClass, hideValue }) => {
     switch (step.kind) {
         case "motor":
             return (
@@ -57,14 +72,17 @@ export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0 }
                     <div className={styles.part} style={box(0, 0, G.WIDE_W, G.WIDE_H)} data-card-type="direction" data-value={step.direction}>
                         <GlyphLayer cardType="direction" value={step.direction} level={level} cw={G.WIDE_W} ch={G.WIDE_H} className="a-spin" />
                     </div>
-                    {step.speed && (
-                        <RightTile
+                    {step.speed && !hideValue ? (
+                        <ValueCard
                             key={arrive}
                             cardType="speed"
                             value={step.speed}
                             level={level}
+                            index={valueIndex}
                             className={arrive ? styles[`arrive-${step.speed}`] : ""}
                         />
+                    ) : (
+                        hasValueSpot(step, opts) && <EmptySpot />
                     )}
                 </>
             );
@@ -92,12 +110,20 @@ export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0 }
         case "button": {
             const id = SENSOR_ID[step.kind];
             const value = step.kind === "color" ? step.color : step.button;
+            if (!opts.componentIcons) {
+                // Icons off: the value card alone, left-justified (spec 6a)
+                return value && !hideValue ? <ValueCard cardType={step.kind} value={value} level={level} x={G.VALUE_INSET} index={valueIndex} /> : null;
+            }
             return (
                 <>
-                    {hasSensorIdentity(level) && (
-                        <GlyphLayer cardType="sensor-identity" value={id.value} level={level} cw={id.w} ch={G.WIDE_H} dx={G.VALUE_INSET} />
+                    <div className={styles.part} style={box(G.VALUE_INSET, 0, id.w, G.WIDE_H)} data-card-type="sensor-identity" data-value={id.value}>
+                        <GlyphLayer cardType="sensor-identity" value={id.value} level="paper" cw={id.w} ch={G.WIDE_H} />
+                    </div>
+                    {value && !hideValue ? (
+                        <ValueCard cardType={step.kind} value={value} level={level} index={valueIndex} />
+                    ) : (
+                        <EmptySpot className={spotClass} data-incomplete="true" />
                     )}
-                    <RightTile cardType={step.kind} value={value} level={level} />
                 </>
             );
         }
@@ -117,10 +143,15 @@ export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0 }
  * @param {boolean} [props.dragging] - This step is being dragged (hidden in place)
  * @param {number} [props.pressed] - Counter of accepted drops here (plays the press, 6.3)
  * @param {boolean} [props.arrived] - The last drop here was a speed tile (animal arrives, 6.7)
+ * @param {Object} [props.opts] - {componentIcons, hidden} (spec 3, 6)
+ * @param {"card"|"value"} [props.draggingPart] - Only the value card is being dragged (the rest stays)
+ * @param {number} [props.nudge] - Counter of refused Go taps: an incomplete spot breathes once more
  */
-const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0, arrived = false }) => {
+const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0, arrived = false, opts = {}, draggingPart, nudge = 0 }) => {
+    const valueOnly = dragging && draggingPart === "value";
+    const spotClass = [styles.incomplete, nudge > 0 && (nudge % 2 ? styles.nudgeA : styles.nudgeB)].filter(Boolean).join(" ");
     const r = slotRects()[index];
-    const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && styles.dragging, pressed > 0 && (pressed % 2 ? styles.pressA : styles.pressB)]
+    const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && !valueOnly && styles.dragging, pressed > 0 && (pressed % 2 ? styles.pressA : styles.pressB)]
         .filter(Boolean)
         .join(" ");
     return (
@@ -138,14 +169,25 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                 data-step-index={index}
                 data-drag={step ? "slot" : undefined}
                 data-kind={step ? step.kind : "empty"}
+                data-incomplete={isIncomplete(step) ? "true" : undefined}
                 role="group"
                 tabIndex={0}
                 aria-label={`Step ${index + 1}: ${describe(step)}`}
             >
-                {step && !dragging && (
+                {step && (!dragging || valueOnly) && (
                     <>
-                        <CardLayer shape="wide" />
-                        <StepContent step={step} index={index} level={level} renderTimerValue={renderTimerValue} arrive={arrived ? pressed : 0} />
+                        {hasThingCard(step, opts) && <CardLayer shape="wide" />}
+                        <StepContent
+                            step={step}
+                            index={index}
+                            level={level}
+                            renderTimerValue={renderTimerValue}
+                            arrive={arrived ? pressed : 0}
+                            opts={opts}
+                            valueIndex={index}
+                            spotClass={spotClass}
+                            hideValue={valueOnly}
+                        />
                     </>
                 )}
             </div>

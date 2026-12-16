@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { X, Type, Palette, Volume2, Layers, Globe, Accessibility, UserRound, SlidersHorizontal, MessageCircleMore, Users, ChevronDown, Zap, Eye } from "lucide-react";
+import { X, Type, Palette, Volume2, Layers, Globe, Accessibility, UserRound, SlidersHorizontal, MessageCircleMore, Users, ChevronDown, Zap, Eye, LayoutGrid } from "lucide-react";
 import Portal from "../../../common/components/Portal";
 import { useCustomization } from "../../../context/CustomizationContext";
 import ThemeSettings from "./ThemeSettings";
@@ -19,6 +19,7 @@ import PlaceholderSettings from "./PlaceholderSettings";
 import VoiceSettings from "./VoiceSettings";
 import AccessibilitySettings from "./AccessibilitySettings";
 import SettingsCarousel from "./SettingsCarousel";
+import PaperCardSettings from "../../../paper/settings/PaperCardSettings";
 import styles from "../styles/CustomizationPage.module.css";
 
 /**
@@ -31,7 +32,7 @@ import styles from "../styles/CustomizationPage.module.css";
  * @param {Function} props.updateMissionSteps - Function to update mission steps
  * @returns {JSX.Element} Complete settings panel UI
  */
-const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
+const CustomizationPage = ({ close, slotData = [], updateMissionSteps, layout }) => {
     // State for the active tab index
     const [activeTab, setActiveTab] = useState(0);
     const [showMoreHint, setShowMoreHint] = useState(false);
@@ -188,6 +189,17 @@ const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
             priority: "low",
         }, */
     ];
+    // Paper layout: one extra tab for the card settings
+    if (layout === "paper") {
+        tabs.push({
+            id: "cards",
+            icon: <LayoutGrid size={32} />,
+            name: "Cards",
+            color: "var(--color-primary-main)",
+            available: true,
+            priority: "high",
+        });
+    }
 
     // Handle clicks outside the panel to close it
     useEffect(() => {
@@ -238,6 +250,8 @@ const CustomizationPage = ({ close, slotData = [], updateMissionSteps }) => {
                 return <VoiceSettings />;
             case "accessibility":
                 return <AccessibilitySettings />;
+            case "cards":
+                return <PaperCardSettings />;
             default:
                 return <PlaceholderSettings feature={currentTab} />;
         }

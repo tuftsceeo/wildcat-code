@@ -1,35 +1,3 @@
-.overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    overflow: auto;
-    background: var(--paper-dialog-bg);
-    color: var(--paper-text-body);
-    font-family: var(--paper-font-ui);
-    padding: var(--spacing-6);
-}
-.header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: var(--spacing-6);
-}
-.title {
-    margin: 0;
-    font: var(--paper-font-ui-title);
-    letter-spacing: var(--paper-font-ui-title-tracking);
-}
-.done {
-    min-height: var(--paper-hit-target-min);
-    padding: var(--spacing-2) var(--spacing-6);
-    border: var(--paper-stroke-button) solid var(--paper-card-stroke);
-    border-radius: var(--paper-radius-button);
-    background: var(--paper-card-stroke);
-    color: var(--paper-card-bg);
-    font: var(--paper-font-ui-body);
-    font-weight: var(--paper-font-weight-bold);
-    cursor: pointer;
-}
 .rows {
     display: flex;
     flex-direction: column;
@@ -71,8 +39,7 @@
     font: var(--paper-font-ui-label);
     cursor: pointer;
 }
-.option:focus-visible,
-.done:focus-visible {
+.option:focus-visible {
     outline: var(--paper-stroke-button) solid var(--paper-focus-ring);
     outline-offset: var(--spacing-1);
 }
@@ -156,8 +123,7 @@
     background: var(--paper-card-bg);
     color: var(--paper-text-body);
 }
-:global(body.high-contrast) .option.selected,
-:global(body.high-contrast) .done {
+:global(body.high-contrast) .option.selected {
     border: var(--paper-stroke-button) solid var(--paper-card-stroke);
     background: var(--paper-card-stroke);
     color: var(--paper-card-bg);
@@ -167,9 +133,4 @@
     border-color: var(--paper-text-muted);
     color: var(--paper-text-muted);
     opacity: var(--paper-inactive-opacity);
-}
-.sectionTitle {
-    margin: var(--spacing-4) 0 0;
-    font: var(--paper-font-ui-title);
-    letter-spacing: var(--paper-font-ui-title-tracking);
 }

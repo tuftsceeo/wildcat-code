@@ -9,6 +9,7 @@ import { AVAILABLE_LANGUAGES, COMPLEXITY_LEVELS } from "../translations/loader";
 import { DEFAULT_ACTION_OPTIONS, normalizeActionOptions } from "../features/settings/utils/actionOptions";
 import { DEFAULT_DISPLAY_OPTIONS, normalizeDisplayOptions } from "../features/settings/utils/displayOptions";
 import { DEFAULT_SENSE_OPTIONS, normalizeSenseOptions } from "../features/settings/utils/senseOptions";
+import { DEFAULT_PAPER_OPTIONS, normalizePaperOptions } from "../features/settings/utils/paperOptions";
 import { AUTO_WAIT_DEFAULTS } from "../code-generation/codeGenerator";
 import { applyReadingPreset } from "../features/settings/utils/readingPresets";
 
@@ -81,9 +82,10 @@ export const useCustomization = () => useContext(CustomizationContext);
  * @param {Object} props - Provider props
  * @param {React.ReactNode} props.children - Child components
  * @param {Function} props.onStepCountChange - Optional callback when step count changes
+ * @param {string} [props.themeOverride] - Used for body data-theme instead of the user's theme (e.g. "paper")
  * @returns {JSX.Element} Context provider
  */
-export const CustomizationProvider = ({ children, onStepCountChange, storageKey = "customizationSettings", initialSettings }) => {
+export const CustomizationProvider = ({ children, onStepCountChange, storageKey = "customizationSettings", initialSettings, themeOverride }) => {
     // Reading level settings - enhanced with support from our translation system
     const [readingLevel, setReadingLevel] = useState("intermediate");
 
@@ -125,6 +127,8 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
     const [endOfRun, setEndOfRunState] = useState("stay");
     const [displayOptions, setDisplayOptionsState] = useState(DEFAULT_DISPLAY_OPTIONS);
     const [senseOptions, setSenseOptionsState] = useState(DEFAULT_SENSE_OPTIONS);
+    // Paper layout (Cards tab): levels, hidden trays, Component icons
+    const [paperOptions, setPaperOptionsState] = useState(DEFAULT_PAPER_OPTIONS);
     // Pause after each action step (Play and Test), and its default length
     const [autoWait, setAutoWaitState] = useState(false);
     const [autoWaitDefault, setAutoWaitDefaultState] = useState(1);
@@ -143,6 +147,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
     const setEndOfRun = (value) => setEndOfRunState(END_OF_RUN_OPTIONS.includes(value) ? value : "stay");
     const setDisplayOptions = (value) => setDisplayOptionsState(normalizeDisplayOptions(value));
     const setSenseOptions = (value) => setSenseOptionsState(normalizeSenseOptions(value));
+    const setPaperOptions = (value) => setPaperOptionsState(normalizePaperOptions(value));
     const setAutoWait = (value) => setAutoWaitState(value === true);
     const setAutoWaitDefault = (value) => setAutoWaitDefaultState(AUTO_WAIT_DEFAULTS.includes(value) ? value : 1);
     const setReadAloud = (value) => setReadAloudState(typeof value === "boolean" ? value : null);
@@ -194,6 +199,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
                 setEndOfRun(parsed.endOfRun);
                 setDisplayOptions(parsed.displayOptions);
                 setSenseOptions(parsed.senseOptions);
+                setPaperOptions(parsed.paperOptions);
                 setAutoWait(parsed.autoWait);
                 setAutoWaitDefault(parsed.autoWaitDefault);
                 setReadAloud(parsed.readAloud);
@@ -231,6 +237,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
                 endOfRun,
                 displayOptions,
                 senseOptions,
+                paperOptions,
                 autoWait,
                 autoWaitDefault,
                 readAloud,
@@ -264,6 +271,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
         endOfRun,
         displayOptions,
         senseOptions,
+        paperOptions,
         autoWait,
         autoWaitDefault,
         readAloud,
@@ -274,7 +282,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
     // Apply theme and accessibility settings to document
     useEffect(() => {
         // Set theme data attribute on body
-        document.body.dataset.theme = theme;
+        document.body.dataset.theme = themeOverride || theme;
 
         // Apply dyslexia font class
         if (useDyslexiaFont) {
@@ -305,7 +313,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
         document.body.dataset.reduceMotion = reduceMotion;
         document.body.dataset.reduceSound = reduceSound;
         document.body.dataset.littleAnimations = littleAnimations;
-    }, [theme, useDyslexiaFont, highContrast, largeText, reduceMotion, reduceSound, colorScheme, borderThickness, littleAnimations]);
+    }, [theme, themeOverride, useDyslexiaFont, highContrast, largeText, reduceMotion, reduceSound, colorScheme, borderThickness, littleAnimations]);
 
     // Add effect to notify when step count changes
     useEffect(() => {
@@ -375,6 +383,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
         setEndOfRun("stay");
         setDisplayOptions(applyReadingPreset(DEFAULT_DISPLAY_OPTIONS, DEFAULT_READING_LEVEL));
         setSenseOptions(DEFAULT_SENSE_OPTIONS);
+        setPaperOptions(DEFAULT_PAPER_OPTIONS);
         setAutoWait(false);
         setAutoWaitDefault(1);
         setReadAloud(null);
@@ -452,6 +461,8 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
         setDisplayOptions,
         senseOptions,
         setSenseOptions,
+        paperOptions,
+        setPaperOptions,
         autoWait,
         setAutoWait,
         autoWaitDefault,

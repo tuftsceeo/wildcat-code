@@ -6,7 +6,7 @@
 
 import React from "react";
 import { CARD_WIDE, CARD_SQUARE, GLYPHS, STANDALONE } from "../artwork/assets";
-import { AVAILABLE_LEVELS } from "../model";
+import { AVAILABLE_LEVELS, TIMER_DEFAULT } from "../model";
 import { G, levelFor } from "./layout";
 import styles from "./Tile.module.css";
 
@@ -80,6 +80,44 @@ export const CardLayer = ({ shape, dx = 0, dy = 0 }) =>
         <Svg svg={CARD_SQUARE} style={box(dx - 1.5, dy - 1.5, 116.62, 100.23)} />
     );
 
+/** Value spot / square position inside a wide card (spec 3, handoff 4.2) */
+export const SPOT_X = G.WIDE_W - G.VALUE_INSET - G.SQ_W;
+export const SPOT_Y = (G.WIDE_H - G.SQ_H) / 2;
+
+/** Empty dashed value spot (spec 3) */
+export const EmptySpot = ({ className, ...rest }) => (
+    <div className={`${styles.spot} ${className || ""}`} style={box(SPOT_X, SPOT_Y, G.SQ_W, G.SQ_H)} aria-hidden="true" {...rest} />
+);
+
+/**
+ * Card face of a tray tile (also used for its lifted copy): card, glyph, and
+ * for wide cards the value spot. The timer is a thing card: bare clock on the
+ * left, number square on the right (spec 4).
+ *
+ * @param {boolean} [props.spot] - Direction card shows an empty value spot
+ */
+export const TileFace = ({ cardType, value, level, w, h, shape, spot }) => {
+    if (cardType === "time") {
+        return (
+            <>
+                <CardLayer shape="wide" />
+                <GlyphLayer cardType="time" value={value} level={level} cw={G.SQ_W} ch={G.SQ_H} dx={G.VALUE_INSET} dy={SPOT_Y} />
+                <div className={styles.layer} style={box(SPOT_X, SPOT_Y, G.SQ_W, G.SQ_H)}>
+                    <CardLayer shape="square" />
+                    <div className={styles.number}>{TIMER_DEFAULT}</div>
+                </div>
+            </>
+        );
+    }
+    return (
+        <>
+            <CardLayer shape={shape} />
+            <GlyphLayer cardType={cardType} value={value} level={level} cw={w} ch={h} />
+            {spot && <EmptySpot />}
+        </>
+    );
+};
+
 /**
  * A tray tile: card + glyph at an absolute board position
  *
@@ -91,9 +129,10 @@ export const CardLayer = ({ shape, dx = 0, dy = 0 }) =>
  * @param {number} props.y
  * @param {"wide"|"square"} props.shape
  * @param {string} [props.drag] - data-drag marker ("tray") for usePointerDrag
+ * @param {boolean} [props.spot] - Show an empty value spot (direction cards, spec 3)
  * @param {"lifted"|"refill"} [props.phase] - Tray state while its copy is dragged (handoff 6.8)
  */
-const Tile = ({ cardType, value, level, x, y, shape = "square", drag, phase }) => {
+const Tile = ({ cardType, value, level, x, y, shape = "square", drag, phase, spot }) => {
     const w = shape === "wide" ? G.WIDE_W : G.SQ_W;
     const h = shape === "wide" ? G.WIDE_H : G.SQ_H;
     return (
@@ -107,8 +146,7 @@ const Tile = ({ cardType, value, level, x, y, shape = "square", drag, phase }) =
             data-value={value}
             data-drag={drag}
         >
-            <CardLayer shape={shape} />
-            <GlyphLayer cardType={cardType} value={value} level={level} cw={w} ch={h} />
+            <TileFace cardType={cardType} value={value} level={level} w={w} h={h} shape={shape} spot={spot} />
         </div>
     );
 };

@@ -1968,11 +1968,11 @@ body[data-theme="paper"] {
     --paper-card-stroke: rgb(77, 77, 77);
     --paper-chrome-bg: rgb(77, 77, 77);
     --paper-chrome-icon: rgb(242, 242, 242);
-    --paper-paper: rgb(255, 255, 255);
+    --paper-paper: var(--color-background);
     --paper-board-bg: var(--paper-paper);
-    --paper-card-bg: var(--paper-paper);
-    --paper-dialog-bg: var(--paper-paper);
-    --paper-slot-fill: rgb(242, 242, 242);
+    --paper-card-bg: var(--panel-bg);
+    --paper-dialog-bg: var(--panel-bg);
+    --paper-slot-fill: var(--color-gray-faint);
     --paper-slot-border: rgb(224, 224, 224);
     --paper-slot-outline: var(--paper-slot-border);
     --paper-landing-outline: var(--paper-card-stroke);
@@ -1980,10 +1980,14 @@ body[data-theme="paper"] {
     --paper-go-green: rgb(75, 164, 80);
     --paper-go-panel: rgb(201, 229, 198);
     --paper-stop-red: rgb(233, 54, 40);
-    --paper-text-body: rgb(34, 34, 34);
+    --paper-text-body: var(--color-text);
     --paper-text-muted: rgb(89, 89, 89);
     --paper-scrim: rgba(0, 0, 0, 0.35);
     --paper-focus-ring: var(--paper-ink);
+    /* Value spot (pre-filled value area on a card) */
+    --paper-value-spot-stroke: rgb(140, 140, 140);
+    --paper-value-spot-width: 2px;
+    --paper-value-spot-radius: 12px;
 
     /* Paper typography (handoff 2.2; board sizes are board units) */
     --paper-font-mono: "Kode Mono", ui-monospace, monospace;
@@ -2097,6 +2101,9 @@ body.high-contrast[data-theme="paper"] {
     --paper-text-muted: rgb(0, 0, 0);
     --paper-scrim: rgba(0, 0, 0, 0.6);
     --paper-focus-ring: rgb(0, 0, 0);
+    --paper-value-spot-stroke: rgb(0, 0, 0);
+    --paper-value-spot-width: 2px;
+    --paper-value-spot-radius: 12px;
     --paper-focus-gap: rgb(255, 255, 255);
     --paper-stroke-card: 3px;
     --paper-stroke-landing: 4px;

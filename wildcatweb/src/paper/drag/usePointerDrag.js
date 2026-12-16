@@ -1,8 +1,8 @@
 // Pointer Events drag for paper mode (handoff 6.2). Works for mouse, touch and pen.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { clientToBoard, isTap, nearestSlot, tileCentre } from "./geometry";
-import { acceptsDrop, applyDrop } from "./applyDrop";
-import { slotRects } from "../board/layout";
+import { clientToBoard, isTap, nearestTarget, tileCentre } from "./geometry";
+import { applyDrop, validTargets } from "./applyDrop";
+import { targetRect } from "../board/layout";
 import { labelFor } from "../board/Tile";
 
 /** Spoken name of a drag source, e.g. "Forward" or "Step 2" */
@@ -17,7 +17,7 @@ export const dropMessage = (source, target) =>
 
 /**
  * Drag sources are elements with data-drag="tray" (plus data-card-type, data-value)
- * or data-drag="slot" (plus data-step-index), positioned with left/top/width/height
+ * or data-drag="slot" (plus data-step-index, and data-part="value" on a value card), positioned with left/top/width/height
  * in board units.
  *
  * @param {Object} opts
@@ -26,21 +26,22 @@ export const dropMessage = (source, target) =>
  * @param {Function} [opts.onStepsChange] - (newSteps) => void
  * @param {Function} [opts.onTapStep] - (index) => void
  * @param {boolean} [opts.locked] - Disable dragging placed steps
+ * @param {Object} [opts.dropOptions] - {componentIcons, hidden} for the drop rules
  * Keyboard (handoff 10): Space/Enter on a focused tray tile or filled step picks it
  * up, arrow keys (or number keys) move between valid targets, Space/Enter drops, Esc cancels.
  * Enter on a timer step opens the stepper instead; Delete removes a focused step.
  *
  * @returns {{drag: Object|null, onPointerDown: Function, onKeyDown: Function,
  *   pressed: Object|null, refused: Object|null, removed: Object|null, message: string}}
- *   drag = {source, rect, target, keyboard?}; pressed = {index, n, cardType} after an accepted drop;
+ *   drag = {source, rect, target, targetPart, targets, keyboard?} (target is a step index); pressed = {index, n, cardType} after an accepted drop;
  *   removed = {step, rect, n} while a step dropped off the board fades (6.6, not in Still);
  *   refused = {source, rect, home} while the "no" shake plays (not in Still)
  */
-export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapStep, locked }) {
+export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapStep, locked, dropOptions }) {
     const [drag, setDrag] = useState(null);
     const live = useRef(null);
     const props = useRef({});
-    props.current = { steps, onStepsChange, onTapStep, locked };
+    props.current = { steps, onStepsChange, onTapStep, locked, dropOptions: dropOptions || {} };
     const [pressed, setPressed] = useState(null);
     const [refused, setRefused] = useState(null);
     const [message, setMessage] = useState("");
@@ -107,7 +108,7 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
             if (el.dataset.drag === "slot") {
                 const index = Number(el.dataset.stepIndex);
                 if (!cur[index]) return;
-                source = { from: "slot", index };
+                source = { from: "slot", index, part: el.dataset.part === "value" ? "value" : "card" };
             } else {
                 source = { from: "tray", cardType: el.dataset.cardType, value: el.dataset.value };
             }
@@ -118,15 +119,22 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                 w: parseFloat(el.style.width),
                 h: parseFloat(el.style.height),
             };
+            // A value card's box is relative to its step slot
+            const slotEl = source.part === "value" && el.parentElement && el.parentElement.closest("[data-step-index]");
+            if (slotEl) {
+                origin.x += parseFloat(slotEl.style.left);
+                origin.y += parseFloat(slotEl.style.top);
+            }
             const toBoard = (ev) =>
                 clientToBoard(ev.clientX, ev.clientY, canvas.getBoundingClientRect(), Number(canvas.dataset.scale) || 1);
             const p0 = toBoard(e);
             const sx = e.clientX;
             const sy = e.clientY;
+            const targets = validTargets(cur, source, props.current.dropOptions);
             const place = (ev) => {
                 const p = toBoard(ev);
                 const rect = { ...origin, x: origin.x + p.x - p0.x, y: origin.y + p.y - p0.y };
-                const near = nearestSlot(tileCentre(rect), slotRects());
+                const near = nearestTarget(tileCentre(rect), targets.map(targetRect));
                 return { rect, near };
             };
 
@@ -139,8 +147,7 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                     d.started = true;
                 }
                 const { rect, near } = place(ev);
-                const target = near !== null && acceptsDrop(props.current.steps, source, near) ? near : null;
-                setDrag({ source, rect, target });
+                setDrag({ source, rect, target: near ? near.index : null, targetPart: near ? near.part : null, targets });
             };
             d.onUp = (ev) => {
                 if (ev.pointerId !== d.pointerId) return;
@@ -152,14 +159,15 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                     if (source.from === "slot" && p.onTapStep) p.onTapStep(source.index);
                     return;
                 }
-                const next = applyDrop(p.steps, source, near);
-                if (next && near === null && source.from === "slot") fadeOut(p.steps[source.index], rect);
+                const next = applyDrop(p.steps, source, near, p.dropOptions);
+                const at = near ? near.index : null;
+                if (next && at === null && source.from === "slot" && source.part !== "value") fadeOut(p.steps[source.index], rect);
                 if (next) {
-                    commit(next, near, source);
-                    setMessage(dropMessage(source, near));
-                } else if (source.from === "tray" || near !== null) {
+                    commit(next, at === null && source.part === "value" ? source.index : at, source);
+                    setMessage(dropMessage(source, at));
+                } else if (source.from === "tray" || at !== null) {
                     refuse(source, rect, origin);
-                    setMessage(near === null ? `${nameOf(source)} not placed` : `${nameOf(source)} does not fit in step ${near + 1}`);
+                    setMessage(at === null ? `${nameOf(source)} not placed` : `${nameOf(source)} does not fit in step ${at + 1}`);
                 }
             };
             d.onCancel = (ev) => {
@@ -183,13 +191,14 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
     );
 
     // Keyboard drag: targets are the slots that accept the source
-    const targetsFor = (source) =>
-        props.current.steps
-            .map((_, i) => i)
-            .filter((i) => !(source.from === "slot" && i === source.index) && acceptsDrop(props.current.steps, source, i));
-    const kbRect = (d, index) => {
-        const t = slotRects()[index];
+    const targetsFor = (source) => validTargets(props.current.steps, source, props.current.dropOptions);
+    const kbRect = (d, target) => {
+        const t = targetRect(target);
         return { x: t.x + 14, y: t.y - 14, w: d.size.w, h: d.size.h };
+    };
+    const kbDrag = (d) => {
+        const t = d.targets[d.at];
+        return { source: d.source, rect: kbRect(d, t), target: t.index, targetPart: t.part, targets: d.targets, keyboard: true };
     };
     const focusSlot = (index) => {
         const canvas = canvasRef && canvasRef.current;
@@ -214,7 +223,7 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                 } else if (/^Arrow/.test(key) || /^[1-9]$/.test(key)) {
                     e.preventDefault();
                     if (/^[1-9]$/.test(key)) {
-                        const at = d.targets.indexOf(Number(key) - 1);
+                        const at = d.targets.findIndex((t) => t.index === Number(key) - 1);
                         if (at < 0) {
                             setMessage(`${nameOf(d.source)} does not fit in step ${key}`);
                             return;
@@ -224,14 +233,14 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                         const dir = key === "ArrowUp" || key === "ArrowLeft" ? -1 : 1;
                         d.at = (d.at + dir + n) % n;
                     }
-                    const target = d.targets[d.at];
-                    setDrag({ source: d.source, rect: kbRect(d, target), target, keyboard: true });
-                    setMessage(`Step ${target + 1}`);
+                    setDrag(kbDrag(d));
+                    setMessage(`Step ${d.targets[d.at].index + 1}`);
                 } else if (isPick) {
                     e.preventDefault();
-                    const target = d.targets[d.at];
+                    const t = d.targets[d.at];
+                    const target = t.index;
                     end();
-                    commit(applyDrop(props.current.steps, d.source, target), target, d.source);
+                    commit(applyDrop(props.current.steps, d.source, t, props.current.dropOptions), target, d.source);
                     setMessage(dropMessage(d.source, target));
                     focusSlot(target);
                 } else if (key === "Tab") {
@@ -250,7 +259,7 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
                 if (!step || p.locked) return;
                 if (key === "Delete" || key === "Backspace") {
                     e.preventDefault();
-                    commit(applyDrop(p.steps, { from: "slot", index }, null), null);
+                    commit(applyDrop(p.steps, { from: "slot", index }, null, p.dropOptions), null);
                     setMessage(dropMessage({ from: "slot", index }, null));
                     return;
                 }
@@ -280,8 +289,8 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
             };
             next.onKey = () => {};
             live.current = next;
-            setDrag({ source, rect: kbRect(next, targets[0]), target: targets[0], keyboard: true });
-            setMessage(`${nameOf(source)} picked up. Step ${targets[0] + 1}. Arrow keys to move, Enter to drop, Escape to cancel.`);
+            setDrag(kbDrag(next));
+            setMessage(`${nameOf(source)} picked up. Step ${targets[0].index + 1}. Arrow keys to move, Enter to drop, Escape to cancel.`);
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [canvasRef, end],
