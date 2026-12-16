@@ -33,7 +33,7 @@ export const dropMessage = (source, target) =>
  *
  * @returns {{drag: Object|null, onPointerDown: Function, onKeyDown: Function,
  *   pressed: Object|null, refused: Object|null, removed: Object|null, message: string}}
- *   drag = {source, rect, target, targetPart, targets, keyboard?} (target is a step index); pressed = {index, n, cardType} after an accepted drop;
+ *   drag = {source, rect, target, targetPart, targets, keyboard?} (target is a step index); pressed = {index, n, cardType, wasEmpty} after an accepted drop;
  *   removed = {step, rect, n} while a step dropped off the board fades (6.6, not in Still);
  *   refused = {source, rect, home} while the "no" shake plays (not in Still)
  */
@@ -58,7 +58,7 @@ export default function usePointerDrag({ canvasRef, steps, onStepsChange, onTapS
         if (!next || !p.onStepsChange) return;
         p.onStepsChange(next);
         const cardType = source && source.from === "tray" ? source.cardType : null;
-        if (index !== null && index !== undefined) setPressed((old) => ({ index, n: old ? old.n + 1 : 1, cardType }));
+        if (index !== null && index !== undefined) setPressed((old) => ({ index, n: old ? old.n + 1 : 1, cardType, wasEmpty: !p.steps[index] }));
     };
     // Removing a step (handoff 6.6): the tile shrinks and fades where it was dropped
     const fadeOut = (step, rect) => {

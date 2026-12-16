@@ -159,6 +159,8 @@ const Board = ({
                             dragging={draggedIndex === i}
                             pressed={pressed && pressed.index === i ? pressed.n : 0}
                             arrived={pressed && pressed.index === i && pressed.cardType === "speed"}
+                            sensorArrived={!!(pressed && pressed.index === i && pressed.wasEmpty && componentIcons && (pressed.cardType === "color" || pressed.cardType === "button"))}
+                            stagger={list.slice(0, i).filter((s) => s && (s.kind === "color" || s.kind === "button")).length}
                             opts={dropOptions}
                             draggingPart={moving && moving.source.part === "value" ? "value" : "card"}
                             nudge={nudgeIncomplete}

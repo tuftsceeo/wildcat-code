@@ -249,3 +249,76 @@
 :global(.motion-still) .incomplete {
     opacity: 0.8;
 }
+
+/* Sensor card arrives underneath a colour/button value (spec 6b, 6c).
+   .layer holds the thing card or the sensor glyph; both scale about the slot centre */
+.layer {
+    position: absolute;
+    inset: 0;
+}
+
+/* 6b drop: sensor card rises beneath, 300 ms */
+.rise {
+    animation: sensor-rise calc(var(--paper-dur-short) * 2) var(--paper-ease-out) both;
+}
+
+/* 6b drop: value stays lifted and moves over the spot (150 ms), then presses (80 + 160 ms) */
+.settle {
+    animation: value-settle calc(var(--paper-dur-short) * 2 + var(--paper-dur-quick) + var(--paper-dur-release)) var(--paper-ease-out);
+}
+
+/* 6c off -> on: in place, 80 ms apart top to bottom */
+.riseIn {
+    animation: sensor-rise calc(var(--paper-dur-short) * 2) var(--paper-ease-out) calc(var(--stagger) * var(--paper-dur-quick)) both;
+}
+
+.slideIn {
+    animation: value-slide-in calc(var(--paper-dur-short) * 2 + var(--paper-dur-quick) + var(--paper-dur-release)) var(--paper-ease-out) calc(var(--stagger) * var(--paper-dur-quick)) both;
+}
+
+/* 6c on -> off: sensor card fades (150 ms), value moves to left-justified (300 ms) */
+.fadeOut {
+    animation: sensor-fade var(--paper-dur-short) var(--paper-ease-out) calc(var(--stagger) * var(--paper-dur-quick)) both;
+    pointer-events: none;
+}
+
+.slideOut {
+    animation: value-slide-out calc(var(--paper-dur-short) * 2) var(--paper-ease-out) calc(var(--stagger) * var(--paper-dur-quick)) both;
+}
+
+@keyframes sensor-rise {
+    from { transform: translateY(10px) scale(0.86); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+@keyframes sensor-fade {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* 540 ms: 0-28% lifted move over the spot, hold lifted while the sensor rises, 56-70% press, back */
+@keyframes value-settle {
+    0% { transform: translate(-6px, -8px) rotate(-2deg) scale(1.04); filter: var(--paper-shadow-lift); }
+    28% { transform: rotate(-2deg) scale(1.04); filter: var(--paper-shadow-lift); }
+    56% { transform: rotate(-2deg) scale(1.04); filter: var(--paper-shadow-lift); }
+    70% { transform: scale(0.97); filter: none; }
+    100% { transform: none; filter: none; }
+}
+
+/* 540 ms: 300 ms left-justified -> spot, then press */
+@keyframes value-slide-in {
+    0% { transform: translateX(calc(-1 * var(--spot-shift))); }
+    56% { transform: none; }
+    70% { transform: scale(0.97); }
+    100% { transform: none; }
+}
+
+@keyframes value-slide-out {
+    from { transform: translateX(var(--spot-shift)); }
+    to { transform: none; }
+}
+
+/* Still: the sensor card is simply gone */
+:global(.motion-still) .fadeOut {
+    display: none;
+}

@@ -4,7 +4,7 @@
  * thing (direction, timer, sensor identity), right half = its value.
  */
 
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { G, slotRects } from "./layout";
 import { box, CardLayer, GlyphLayer, labelFor, EmptySpot, SPOT_X, SPOT_Y } from "./Tile";
 import { hasValueSpot, isIncomplete } from "../model";
@@ -37,6 +37,16 @@ const ValueCard = ({ cardType, value, level, className, x = RIGHT_X, index }) =>
     </div>
 );
 
+/** Sensor identity glyph on the left of a colour/button thing card */
+const SensorGlyph = ({ kind }) => {
+    const id = SENSOR_ID[kind];
+    return (
+        <div className={styles.part} style={box(G.VALUE_INSET, 0, id.w, G.WIDE_H)} data-card-type="sensor-identity" data-value={id.value}>
+            <GlyphLayer cardType="sensor-identity" value={id.value} level="paper" cw={id.w} ch={G.WIDE_H} />
+        </div>
+    );
+};
+
 /** @returns {boolean} The step is drawn on a wide thing card (spec 2); a colour/button with icons off is a value card alone */
 export const hasThingCard = (step, opts = {}) =>
     !!step && !((step.kind === "color" || step.kind === "button") && !opts.componentIcons);
@@ -64,7 +74,7 @@ const describe = (step) => {
  * Contents of a filled step. `opts` = {componentIcons, hidden}; `valueIndex`
  * makes the value card draggable on its own; `spotClass` is added to an empty spot.
  */
-export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0, opts = {}, valueIndex, spotClass, hideValue }) => {
+export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0, opts = {}, valueIndex, spotClass, hideValue, sensorAnim }) => {
     switch (step.kind) {
         case "motor":
             return (
@@ -108,19 +118,35 @@ export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0, 
             );
         case "color":
         case "button": {
-            const id = SENSOR_ID[step.kind];
             const value = step.kind === "color" ? step.color : step.button;
             if (!opts.componentIcons) {
                 // Icons off: the value card alone, left-justified (spec 6a)
-                return value && !hideValue ? <ValueCard cardType={step.kind} value={value} level={level} x={G.VALUE_INSET} index={valueIndex} /> : null;
+                return value && !hideValue ? (
+                    <ValueCard
+                        key={sensorAnim ? `v${sensorAnim.key}` : undefined}
+                        cardType={step.kind}
+                        value={value}
+                        level={level}
+                        x={G.VALUE_INSET}
+                        index={valueIndex}
+                        className={sensorAnim ? sensorAnim.value : ""}
+                    />
+                ) : null;
             }
             return (
                 <>
-                    <div className={styles.part} style={box(G.VALUE_INSET, 0, id.w, G.WIDE_H)} data-card-type="sensor-identity" data-value={id.value}>
-                        <GlyphLayer cardType="sensor-identity" value={id.value} level="paper" cw={id.w} ch={G.WIDE_H} />
+                    <div key={sensorAnim ? `s${sensorAnim.key}` : undefined} className={`${styles.layer} ${sensorAnim ? sensorAnim.sensor : ""}`}>
+                        <SensorGlyph kind={step.kind} />
                     </div>
                     {value && !hideValue ? (
-                        <ValueCard cardType={step.kind} value={value} level={level} index={valueIndex} />
+                        <ValueCard
+                            key={sensorAnim ? `v${sensorAnim.key}` : undefined}
+                            cardType={step.kind}
+                            value={value}
+                            level={level}
+                            index={valueIndex}
+                            className={sensorAnim ? sensorAnim.value : ""}
+                        />
                     ) : (
                         <EmptySpot className={spotClass} data-incomplete="true" />
                     )}
@@ -146,12 +172,40 @@ export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0, 
  * @param {Object} [props.opts] - {componentIcons, hidden} (spec 3, 6)
  * @param {"card"|"value"} [props.draggingPart] - Only the value card is being dragged (the rest stays)
  * @param {number} [props.nudge] - Counter of refused Go taps: an incomplete spot breathes once more
+ * @param {boolean} [props.sensorArrived] - The last drop here was a colour/button value on an empty slot with icons on (spec 6b)
+ * @param {number} [props.stagger] - Colour/button steps above this one (spec 6c: 80 ms apart, top to bottom)
  */
-const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0, arrived = false, opts = {}, draggingPart, nudge = 0 }) => {
+const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0, arrived = false, opts = {}, draggingPart, nudge = 0, sensorArrived = false, stagger = 0 }) => {
     const valueOnly = dragging && draggingPart === "value";
+    // Component icons switched with this step on the board (spec 6c)
+    const icons = !!opts.componentIcons;
+    const sensorValue = step && (step.kind === "color" || step.kind === "button") && (step.color || step.button);
+    const prevIcons = useRef(icons);
+    const [toggled, setToggled] = useState(null);
+    const pressAtToggle = useRef(0); // a 6b arrival from before the switch does not replay
+    const slotRef = useRef(null);
+    useLayoutEffect(() => {
+        if (prevIcons.current === icons) return undefined;
+        prevIcons.current = icons;
+        pressAtToggle.current = pressed;
+        // Still: no 6c motion, the new layout simply appears
+        const still = !!(slotRef.current && slotRef.current.closest(".motion-still"));
+        if (!sensorValue || still) return setToggled(null);
+        setToggled((t) => ({ mode: icons ? "on" : "off", n: t ? t.n + 1 : 1 }));
+        const t = setTimeout(() => setToggled(null), 700 + stagger * 80);
+        return () => clearTimeout(t);
+    }, [icons]); // eslint-disable-line react-hooks/exhaustive-deps
+    let sensorAnim = null;
+    if (toggled && sensorValue) {
+        sensorAnim = toggled.mode === "on"
+            ? { key: `t${toggled.n}`, sensor: styles.riseIn, value: styles.slideIn }
+            : { key: `t${toggled.n}`, sensor: "", value: styles.slideOut };
+    } else if (sensorArrived && pressed > pressAtToggle.current) {
+        sensorAnim = { key: `d${pressed}`, sensor: styles.rise, value: styles.settle };
+    }
     const spotClass = [styles.incomplete, nudge > 0 && (nudge % 2 ? styles.nudgeA : styles.nudgeB)].filter(Boolean).join(" ");
     const r = slotRects()[index];
-    const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && !valueOnly && styles.dragging, pressed > 0 && (pressed % 2 ? styles.pressA : styles.pressB)]
+    const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && !valueOnly && styles.dragging, pressed > 0 && !sensorArrived && (pressed % 2 ? styles.pressA : styles.pressB)]
         .filter(Boolean)
         .join(" ");
     return (
@@ -164,8 +218,9 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                 {index + 1}
             </div>
             <div
+                ref={slotRef}
                 className={cls}
-                style={{ ...box(r.x, r.y, r.w, r.h), "--step-seconds": step && step.kind === "time" ? `${step.seconds}s` : undefined }}
+                style={{ ...box(r.x, r.y, r.w, r.h), "--step-seconds": step && step.kind === "time" ? `${step.seconds}s` : undefined, "--spot-shift": `${RIGHT_X - G.VALUE_INSET}px`, "--stagger": stagger }}
                 data-step-index={index}
                 data-drag={step ? "slot" : undefined}
                 data-kind={step ? step.kind : "empty"}
@@ -176,7 +231,17 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
             >
                 {step && (!dragging || valueOnly) && (
                     <>
-                        {hasThingCard(step, opts) && <CardLayer shape="wide" />}
+                        {hasThingCard(step, opts) && (
+                            <div key={sensorAnim ? `c${sensorAnim.key}` : undefined} className={`${styles.layer} ${sensorAnim ? sensorAnim.sensor : ""}`}>
+                                <CardLayer shape="wide" />
+                            </div>
+                        )}
+                        {sensorAnim && toggled && toggled.mode === "off" && (
+                            <div key={`g${sensorAnim.key}`} className={`${styles.layer} ${styles.fadeOut}`} aria-hidden="true">
+                                <CardLayer shape="wide" />
+                                <SensorGlyph kind={step.kind} />
+                            </div>
+                        )}
                         <StepContent
                             step={step}
                             index={index}
@@ -187,6 +252,7 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                             valueIndex={index}
                             spotClass={spotClass}
                             hideValue={valueOnly}
+                            sensorAnim={sensorAnim}
                         />
                     </>
                 )}
