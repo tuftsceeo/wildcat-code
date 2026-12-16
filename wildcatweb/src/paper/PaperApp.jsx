@@ -6,7 +6,7 @@
  */
 
 import React, { useEffect, useRef, useState } from "react";
-import { emptySteps, incompleteIndexes } from "./model";
+import { emptySteps, fitSteps, incompleteIndexes } from "./model";
 import Board from "./board/Board";
 import {
     BLEProvider,
@@ -115,12 +115,13 @@ const PaperRun = ({ steps, simplifyColors, children }) => {
 const PaperLayout = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {} }) => {
     const [localSteps, setLocalSteps] = useState(emptySteps);
     const [localLevel] = useState("paper");
-    const steps = stepsProp || localSteps;
     const level = levelProp || localLevel;
 
     // The app's settings (gear opens its menu with a Cards tab): paper levels,
     // hidden trays, Component icons; motion, contrast, simplify colors, undo
-    const { paperOptions, setPaperOptions, reduceMotion, simplifyColors, undoMode } = useCustomization();
+    const { paperOptions, setPaperOptions, reduceMotion, simplifyColors, undoMode, stepCount } = useCustomization();
+    // The board has as many steps as the app's step count setting (Steps tab)
+    const steps = stepsProp || fitSteps(localSteps, stepCount);
     const { levels, hidden, componentIcons } = paperOptions;
     const [settingsOpen, setSettingsOpen] = useState(false);
     const motion = reduceMotion || prefersReducedMotion() ? "still" : "calm";
@@ -214,7 +215,7 @@ const PaperLayout = ({ steps: stepsProp, onChange, level: levelProp, boardProps 
             </Board>
             )}
             </PaperRun>
-            {settingsOpen && <CustomizationPage layout="paper" close={() => setSettingsOpen(false)} />}
+            {settingsOpen && <CustomizationPage layout="paper" slotData={steps.map((s) => (s ? { type: "paper", subtype: s.kind } : null))} close={() => setSettingsOpen(false)} />}
         </div>
         </BLEProvider>
     );

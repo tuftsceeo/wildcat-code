@@ -7,7 +7,7 @@
 
 import React, { useEffect, useRef } from "react";
 import { TIMER_MIN, TIMER_MAX } from "../model";
-import { G, slotRects, TOP_BAR_H } from "../board/layout";
+import { G, slotRect, TOP_BAR_H } from "../board/layout";
 import styles from "./TimerStepper.module.css";
 
 export const POPOVER = { w: 312, h: 114, pointer: 14, gap: 6 };
@@ -15,7 +15,7 @@ export const AUTO_CLOSE_MS = 3000;
 
 /** @returns {{x:number,y:number,below:boolean,pointerX:number}} Popover position in board units */
 export const stepperPosition = (index) => {
-    const r = slotRects()[index];
+    const r = slotRect(index);
     const anchorX = r.x + G.WIDE_W - G.VALUE_INSET - G.SQ_W / 2; // timer value square centre
     const aboveY = r.y - POPOVER.pointer - POPOVER.gap - POPOVER.h;
     const below = aboveY < TOP_BAR_H + 8;

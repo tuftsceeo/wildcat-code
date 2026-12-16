@@ -1,5 +1,5 @@
 // Pure drop rules for paper mode (handoff 6.4 / 6.6, spec-card-families 5 and 6).
-import { STEP_COUNT, stepFromTile, hasValueSpot, valueOf } from "../model";
+import { stepFromTile, hasValueSpot, valueOf } from "../model";
 
 const isMotor = (step) => !!step && step.kind === "motor";
 const FAMILY_KEY = { color: "color", button: "button" };
@@ -118,7 +118,7 @@ export function validTargets(steps, source, opts = {}) {
     if (!source) return [];
     const carried = carriedValue(steps, source);
     const out = [];
-    for (let index = 0; index < Math.min(steps.length, STEP_COUNT); index++) {
+    for (let index = 0; index < steps.length; index++) {
         if (source.from === "slot" && index === source.index) continue;
         const step = steps[index];
         const part = carried && step && hasValueSpot(step, opts) ? "spot" : "slot";

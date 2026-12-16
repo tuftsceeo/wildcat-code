@@ -39,7 +39,16 @@ export const AVAILABLE_LEVELS = ["paper", "paper-color"];
 export const STEP_KINDS = ["motor", "stop", "time", "color", "button"];
 
 /** @returns {Array<null>} An empty board */
-export const emptySteps = () => Array(STEP_COUNT).fill(null);
+export const emptySteps = (count = STEP_COUNT) => Array(count).fill(null);
+
+/**
+ * Fit steps to the app's step count: extra steps are dropped, missing ones are empty.
+ * @param {Array} steps
+ * @param {number} count
+ * @returns {Array} Steps of length count (the same array when it already fits)
+ */
+export const fitSteps = (steps, count) =>
+    steps.length === count ? steps : Array.from({ length: count }, (_, i) => steps[i] || null);
 
 /**
  * The step a tray tile makes when dropped on an empty slot

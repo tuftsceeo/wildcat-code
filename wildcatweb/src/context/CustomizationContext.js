@@ -54,6 +54,7 @@ export const DEFAULT_SIMPLIFY_COLORS = { blues: true, pinkRed: true, orangeYello
 
 // Undo (#39): "off", "undo" or "redo" (undo and redo)
 export const UNDO_MODES = ["off", "undo", "redo"];
+export const DEFAULT_UNDO_MODE = "undo";
 
 // What motors do when a program ends: "stay", "start" (starting angle) or "zero"
 export const END_OF_RUN_OPTIONS = ["stay", "start", "zero"];
@@ -123,7 +124,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
     // Settings-driven features
     const [actionOptions, setActionOptionsState] = useState(DEFAULT_ACTION_OPTIONS);
     const [simplifyColors, setSimplifyColorsState] = useState(DEFAULT_SIMPLIFY_COLORS);
-    const [undoMode, setUndoModeState] = useState("off");
+    const [undoMode, setUndoModeState] = useState(DEFAULT_UNDO_MODE);
     const [endOfRun, setEndOfRunState] = useState("stay");
     const [displayOptions, setDisplayOptionsState] = useState(DEFAULT_DISPLAY_OPTIONS);
     const [senseOptions, setSenseOptionsState] = useState(DEFAULT_SENSE_OPTIONS);
@@ -143,7 +144,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
     // Setters that keep every value valid
     const setActionOptions = (value) => setActionOptionsState(normalizeActionOptions(value));
     const setSimplifyColors = (value) => setSimplifyColorsState(normalizeSimplifyColors(value));
-    const setUndoMode = (value) => setUndoModeState(UNDO_MODES.includes(value) ? value : "off");
+    const setUndoMode = (value) => setUndoModeState(UNDO_MODES.includes(value) ? value : DEFAULT_UNDO_MODE);
     const setEndOfRun = (value) => setEndOfRunState(END_OF_RUN_OPTIONS.includes(value) ? value : "stay");
     const setDisplayOptions = (value) => setDisplayOptionsState(normalizeDisplayOptions(value));
     const setSenseOptions = (value) => setSenseOptionsState(normalizeSenseOptions(value));
@@ -379,7 +380,7 @@ export const CustomizationProvider = ({ children, onStepCountChange, storageKey 
         setBorderThickness(DEFAULT_BORDER_THICKNESS);
         setActionOptions(DEFAULT_ACTION_OPTIONS);
         setSimplifyColors(DEFAULT_SIMPLIFY_COLORS);
-        setUndoMode("off");
+        setUndoMode(DEFAULT_UNDO_MODE);
         setEndOfRun("stay");
         setDisplayOptions(applyReadingPreset(DEFAULT_DISPLAY_OPTIONS, DEFAULT_READING_LEVEL));
         setSenseOptions(DEFAULT_SENSE_OPTIONS);

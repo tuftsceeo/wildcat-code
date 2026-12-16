@@ -106,7 +106,7 @@ test("componentIcons from the app's paperOptions reaches Board", () => {
 test("Hide toggles in the Cards tab are undo entries", () => {
     global.ResizeObserver = global.ResizeObserver || class { observe() {} unobserve() {} disconnect() {} };
     render(<PaperApp />);
-    expect(mockBoard.undoMode).toBe("off");
+    expect(mockBoard.undoMode).toBe("undo");
     act(() => mockBoard.onOpenSettings());
     act(() => {
         screen.getByRole("tab", { name: /Cards/ }).click();

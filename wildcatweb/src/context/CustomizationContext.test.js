@@ -102,7 +102,7 @@ describe("resetSettings", () => {
         expect(ctx.littleAnimations).toBe(true);
         expect(ctx.animationsOn).toBe(true);
         expect(ctx.funSounds).toBe(true);
-        expect(ctx.undoMode).toBe("off");
+        expect(ctx.undoMode).toBe("undo");
         expect(ctx.customColors).toEqual(DEFAULT_CUSTOM_COLORS);
         // Display options match the Intermediate preset: no "(custom)" label
         expect(presetDifferences(ctx.displayOptions, "intermediate")).toEqual([]);

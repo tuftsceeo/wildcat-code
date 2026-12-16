@@ -79,9 +79,20 @@ export const senseRightEdge = (level) => {
     return x + 2 * dx + G.SQ_W;
 };
 
+/**
+ * Extra board height for step counts above the paper board's six rows: steps 7-10
+ * continue down the STEP column and Go/Stop and the dividers move down with them.
+ * @param {number} count - Number of steps (app step count setting)
+ * @returns {number} Extra height in board units (0 for six steps or fewer)
+ */
+export const extraHeight = (count = STEP_COUNT) => Math.max(0, count - STEP_COUNT) * G.STEP_DY;
+
+/** @returns {{index:number,x:number,y:number,w:number,h:number}} Rect of one step slot (any step count) */
+export const slotRect = (index) => ({ index, x: G.STEP_X, y: G.STEP_Y0 + index * G.STEP_DY, w: G.WIDE_W, h: G.WIDE_H });
+
 /** @returns {Array<{index:number,x:number,y:number,w:number,h:number}>} Step slot rects */
-export const slotRects = () =>
-    Array.from({ length: STEP_COUNT }, (_, index) => ({
+export const slotRects = (count = STEP_COUNT) =>
+    Array.from({ length: Math.max(count, STEP_COUNT) }, (_, index) => ({
         index,
         x: G.STEP_X,
         y: G.STEP_Y0 + index * G.STEP_DY,
@@ -91,13 +102,13 @@ export const slotRects = () =>
 
 /** @returns {{x:number,y:number,w:number,h:number}} Value spot of a step slot: inset from the right edge, vertically centred (spec 3) */
 export const valueSpotRect = (index) => {
-    const s = slotRects()[index];
+    const s = slotRect(index);
     return { x: s.x + s.w - G.VALUE_INSET - G.SQ_W, y: s.y + (s.h - G.SQ_H) / 2, w: G.SQ_W, h: G.SQ_H };
 };
 
 /** @returns {{x:number,y:number,w:number,h:number}} Left-justified value card in a slot (spec 6a) */
 export const leftValueRect = (index) => {
-    const s = slotRects()[index];
+    const s = slotRect(index);
     return { x: s.x + G.VALUE_INSET, y: s.y + (s.h - G.SQ_H) / 2, w: G.SQ_W, h: G.SQ_H };
 };
 
@@ -105,7 +116,7 @@ export const leftValueRect = (index) => {
 export const targetRect = ({ index, part }) => ({
     index,
     part,
-    ...(part === "spot" ? valueSpotRect(index) : (({ x, y, w, h }) => ({ x, y, w, h }))(slotRects()[index])),
+    ...(part === "spot" ? valueSpotRect(index) : (({ x, y, w, h }) => ({ x, y, w, h }))(slotRect(index))),
 });
 
 /** @returns {{x:number,y:number,w:number,h:number}} Check rect for a step row */

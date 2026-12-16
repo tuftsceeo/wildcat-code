@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DIVIDER } from "../artwork/assets";
 import { STEP_COUNT } from "../model";
-import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter } from "./layout";
+import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter, extraHeight } from "./layout";
 import StepSlot from "./StepSlot";
 import Tray from "./Tray";
 import TopBar from "./TopBar";
@@ -23,6 +23,9 @@ import styles from "./Board.module.css";
 // The top bar is fixed chrome (CSS px), so the scaled board shows y = TOP_BAR_H .. CANVAS.h
 const CHROME_PX = 56;
 const VISIBLE_H = CANVAS.h - TOP_BAR_H;
+
+// Divider drawn longer on a taller board (more than six steps)
+const STRETCHED_DIVIDER = DIVIDER.svg.replace("<svg ", '<svg preserveAspectRatio="none" ');
 
 const fitScale = () => {
     if (typeof window === "undefined") return 1;
@@ -109,6 +112,8 @@ const Board = ({
     const dropOptions = { componentIcons: !!componentIcons, hidden };
     const isRunning = running !== undefined ? running : runningStepIndex !== null;
     const list = steps || Array(STEP_COUNT).fill(null);
+    // Step counts above six make the board taller (the scale still fits a six-step board; the page scrolls)
+    const extra = extraHeight(list.length);
     const { drag, onPointerDown, onKeyDown, pressed, refused, removed, message } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked, dropOptions });
     const moving = drag || refused;
     const draggedIndex = moving && moving.source.from === "slot" ? moving.source.index : null;
@@ -127,7 +132,7 @@ const Board = ({
                 bluetoothConnected={bluetoothConnected}
                 onOpenSettings={onOpenSettings}
             />
-            <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: VISIBLE_H * scale }}>
+            <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: (VISIBLE_H + extra) * scale }}>
                 <div
                     ref={ref}
                     onPointerDown={onPointerDown}
@@ -135,14 +140,14 @@ const Board = ({
                     className={styles.canvas}
                     style={{
                         width: CANVAS.w,
-                        height: CANVAS.h,
+                        height: CANVAS.h + extra,
                         transform: `scale(${scale}) translateY(${-TOP_BAR_H}px)`,
                     }}
                     data-scale={scale}
                     data-level={defaultLevel}
                 >
                     {G.DIV_X.map((x) => (
-                        <Svg key={x} svg={DIVIDER.svg} style={box(x, G.DIV_Y, G.DIV_W, G.DIV_H)} />
+                        <Svg key={x} svg={extra ? STRETCHED_DIVIDER : DIVIDER.svg} style={box(x, G.DIV_Y, G.DIV_W, G.DIV_H + extra)} />
                     ))}
                     <Header x={G.STEP_X} label="STEP" />
                     <Header x={G.ACTDIR_X} label="ACTION" />
@@ -170,7 +175,7 @@ const Board = ({
                         <Check key={i} index={i} finale={!isRunning} />
                     ))}
                     <Tray level={level} hidden={hidden} lift={trayLift} />
-                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} />
+                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} dy={extra} />
                     {children}
                     <DragLayer drag={drag} refused={refused} removed={removed} steps={list} level={level} renderTimerValue={renderTimerValue} opts={dropOptions} />
                 </div>

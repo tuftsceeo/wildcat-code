@@ -5,7 +5,7 @@
  */
 
 import React, { useLayoutEffect, useRef, useState } from "react";
-import { G, slotRects } from "./layout";
+import { G, slotRect } from "./layout";
 import { box, CardLayer, GlyphLayer, labelFor, EmptySpot, SPOT_X, SPOT_Y } from "./Tile";
 import { hasValueSpot, isIncomplete } from "../model";
 import styles from "./StepSlot.module.css";
@@ -204,7 +204,7 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
         sensorAnim = { key: `d${pressed}`, sensor: styles.rise, value: styles.settle };
     }
     const spotClass = [styles.incomplete, nudge > 0 && (nudge % 2 ? styles.nudgeA : styles.nudgeB)].filter(Boolean).join(" ");
-    const r = slotRects()[index];
+    const r = slotRect(index);
     const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && !valueOnly && styles.dragging, pressed > 0 && !sensorArrived && (pressed % 2 ? styles.pressA : styles.pressB)]
         .filter(Boolean)
         .join(" ");
