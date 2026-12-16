@@ -94,6 +94,15 @@ export const extraHeight = (count = STEP_COUNT) => Math.max(0, count - STEP_COUN
  */
 export const goStopOffset = (count = STEP_COUNT) => (count - STEP_COUNT) * G.STEP_DY;
 
+/** Leftward nudge (board units) that keeps Stop clear of the curved divider when Go/Stop sit beside it */
+export const GO_STOP_NUDGE = 24;
+
+/**
+ * @param {number} count - Number of steps
+ * @returns {number} Horizontal offset of Go/Stop: nudged left with fewer than six steps, else 0
+ */
+export const goStopShift = (count = STEP_COUNT) => (count < STEP_COUNT ? -GO_STOP_NUDGE : 0);
+
 /** @returns {{index:number,x:number,y:number,w:number,h:number}} Rect of one step slot (any step count) */
 export const slotRect = (index) => ({ index, x: G.STEP_X, y: G.STEP_Y0 + index * G.STEP_DY, w: G.WIDE_W, h: G.WIDE_H });
 

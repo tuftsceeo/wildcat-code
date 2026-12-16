@@ -1,5 +1,5 @@
 // Board size follows the app's step count setting (3-10 steps)
-import { extraHeight, slotRects, slotRect, goStopOffset, G } from "./layout";
+import { extraHeight, slotRects, slotRect, goStopOffset, goStopShift, G } from "./layout";
 import { followOffset } from "./Tray";
 import { fitSteps, emptySteps } from "../model";
 import { validTargets } from "../drag/applyDrop";
@@ -41,4 +41,10 @@ test("trays follow the scroll, up to the extra board height", () => {
     expect(followOffset(160, 0.8, 400)).toBeCloseTo(200);
     expect(followOffset(1000, 0.8, 400)).toBe(400);
     expect(followOffset(500, 0.8, 0)).toBe(0);
+});
+
+test("Go/Stop nudge left only when they sit beside the divider (fewer than six steps)", () => {
+    expect(G.STOP.x + G.STOP.w + goStopShift(3)).toBeLessThan(G.DIV_X[0]);
+    expect(goStopShift(6)).toBe(0);
+    expect(goStopShift(10)).toBe(0);
 });

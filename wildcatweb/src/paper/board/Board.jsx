@@ -8,7 +8,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { DIVIDER } from "../artwork/assets";
 import { STEP_COUNT } from "../model";
-import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter, extraHeight, goStopOffset } from "./layout";
+import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter, extraHeight, goStopOffset, goStopShift } from "./layout";
 import StepSlot from "./StepSlot";
 import Tray from "./Tray";
 import TopBar from "./TopBar";
@@ -176,7 +176,7 @@ const Board = ({
                         <Check key={i} index={i} finale={!isRunning} />
                     ))}
                     <Tray level={level} hidden={hidden} lift={trayLift} scrollRef={viewportRef} scale={scale} maxFollow={extra} />
-                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} dy={goStopOffset(list.length)} />
+                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} dy={goStopOffset(list.length)} dx={goStopShift(list.length)} />
                     {children}
                     <DragLayer drag={drag} refused={refused} removed={removed} steps={list} level={level} renderTimerValue={renderTimerValue} opts={dropOptions} />
                 </div>

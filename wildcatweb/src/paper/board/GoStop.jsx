@@ -9,7 +9,7 @@ import { G } from "./layout";
 import { box } from "./Tile";
 import styles from "./GoStop.module.css";
 
-const GoStop = ({ running = false, onGo, onStop, dy = 0 }) => {
+const GoStop = ({ running = false, onGo, onStop, dy = 0, dx = 0 }) => {
     // Back to ready after a run that ended by itself: Go pops (handoff 6.9); not after Stop (6.14)
     const [pop, setPop] = useState(0);
     const wasRunning = useRef(running);
@@ -28,7 +28,7 @@ const GoStop = ({ running = false, onGo, onStop, dy = 0 }) => {
         <button
             type="button"
             className={`${styles.control} ${styles.go} ${running ? styles.goRunning : pop ? styles[`pop${pop % 2}`] : ""}`}
-            style={box(G.GO.x, G.GO.y + dy, G.GO.w, G.GO.h)}
+            style={box(G.GO.x + dx, G.GO.y + dy, G.GO.w, G.GO.h)}
             aria-label="Go"
             disabled={running}
             onClick={onGo}
@@ -38,7 +38,7 @@ const GoStop = ({ running = false, onGo, onStop, dy = 0 }) => {
         <button
             type="button"
             className={`${styles.control} ${styles.stop} ${running ? "" : styles.stopInactive}`}
-            style={box(G.STOP.x, G.STOP.y + dy, G.STOP.w, G.STOP.h)}
+            style={box(G.STOP.x + dx, G.STOP.y + dy, G.STOP.w, G.STOP.h)}
             aria-label="Stop"
             disabled={!running}
             onClick={stop}
