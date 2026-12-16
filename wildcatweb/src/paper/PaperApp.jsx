@@ -13,12 +13,12 @@ import Board from "./board/Board";
  * @param {Object} props
  * @param {Array} [props.steps] - Controlled steps; local state is used when omitted
  * @param {Function} [props.onChange] - Called with new steps
- * @param {string} [props.level] - Controlled level; local state ("paper-color") when omitted
+ * @param {string} [props.level] - Controlled level; local state ("paper") when omitted
  * @param {Object} [props.boardProps] - Extra props passed to Board
  */
 const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {} }) => {
     const [localSteps, setLocalSteps] = useState(emptySteps);
-    const [localLevel] = useState("paper-color");
+    const [localLevel] = useState("paper");
     const steps = stepsProp || localSteps;
     const level = levelProp || localLevel;
 

@@ -1,10 +1,26 @@
 .bar {
-    position: absolute;
-    background: var(--color-gray-bold);
+    position: relative;
+    box-sizing: border-box;
+    height: var(--paper-chrome-height);
+    margin: 0 auto;
+    padding: 0 var(--spacing-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper-chrome-bg);
+}
+
+.right {
+    display: flex;
+    align-items: center;
 }
 
 .icon {
-    position: absolute;
+    width: var(--paper-hit-target-min);
+    height: var(--paper-hit-target-min);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 0;
     margin: 0;
     border: none;
@@ -12,24 +28,23 @@
     cursor: pointer;
 }
 
-/* Invisible padding so the hit area is at least 48 board units */
-.icon::before {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--spacing-2));
-}
-
 .icon:disabled {
-    opacity: 0.35;
+    opacity: var(--paper-inactive-opacity);
+    outline: var(--paper-inactive-outline) dashed var(--paper-chrome-icon);
+    outline-offset: calc(-1 * var(--spacing-1));
     cursor: default;
 }
 
 .icon:focus-visible {
-    outline: var(--border-width-thin) solid var(--color-background);
-    outline-offset: var(--spacing-1);
+    outline: var(--paper-stroke-landing) solid var(--paper-focus-ring);
+    box-shadow: inset 0 0 0 calc(var(--paper-stroke-landing) / 2) var(--paper-focus-gap);
 }
 
-.art,
+.art {
+    display: block;
+    flex: none;
+}
+
 .art > svg {
     display: block;
     width: 100%;

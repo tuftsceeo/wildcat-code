@@ -2005,6 +2005,13 @@ body[data-theme="paper"] {
     --paper-stroke-slot: 1px;
     --paper-stroke-icon: 3px;
     --paper-hit-target-min: 48px;
+    --paper-chrome-height: 56px;
+    --paper-stroke-landing: 4px;
+    --paper-stroke-dialog: 0px;
+    --paper-focus-gap: rgb(255, 255, 255);
+    --paper-inactive-opacity: 0.4;
+    --paper-inactive-outline: 0px;
+    --paper-landing-breathe: 1;
 
     /* Paper elevation (handoff 2.4), used with filter: */
     --paper-shadow-card: none;
@@ -2047,14 +2054,14 @@ body.high-contrast[data-theme="paper"] {
     --color-success-contrast: rgb(255, 255, 255);
 
     --paper-ink: rgb(0, 0, 0);
-    --paper-card-stroke: rgb(0, 0, 0);
-    --paper-chrome-bg: rgb(0, 0, 0);
-    --paper-chrome-icon: rgb(255, 255, 255);
+    --paper-card-stroke: rgb(77, 77, 77);
+    --paper-chrome-bg: rgb(77, 77, 77);
+    --paper-chrome-icon: rgb(242, 242, 242);
     --paper-paper: rgb(255, 255, 255);
     --paper-board-bg: rgb(255, 255, 255);
     --paper-card-bg: rgb(255, 255, 255);
     --paper-dialog-bg: rgb(255, 255, 255);
-    --paper-slot-fill: rgb(255, 255, 255);
+    --paper-slot-fill: rgb(242, 242, 242);
     --paper-slot-border: rgb(0, 0, 0);
     --paper-slot-outline: rgb(0, 0, 0);
     --paper-landing-outline: rgb(0, 0, 0);
@@ -2062,8 +2069,14 @@ body.high-contrast[data-theme="paper"] {
     --paper-text-body: rgb(0, 0, 0);
     --paper-text-muted: rgb(0, 0, 0);
     --paper-scrim: rgba(0, 0, 0, 0.6);
-    --paper-focus-ring: rgb(0, 0, 255);
-    --paper-stroke-card: 4px;
+    --paper-focus-ring: rgb(0, 0, 0);
+    --paper-focus-gap: rgb(255, 255, 255);
+    --paper-stroke-card: 3px;
+    --paper-stroke-landing: 4px;
+    --paper-stroke-dialog: 4px;
+    --paper-inactive-opacity: 0.5;
+    --paper-inactive-outline: 2px;
+    --paper-landing-breathe: 0;
     --paper-stroke-button: 3px;
     --paper-stroke-slot: 2px;
     --paper-shadow-card: none;

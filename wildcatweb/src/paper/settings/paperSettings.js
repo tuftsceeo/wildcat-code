@@ -6,8 +6,9 @@ import { CARD_TYPES, LEVELS, AVAILABLE_LEVELS } from "../model";
 
 export const PAPER_STORAGE_KEY = "paperSettings";
 export const PINNED_SIMPLIFY_COLORS = { blues: true, pinkRed: false, orangeYellow: true };
-export const DEFAULT_LEVEL = "paper-color";
+export const DEFAULT_LEVEL = "paper";
 export const MOTIONS = ["calm", "still"];
+export const CONTRASTS = ["standard", "high"];
 /** Level rows beyond the card types */
 export const EXTRA_LEVEL_KEYS = ["sensorIdentity", "controls"];
 
@@ -20,7 +21,16 @@ export const prefersReducedMotion = () => {
     }
 };
 
-/** @returns {Object} Flat registry: level.<x>, hidden.<cardType>, motion */
+export const prefersMoreContrast = () => {
+    try {
+        return !!(typeof window !== "undefined" && window.matchMedia &&
+            window.matchMedia("(prefers-contrast: more)").matches);
+    } catch (e) {
+        return false;
+    }
+};
+
+/** @returns {Object} Flat registry: level.<x>, hidden.<cardType>, motion, contrast */
 export const getDefaultPaperSettings = () => {
     const s = {};
     CARD_TYPES.forEach((t) => {
@@ -31,6 +41,7 @@ export const getDefaultPaperSettings = () => {
         s[`level.${k}`] = DEFAULT_LEVEL;
     });
     s.motion = prefersReducedMotion() ? "still" : "calm";
+    s.contrast = prefersMoreContrast() ? "high" : "standard";
     return s;
 };
 
@@ -53,6 +64,7 @@ export const getSetting = (settings, key) => {
 export const setSetting = (settings, key, value) => {
     if (key.startsWith("level.") && (!LEVELS.includes(value) || !isLevelAvailable(value))) return settings;
     if (key === "motion" && !MOTIONS.includes(value)) return settings;
+    if (key === "contrast" && !CONTRASTS.includes(value)) return settings;
     if (key.startsWith("hidden.")) value = !!value;
     return { ...(settings || {}), [key]: value };
 };
@@ -60,3 +72,4 @@ export const setSetting = (settings, key, value) => {
 export const getLevel = (settings, key) => resolveLevel(getSetting(settings, `level.${key}`));
 export const isHidden = (settings, cardType) => !!getSetting(settings, `hidden.${cardType}`);
 export const getMotion = (settings) => getSetting(settings, "motion");
+export const getContrast = (settings) => getSetting(settings, "contrast");

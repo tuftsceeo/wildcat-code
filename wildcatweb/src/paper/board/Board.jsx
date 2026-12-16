@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from "react";
 import { DIVIDER } from "../artwork/assets";
 import { STEP_COUNT } from "../model";
-import { CANVAS, G, MIN_SCALE, senseCenter } from "./layout";
+import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter } from "./layout";
 import StepSlot from "./StepSlot";
 import Tray from "./Tray";
 import TopBar from "./TopBar";
@@ -17,9 +17,13 @@ import Check from "./Check";
 import { box, Svg } from "./Tile";
 import styles from "./Board.module.css";
 
+// The top bar is fixed chrome (CSS px), so the scaled board shows y = TOP_BAR_H .. CANVAS.h
+const CHROME_PX = 56;
+const VISIBLE_H = CANVAS.h - TOP_BAR_H;
+
 const fitScale = () => {
     if (typeof window === "undefined") return 1;
-    const s = Math.min(window.innerWidth / CANVAS.w, window.innerHeight / CANVAS.h);
+    const s = Math.min(window.innerWidth / CANVAS.w, (window.innerHeight - CHROME_PX) / VISIBLE_H);
     return Math.max(MIN_SCALE, s);
 };
 
@@ -32,7 +36,7 @@ const Header = ({ x, label }) => (
 /**
  * @param {Object} props
  * @param {Array} props.steps - STEP_COUNT steps (see model.js)
- * @param {string} [props.level="paper-color"] - Picture level
+ * @param {string} [props.level="paper"] - Picture level
  * @param {Object} [props.hidden] - cardType -> bool; hidden trays are not rendered
  * @param {number|null} [props.runningStepIndex]
  * @param {number[]} [props.doneStepIndexes]
@@ -49,7 +53,7 @@ const Header = ({ x, label }) => (
  */
 const Board = ({
     steps,
-    level = "paper-color",
+    level = "paper",
     hidden = {},
     runningStepIndex = null,
     doneStepIndexes = [],
@@ -76,15 +80,25 @@ const Board = ({
 
     return (
         <div className={styles.viewport} data-testid="paper-board">
-            <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: CANVAS.h * scale }}>
+            <TopBar
+                width={CANVAS.w * scale}
+                onUndo={onUndo}
+                canUndo={canUndo}
+                onBluetooth={onBluetooth}
+                onOpenSettings={onOpenSettings}
+            />
+            <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: VISIBLE_H * scale }}>
                 <div
                     ref={canvasRef}
                     className={styles.canvas}
-                    style={{ width: CANVAS.w, height: CANVAS.h, transform: `scale(${scale})` }}
+                    style={{
+                        width: CANVAS.w,
+                        height: CANVAS.h,
+                        transform: `scale(${scale}) translateY(${-TOP_BAR_H}px)`,
+                    }}
                     data-scale={scale}
                     data-level={level}
                 >
-                    <TopBar onUndo={onUndo} canUndo={canUndo} onBluetooth={onBluetooth} onOpenSettings={onOpenSettings} />
                     {G.DIV_X.map((x) => (
                         <Svg key={x} svg={DIVIDER.svg} style={box(x, G.DIV_Y, G.DIV_W, G.DIV_H)} />
                     ))}

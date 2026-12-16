@@ -12,8 +12,8 @@
 }
 
 .control:focus-visible {
-    outline: var(--border-width-thin) solid var(--color-text);
-    outline-offset: var(--spacing-1);
+    outline: var(--paper-stroke-landing) solid var(--paper-focus-ring);
+    box-shadow: 0 0 0 calc(var(--paper-stroke-landing) / 2) var(--paper-focus-gap);
 }
 
 .art,
@@ -25,11 +25,13 @@
 
 .goRunning {
     transform: scale(0.97);
-    opacity: 0.6;
+    opacity: max(0.6, var(--paper-inactive-opacity));
+    outline: var(--paper-inactive-outline) dashed var(--paper-go-green);
 }
 
 .stopInactive {
-    opacity: 0.4;
+    opacity: var(--paper-inactive-opacity);
+    outline: var(--paper-inactive-outline) dashed var(--paper-stop-red);
 }
 
 /* The app-wide high-contrast rule styles every button; the artwork carries its own contrast */

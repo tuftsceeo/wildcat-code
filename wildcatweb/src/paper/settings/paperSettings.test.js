@@ -17,10 +17,10 @@ test("resolveLevel falls back to placeholder", () => {
 
 test("defaults", () => {
     const d = getDefaultPaperSettings();
-    expect(d["level.direction"]).toBe("paper-color");
+    expect(d["level.direction"]).toBe("paper");
     expect(d["hidden.time"]).toBe(false);
-    expect(d["level.sensorIdentity"]).toBe("paper-color");
-    expect(d["level.controls"]).toBe("paper-color");
+    expect(d["level.sensorIdentity"]).toBe("paper");
+    expect(d["level.controls"]).toBe("paper");
     expect(d.motion).toBe("calm");
     expect(PAPER_INITIAL_SETTINGS.simplifyColors).toEqual({ blues: true, pinkRed: false, orangeYellow: true });
     expect(setSetting(d, "level.color", "photo")).toBe(d);
