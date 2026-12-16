@@ -1,0 +1,148 @@
+/**
+ * @file layout.js
+ * @description Board geometry for paper mode, in board units (1280 x 1068.23).
+ * Copied from this.G in the "Planning Board" mockup, with the handoff 4.1 fixes
+ * (undo button, colour pitch 136 at Paper+Color, check position).
+ */
+
+import { STEP_COUNT, COLORS, BUTTONS, DIRECTIONS, SPEEDS } from "../model";
+
+export const CANVAS = { w: 1280, h: 1068.23 };
+export const TOP_BAR_H = 56.99;
+
+export const G = {
+    BT: { x: 1185.65, y: 7.52, w: 19.6, h: 40.07 },
+    GEAR: { x: 1231.02, y: 8.58, w: 34.31, h: 37.9 },
+    UNDO: { x: 22, y: 9.5, w: 34.31, h: 37.9 },
+    DIV_X: [348.53, 714.32],
+    DIV_Y: 152,
+    DIV_W: 27.68,
+    DIV_H: 735.69,
+    STEP_X: 75.15,
+    STEP_Y0: 159.78,
+    STEP_DY: 133.4,
+    GO: { x: 61.34, y: 954.03, w: 179.53, h: 96.83 },
+    STOP: { x: 255.7, y: 954.03, w: 100.33, h: 96.83 },
+    ACTDIR_X: 421.31,
+    ACTDIR_Y0: 151.76,
+    ACTDIR_DY: 136.6,
+    ACTSPD_X: 425.45,
+    ACTSPD_DY: 109.6,
+    ACT_GAP: 32.24,
+    SENSE_X: 776.09,
+    SENSE_SHIFT: 100,
+    COLOR_Y0: 144.95,
+    COLOR_DY: 117.81,
+    COLOR_DX: 150,
+    COLOR_DX_PAPER_COLOR: 136,
+    SENSE_GAP1: 94.9,
+    SENSE_GAP2: 97.85,
+    WIDE_W: 248.1,
+    WIDE_H: 123.87,
+    SQ_W: 113.62,
+    SQ_H: 97.23,
+    HEADER_Y: 76,
+    HEADER_H: 40,
+    NUMBER_DX: -58,
+    NUMBER_W: 40,
+    CHECK: { x: 2, w: 22, h: 22 },
+    VALUE_INSET: 13,
+};
+
+/** Square tile size in board units; the board stops shrinking when this is 48 px */
+export const MIN_SCALE = 48 / G.SQ_W;
+
+/** @returns {boolean} Whether the sensor-identity column is shown (shifts SENSE right) */
+export const hasSensorIdentity = (level) => level !== "paper";
+
+/** @returns {{x:number, dx:number}} SENSE column left edge and column pitch */
+export const senseColumn = (level) =>
+    hasSensorIdentity(level)
+        ? { x: G.SENSE_X + G.SENSE_SHIFT, dx: G.COLOR_DX_PAPER_COLOR }
+        : { x: G.SENSE_X, dx: G.COLOR_DX };
+
+/** @returns {number} Right edge of the SENSE column (three square tiles wide) */
+export const senseRightEdge = (level) => {
+    const { x, dx } = senseColumn(level);
+    return x + 2 * dx + G.SQ_W;
+};
+
+/** @returns {Array<{index:number,x:number,y:number,w:number,h:number}>} Step slot rects */
+export const slotRects = () =>
+    Array.from({ length: STEP_COUNT }, (_, index) => ({
+        index,
+        x: G.STEP_X,
+        y: G.STEP_Y0 + index * G.STEP_DY,
+        w: G.WIDE_W,
+        h: G.WIDE_H,
+    }));
+
+/** @returns {{x:number,y:number,w:number,h:number}} Check rect for a step row */
+export const checkRect = (index) => ({
+    x: G.CHECK.x,
+    y: G.STEP_Y0 + index * G.STEP_DY + (G.WIDE_H - G.CHECK.h) / 2,
+    w: G.CHECK.w,
+    h: G.CHECK.h,
+});
+
+/**
+ * Tray tile positions for a level; hidden trays are left out and the column closes up
+ *
+ * @param {string} level - Picture level
+ * @param {Object} hidden - cardType -> bool
+ * @returns {Array<{cardType,value,x,y,w,h,shape}>} Tiles, plus sensor-identity glyph
+ *   positions as entries with cardType "sensor-identity"
+ */
+export const trayTiles = (level, hidden = {}) => {
+    const tiles = [];
+    const sq = (cardType, value, x, y) =>
+        tiles.push({ cardType, value, x, y, w: G.SQ_W, h: G.SQ_H, shape: "square" });
+
+    let ay = G.ACTDIR_Y0;
+    if (!hidden.direction) {
+        DIRECTIONS.forEach((value, i) =>
+            tiles.push({
+                cardType: "direction",
+                value,
+                x: G.ACTDIR_X,
+                y: ay + i * G.ACTDIR_DY,
+                w: G.WIDE_W,
+                h: G.WIDE_H,
+                shape: "wide",
+            }),
+        );
+        ay += 2 * G.ACTDIR_DY + G.WIDE_H + G.ACT_GAP;
+    }
+    if (!hidden.speed) {
+        SPEEDS.forEach((value, i) => sq("speed", value, G.ACTSPD_X, ay + i * G.ACTSPD_DY));
+    }
+
+    const { x: senseX, dx } = senseColumn(level);
+    const identity = hasSensorIdentity(level);
+    let sy = G.COLOR_Y0;
+    if (!hidden.color) {
+        COLORS.forEach((value, i) =>
+            sq("color", value, senseX + (i % 3) * dx, sy + Math.floor(i / 3) * G.COLOR_DY),
+        );
+        if (identity) {
+            const groupH = 2 * G.COLOR_DY + G.SQ_H;
+            tiles.push({ cardType: "sensor-identity", value: "colorSensor", x: G.SENSE_X + 10, y: sy + (groupH - 85.52) / 2, w: 85.52, h: 85.52, shape: "bare" });
+        }
+        sy += 2 * G.COLOR_DY + G.SQ_H + G.SENSE_GAP1;
+    }
+    if (!hidden.button) {
+        BUTTONS.forEach((value, i) => sq("button", value, senseX + i * dx, sy));
+        if (identity) {
+            tiles.push({ cardType: "sensor-identity", value: "buttonDevice", x: G.SENSE_X + 10, y: sy + (G.SQ_H - 76.42) / 2, w: 76.43, h: 76.42, shape: "bare" });
+        }
+        sy += G.SQ_H + G.SENSE_GAP2;
+    }
+    if (!hidden.time) sq("time", "timer", senseX, sy);
+    return tiles;
+};
+
+/** @returns {number} Centre x of the SENSE column (for its header) */
+export const senseCenter = (level) => {
+    const { x, dx } = senseColumn(level);
+    return x + (2 * dx + G.SQ_W) / 2;
+};

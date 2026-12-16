@@ -1,0 +1,117 @@
+/**
+ * @file Board.jsx
+ * @description The Orbit planning board: a fixed 1280 x 1068.23 canvas scaled to
+ * fit the viewport. Stops shrinking when a square tile would be 48 px (then scrolls).
+ * Static: no pointer logic yet.
+ */
+
+import React, { useEffect, useState } from "react";
+import { DIVIDER } from "../artwork/assets";
+import { STEP_COUNT } from "../model";
+import { CANVAS, G, MIN_SCALE, senseCenter } from "./layout";
+import StepSlot from "./StepSlot";
+import Tray from "./Tray";
+import TopBar from "./TopBar";
+import GoStop from "./GoStop";
+import Check from "./Check";
+import { box, Svg } from "./Tile";
+import styles from "./Board.module.css";
+
+const fitScale = () => {
+    if (typeof window === "undefined") return 1;
+    const s = Math.min(window.innerWidth / CANVAS.w, window.innerHeight / CANVAS.h);
+    return Math.max(MIN_SCALE, s);
+};
+
+const Header = ({ x, label }) => (
+    <div className={styles.header} style={box(x, G.HEADER_Y, G.WIDE_W, G.HEADER_H)} aria-hidden="true">
+        {label}
+    </div>
+);
+
+/**
+ * @param {Object} props
+ * @param {Array} props.steps - STEP_COUNT steps (see model.js)
+ * @param {string} [props.level="paper-color"] - Picture level
+ * @param {Object} [props.hidden] - cardType -> bool; hidden trays are not rendered
+ * @param {number|null} [props.runningStepIndex]
+ * @param {number[]} [props.doneStepIndexes]
+ * @param {boolean} [props.running] - A program is running (defaults to runningStepIndex != null)
+ * @param {Function} [props.onGo]
+ * @param {Function} [props.onStop]
+ * @param {Function} [props.onOpenSettings]
+ * @param {Function} [props.onBluetooth]
+ * @param {Function} [props.onUndo]
+ * @param {boolean} [props.canUndo]
+ * @param {Function} [props.renderTimerValue] - (index, step) => node
+ * @param {React.Ref} [props.canvasRef] - Ref to the unscaled canvas element (for hit-testing)
+ * @param {React.ReactNode} [props.children] - Extra layers drawn in board units
+ */
+const Board = ({
+    steps,
+    level = "paper-color",
+    hidden = {},
+    runningStepIndex = null,
+    doneStepIndexes = [],
+    running,
+    onGo,
+    onStop,
+    onOpenSettings,
+    onBluetooth,
+    onUndo,
+    canUndo,
+    renderTimerValue,
+    canvasRef,
+    children,
+}) => {
+    const [scale, setScale] = useState(fitScale);
+    useEffect(() => {
+        const onResize = () => setScale(fitScale());
+        window.addEventListener("resize", onResize);
+        return () => window.removeEventListener("resize", onResize);
+    }, []);
+
+    const isRunning = running !== undefined ? running : runningStepIndex !== null;
+    const list = steps || Array(STEP_COUNT).fill(null);
+
+    return (
+        <div className={styles.viewport} data-testid="paper-board">
+            <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: CANVAS.h * scale }}>
+                <div
+                    ref={canvasRef}
+                    className={styles.canvas}
+                    style={{ width: CANVAS.w, height: CANVAS.h, transform: `scale(${scale})` }}
+                    data-scale={scale}
+                    data-level={level}
+                >
+                    <TopBar onUndo={onUndo} canUndo={canUndo} onBluetooth={onBluetooth} onOpenSettings={onOpenSettings} />
+                    {G.DIV_X.map((x) => (
+                        <Svg key={x} svg={DIVIDER.svg} style={box(x, G.DIV_Y, G.DIV_W, G.DIV_H)} />
+                    ))}
+                    <Header x={G.STEP_X} label="STEP" />
+                    <Header x={G.ACTDIR_X} label="ACTION" />
+                    <Header x={senseCenter(level) - G.WIDE_W / 2} label="SENSE" />
+                    {list.map((step, i) => (
+                        <StepSlot
+                            key={i}
+                            index={i}
+                            step={step}
+                            level={level}
+                            running={runningStepIndex === i}
+                            done={doneStepIndexes.includes(i)}
+                            renderTimerValue={renderTimerValue}
+                        />
+                    ))}
+                    {doneStepIndexes.map((i) => (
+                        <Check key={i} index={i} />
+                    ))}
+                    <Tray level={level} hidden={hidden} />
+                    <GoStop running={isRunning} onGo={onGo} onStop={onStop} />
+                    {children}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Board;

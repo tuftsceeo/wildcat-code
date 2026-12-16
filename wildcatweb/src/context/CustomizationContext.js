@@ -83,7 +83,7 @@ export const useCustomization = () => useContext(CustomizationContext);
  * @param {Function} props.onStepCountChange - Optional callback when step count changes
  * @returns {JSX.Element} Context provider
  */
-export const CustomizationProvider = ({ children, onStepCountChange }) => {
+export const CustomizationProvider = ({ children, onStepCountChange, storageKey = "customizationSettings", initialSettings }) => {
     // Reading level settings - enhanced with support from our translation system
     const [readingLevel, setReadingLevel] = useState("intermediate");
 
@@ -152,9 +152,10 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
     // Load settings from localStorage on mount
     useEffect(() => {
         try {
-            const savedSettings = localStorage.getItem("customizationSettings");
-            if (savedSettings) {
-                const parsed = JSON.parse(savedSettings);
+            const savedSettings = localStorage.getItem(storageKey);
+            if (savedSettings || initialSettings) {
+                // defaults <- initialSettings <- stored
+                const parsed = { ...(initialSettings || {}), ...(savedSettings ? JSON.parse(savedSettings) : {}) };
 
                 // Update states with saved values or use default
                 setReadingLevel(parsed.readingLevel || "intermediate");
@@ -236,7 +237,7 @@ export const CustomizationProvider = ({ children, onStepCountChange }) => {
                 funSounds,
                 littleAnimations,
             };
-            localStorage.setItem("customizationSettings", JSON.stringify(settings));
+            localStorage.setItem(storageKey, JSON.stringify(settings));
         } catch (error) {
             console.error("Error saving settings to localStorage:", error);
         }

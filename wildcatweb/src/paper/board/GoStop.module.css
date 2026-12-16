@@ -1,0 +1,39 @@
+.control {
+    position: absolute;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.control:disabled {
+    cursor: default;
+}
+
+.control:focus-visible {
+    outline: var(--border-width-thin) solid var(--color-text);
+    outline-offset: var(--spacing-1);
+}
+
+.art,
+.art > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.goRunning {
+    transform: scale(0.97);
+    opacity: 0.6;
+}
+
+.stopInactive {
+    opacity: 0.4;
+}
+
+/* The app-wide high-contrast rule styles every button; the artwork carries its own contrast */
+:global(body.high-contrast) .control {
+    border: none;
+    background: transparent;
+}

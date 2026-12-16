@@ -1,0 +1,43 @@
+.bar {
+    position: absolute;
+    background: var(--color-gray-bold);
+}
+
+.icon {
+    position: absolute;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+/* Invisible padding so the hit area is at least 48 board units */
+.icon::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--spacing-2));
+}
+
+.icon:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.icon:focus-visible {
+    outline: var(--border-width-thin) solid var(--color-background);
+    outline-offset: var(--spacing-1);
+}
+
+.art,
+.art > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The app-wide high-contrast rule styles every button; the artwork carries its own contrast */
+:global(body.high-contrast) .icon {
+    border: none;
+    background: transparent;
+}
