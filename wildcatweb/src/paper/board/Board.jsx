@@ -59,6 +59,15 @@ const Header = ({ x, label }) => (
  * @param {Function} [props.onTapStep] - (index) => void, tap on a placed step
  * @param {boolean} [props.locked] - Placed steps can't be dragged (stepper open)
  */
+const VISUALLY_HIDDEN = {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    clip: "rect(0 0 0 0)",
+    whiteSpace: "nowrap",
+};
+
 const Board = ({
     steps,
     level: defaultLevel = "paper",
@@ -94,7 +103,7 @@ const Board = ({
 
     const isRunning = running !== undefined ? running : runningStepIndex !== null;
     const list = steps || Array(STEP_COUNT).fill(null);
-    const { drag, onPointerDown } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked });
+    const { drag, onPointerDown, onKeyDown, pressed, refused, message } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked });
     const draggedIndex = drag && drag.source.from === "slot" ? drag.source.index : null;
 
     return (
@@ -111,6 +120,7 @@ const Board = ({
                 <div
                     ref={ref}
                     onPointerDown={onPointerDown}
+                    onKeyDown={onKeyDown}
                     className={styles.canvas}
                     style={{
                         width: CANVAS.w,
@@ -136,6 +146,7 @@ const Board = ({
                             done={doneStepIndexes.includes(i)}
                             renderTimerValue={renderTimerValue}
                             dragging={draggedIndex === i}
+                            pressed={pressed && pressed.index === i ? pressed.n : 0}
                         />
                     ))}
                     {doneStepIndexes.map((i) => (
@@ -144,8 +155,11 @@ const Board = ({
                     <Tray level={level} hidden={hidden} />
                     <GoStop running={isRunning} onGo={onGo} onStop={onStop} />
                     {children}
-                    <DragLayer drag={drag} steps={list} level={level} renderTimerValue={renderTimerValue} />
+                    <DragLayer drag={drag} refused={refused} steps={list} level={level} renderTimerValue={renderTimerValue} />
                 </div>
+            </div>
+            <div aria-live="polite" role="status" style={VISUALLY_HIDDEN}>
+                {message}
             </div>
         </div>
     );

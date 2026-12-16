@@ -4,15 +4,85 @@
     pointer-events: none;
 }
 
+/* Landing outline (handoff 6.4): every accepting slot breathes; the near one is ink, full and scaled */
 .outline {
     position: absolute;
     box-sizing: border-box;
     border: var(--paper-stroke-landing) dashed var(--paper-landing-outline);
     border-radius: var(--paper-radius-outline);
+    opacity: 0.4;
+    transition: transform 200ms ease-out, opacity 150ms ease-out;
+    animation: breathe 1.6s ease-in-out infinite alternate;
 }
 
+.near {
+    border-color: var(--paper-ink);
+    opacity: 1;
+    transform: scale(1.06);
+    animation: none;
+}
+
+@keyframes breathe {
+    from { opacity: 0.4; }
+    to { opacity: 0.9; }
+}
+
+/* Pick up (handoff 6.2): .lifted / .a-peel */
 .copy {
     position: absolute;
     transform: rotate(-2deg) scale(1.04);
     filter: var(--paper-shadow-lifted);
+    animation: peel 120ms ease-out;
+}
+
+@keyframes peel {
+    from { transform: none; }
+    to { transform: rotate(-2deg) scale(1.04); }
+}
+
+/* "No" shake then travel home and fade (handoff 6.5) */
+.refused {
+    transform: none;
+    animation: no-shake 280ms linear, go-home 400ms ease-in-out 280ms forwards;
+}
+
+@keyframes no-shake {
+    0% { transform: rotate(0); }
+    20% { transform: rotate(-4deg); }
+    40% { transform: rotate(4deg); }
+    60% { transform: rotate(-4deg); }
+    80% { transform: rotate(4deg); }
+    100% { transform: rotate(0); }
+}
+
+@keyframes go-home {
+    from { transform: translate(0, 0); opacity: 1; }
+    to { transform: translate(var(--home-x), var(--home-y)); opacity: 0; }
+}
+
+/* High contrast: steady outline, no breathing */
+:global(body.high-contrast) .outline {
+    animation: none;
+    opacity: 0.8;
+}
+
+:global(body.high-contrast) .near {
+    opacity: 1;
+}
+
+/* Still: no tilt or scale on the copy (shadow stays); outline steady .8; near = ink, no scale */
+:global(.motion-still) .copy {
+    transform: none;
+    animation: none;
+}
+
+:global(.motion-still) .outline {
+    animation: none;
+    transition: none;
+    opacity: 0.8;
+}
+
+:global(.motion-still) .near {
+    opacity: 1;
+    transform: none;
 }

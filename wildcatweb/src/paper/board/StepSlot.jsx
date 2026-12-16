@@ -107,10 +107,11 @@ export const StepContent = ({ step, index, level, renderTimerValue }) => {
  * @param {boolean} props.done - This step has finished
  * @param {Function} [props.renderTimerValue] - (index, step) => node for the timer value
  * @param {boolean} [props.dragging] - This step is being dragged (hidden in place)
+ * @param {number} [props.pressed] - Counter of accepted drops here (plays the press, 6.3)
  */
-const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging }) => {
+const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0 }) => {
     const r = slotRects()[index];
-    const cls = [styles.slot, step ? styles.filled : styles.empty, running && styles.running, done && styles.done, dragging && styles.dragging]
+    const cls = [styles.slot, step ? styles.filled : styles.empty, running && styles.running, done && styles.done, dragging && styles.dragging, pressed > 0 && (pressed % 2 ? styles.pressA : styles.pressB)]
         .filter(Boolean)
         .join(" ");
     return (
@@ -129,6 +130,7 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                 data-drag={step ? "slot" : undefined}
                 data-kind={step ? step.kind : "empty"}
                 role="group"
+                tabIndex={0}
                 aria-label={`Step ${index + 1}: ${describe(step)}`}
             >
                 {step && !dragging && (

@@ -1,3 +1,4 @@
+/* eslint-disable testing-library/no-node-access, testing-library/no-container */
 import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import PaperApp from "../PaperApp";

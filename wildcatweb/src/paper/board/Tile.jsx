@@ -99,7 +99,8 @@ const Tile = ({ cardType, value, level, x, y, shape = "square", drag }) => {
         <div
             className={styles.tile}
             style={box(x, y, w, h)}
-            role="img"
+            role={drag ? "button" : "img"}
+            tabIndex={drag ? 0 : undefined}
             aria-label={labelFor(value)}
             data-card-type={cardType}
             data-value={value}
