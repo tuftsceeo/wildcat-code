@@ -61,3 +61,27 @@ test("unavailable levels are aria-disabled and not selectable", () => {
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(onChange.mock.calls[1][0]["hidden.direction"]).toBe(true);
 });
+
+test("each level row shows a preview at the chosen level", () => {
+    const { container, rerender } = render(<PaperSettings open settings={getDefaultPaperSettings()} onClose={() => {}} />);
+    ["direction", "speed", "color", "button", "time", "sensorIdentity", "controls"].forEach((k) =>
+        expect(container.querySelector(`[data-preview="${k}"]`)).not.toBeNull(),
+    );
+    expect(container.querySelector('[data-preview="direction"] [data-value="forward"]')).not.toBeNull();
+    expect(container.querySelector('[data-preview="time"]').textContent).toBe("3");
+    expect(screen.getByText("Not shown at this level")).toBeInTheDocument();
+    const next = setSetting(getDefaultPaperSettings(), "level.sensorIdentity", "paper-color");
+    rerender(<PaperSettings open settings={next} onClose={() => {}} />);
+    expect(screen.queryByText("Not shown at this level")).toBeNull();
+    expect(container.querySelector('[data-preview="sensorIdentity"] svg')).not.toBeNull();
+});
+
+test("contrast row selects standard/high", () => {
+    const onChange = jest.fn();
+    const s = setSetting(getDefaultPaperSettings(), "contrast", "standard");
+    render(<PaperSettings open settings={s} onChange={onChange} onClose={() => {}} />);
+    const group = screen.getByRole("radiogroup", { name: "Contrast" });
+    expect(group).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "High" }));
+    expect(onChange.mock.calls[0][0].contrast).toBe("high");
+});

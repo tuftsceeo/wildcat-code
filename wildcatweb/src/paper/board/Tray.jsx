@@ -21,7 +21,7 @@ const Tray = ({ level, hidden = {} }) => (
                     <GlyphLayer cardType={t.cardType} value={t.value} level={level} cw={t.w} ch={t.h} />
                 </div>
             ) : (
-                <Tile key={`${t.cardType}-${t.value}`} {...t} level={level} />
+                <Tile key={`${t.cardType}-${t.value}`} {...t} level={level} drag="tray" />
             ),
         )}
     </div>

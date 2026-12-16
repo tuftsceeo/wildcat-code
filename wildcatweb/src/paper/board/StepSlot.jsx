@@ -49,7 +49,7 @@ const describe = (step) => {
     }
 };
 
-const StepContent = ({ step, index, level, renderTimerValue }) => {
+export const StepContent = ({ step, index, level, renderTimerValue }) => {
     switch (step.kind) {
         case "motor":
             return (
@@ -106,10 +106,11 @@ const StepContent = ({ step, index, level, renderTimerValue }) => {
  * @param {boolean} props.running - This step is running
  * @param {boolean} props.done - This step has finished
  * @param {Function} [props.renderTimerValue] - (index, step) => node for the timer value
+ * @param {boolean} [props.dragging] - This step is being dragged (hidden in place)
  */
-const StepSlot = ({ index, step, level, running, done, renderTimerValue }) => {
+const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging }) => {
     const r = slotRects()[index];
-    const cls = [styles.slot, step ? styles.filled : styles.empty, running && styles.running, done && styles.done]
+    const cls = [styles.slot, step ? styles.filled : styles.empty, running && styles.running, done && styles.done, dragging && styles.dragging]
         .filter(Boolean)
         .join(" ");
     return (
@@ -125,11 +126,12 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue }) => {
                 className={cls}
                 style={box(r.x, r.y, r.w, r.h)}
                 data-step-index={index}
+                data-drag={step ? "slot" : undefined}
                 data-kind={step ? step.kind : "empty"}
                 role="group"
                 aria-label={`Step ${index + 1}: ${describe(step)}`}
             >
-                {step && (
+                {step && !dragging && (
                     <>
                         <CardLayer shape="wide" />
                         <StepContent step={step} index={index} level={level} renderTimerValue={renderTimerValue} />

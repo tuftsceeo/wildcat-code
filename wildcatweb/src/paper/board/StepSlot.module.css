@@ -11,6 +11,12 @@
 
 .filled {
     background: transparent;
+    touch-action: none;
+}
+
+.dragging {
+    background: var(--paper-slot-fill);
+    border: var(--paper-stroke-slot) solid var(--paper-slot-border);
 }
 
 .running {

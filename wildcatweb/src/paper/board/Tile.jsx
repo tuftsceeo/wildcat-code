@@ -89,8 +89,9 @@ export const CardLayer = ({ shape, dx = 0, dy = 0 }) =>
  * @param {number} props.x
  * @param {number} props.y
  * @param {"wide"|"square"} props.shape
+ * @param {string} [props.drag] - data-drag marker ("tray") for usePointerDrag
  */
-const Tile = ({ cardType, value, level, x, y, shape = "square" }) => {
+const Tile = ({ cardType, value, level, x, y, shape = "square", drag }) => {
     const w = shape === "wide" ? G.WIDE_W : G.SQ_W;
     const h = shape === "wide" ? G.WIDE_H : G.SQ_H;
     return (
@@ -101,6 +102,7 @@ const Tile = ({ cardType, value, level, x, y, shape = "square" }) => {
             aria-label={labelFor(value)}
             data-card-type={cardType}
             data-value={value}
+            data-drag={drag}
         >
             <CardLayer shape={shape} />
             <GlyphLayer cardType={cardType} value={value} level={level} cw={w} ch={h} />

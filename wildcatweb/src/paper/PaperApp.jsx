@@ -39,7 +39,11 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
 
     return (
         <div data-testid="paper-app">
-            <Board steps={steps} level={level} onStepsChange={setSteps} {...boardProps} />
+            <Board
+                steps={steps}
+                level={level} onStepsChange={setSteps}
+                onTapStep={(i) => console.log(`paper: tap step ${i}`)}
+                {...boardProps} />
         </div>
     );
 };

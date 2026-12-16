@@ -2,10 +2,10 @@
  * @file Board.jsx
  * @description The Orbit planning board: a fixed 1280 x 1068.23 canvas scaled to
  * fit the viewport. Stops shrinking when a square tile would be 48 px (then scrolls).
- * Static: no pointer logic yet.
+ * Tray tiles and placed steps are dragged with pointer events (usePointerDrag).
  */
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { DIVIDER } from "../artwork/assets";
 import { STEP_COUNT } from "../model";
 import { CANVAS, G, MIN_SCALE, TOP_BAR_H, senseCenter } from "./layout";
@@ -14,6 +14,8 @@ import Tray from "./Tray";
 import TopBar from "./TopBar";
 import GoStop from "./GoStop";
 import Check from "./Check";
+import DragLayer from "../drag/DragLayer";
+import usePointerDrag from "../drag/usePointerDrag";
 import { box, Svg } from "./Tile";
 import styles from "./Board.module.css";
 
@@ -50,6 +52,9 @@ const Header = ({ x, label }) => (
  * @param {Function} [props.renderTimerValue] - (index, step) => node
  * @param {React.Ref} [props.canvasRef] - Ref to the unscaled canvas element (for hit-testing)
  * @param {React.ReactNode} [props.children] - Extra layers drawn in board units
+ * @param {Function} [props.onStepsChange] - (newSteps) => void, after a drop
+ * @param {Function} [props.onTapStep] - (index) => void, tap on a placed step
+ * @param {boolean} [props.locked] - Placed steps can't be dragged (stepper open)
  */
 const Board = ({
     steps,
@@ -67,6 +72,9 @@ const Board = ({
     renderTimerValue,
     canvasRef,
     children,
+    onStepsChange,
+    onTapStep,
+    locked = false,
 }) => {
     const [scale, setScale] = useState(fitScale);
     useEffect(() => {
@@ -75,8 +83,13 @@ const Board = ({
         return () => window.removeEventListener("resize", onResize);
     }, []);
 
+    const ownCanvasRef = useRef(null);
+    const ref = canvasRef || ownCanvasRef;
+
     const isRunning = running !== undefined ? running : runningStepIndex !== null;
     const list = steps || Array(STEP_COUNT).fill(null);
+    const { drag, onPointerDown } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked });
+    const draggedIndex = drag && drag.source.from === "slot" ? drag.source.index : null;
 
     return (
         <div className={styles.viewport} data-testid="paper-board">
@@ -89,7 +102,8 @@ const Board = ({
             />
             <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: VISIBLE_H * scale }}>
                 <div
-                    ref={canvasRef}
+                    ref={ref}
+                    onPointerDown={onPointerDown}
                     className={styles.canvas}
                     style={{
                         width: CANVAS.w,
@@ -114,6 +128,7 @@ const Board = ({
                             running={runningStepIndex === i}
                             done={doneStepIndexes.includes(i)}
                             renderTimerValue={renderTimerValue}
+                            dragging={draggedIndex === i}
                         />
                     ))}
                     {doneStepIndexes.map((i) => (
@@ -122,6 +137,7 @@ const Board = ({
                     <Tray level={level} hidden={hidden} />
                     <GoStop running={isRunning} onGo={onGo} onStop={onStop} />
                     {children}
+                    <DragLayer drag={drag} steps={list} level={level} renderTimerValue={renderTimerValue} />
                 </div>
             </div>
         </div>

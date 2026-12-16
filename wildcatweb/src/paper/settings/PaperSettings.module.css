@@ -108,3 +108,43 @@
     height: 24px;
     accent-color: var(--paper-ink);
 }
+.previewArt {
+    position: relative;
+}
+.timerValue {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Kode Mono", monospace;
+    font-weight: var(--paper-font-weight-bold);
+    font-size: var(--paper-font-board-value);
+    color: var(--paper-ink);
+}
+/* Not shown: designer asked for #8c8c8c; --paper-text-muted is the nearest token */
+.notShown {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-1);
+    border: 2px dashed var(--paper-text-muted);
+    color: var(--paper-text-muted);
+    font-size: var(--paper-font-ui-label);
+    text-align: center;
+}
+/* Press (handoff 6.3): 1 -> .97 over 80 ms, back over 160 ms ease-out */
+@keyframes press {
+    0% { transform: scale(1); }
+    33% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+}
+.press {
+    animation: press 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .press {
+        animation: none;
+    }
+}

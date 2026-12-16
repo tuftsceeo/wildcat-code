@@ -3,13 +3,80 @@
  * @description Paper mode settings screen (handoff 5.11): per card type a
  * picture level and a Hide toggle, plus Sensor identity, Controls and Motion.
  */
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CARD_TYPES, LEVELS } from "../model";
-import { EXTRA_LEVEL_KEYS, MOTIONS, getSetting, setSetting, isLevelAvailable } from "./paperSettings";
+import { STANDALONE } from "../artwork/assets";
+import { G } from "../board/layout";
+import Tile, { box, Svg, CardLayer, GlyphLayer, glyphFor } from "../board/Tile";
+import { EXTRA_LEVEL_KEYS, MOTIONS, CONTRASTS, getSetting, setSetting, isLevelAvailable } from "./paperSettings";
 import styles from "./PaperSettings.module.css";
 
 const LEVEL_LABELS = { photo: "Photo", aac: "AAC", paper: "Paper", "paper-color": "Paper+Color", app: "App" };
 const MOTION_LABELS = { calm: "Calm", still: "Still" };
+const CONTRAST_LABELS = { standard: "Standard", high: "High" };
+const TILE_PREVIEW = { direction: ["forward", "wide"], speed: ["fast"], color: ["red"], button: ["press"] };
+
+/** Preview artwork at board scale 1: { w, h, node } */
+const previewArt = (key, level) => {
+    if (TILE_PREVIEW[key]) {
+        const [value, shape = "square"] = TILE_PREVIEW[key];
+        const w = shape === "wide" ? G.WIDE_W : G.SQ_W;
+        const h = shape === "wide" ? G.WIDE_H : G.SQ_H;
+        return { w, h, node: <Tile cardType={key} value={value} level={level} x={0} y={0} shape={shape} /> };
+    }
+    if (key === "time") {
+        const gap = G.VALUE_INSET;
+        return {
+            w: G.SQ_W * 2 + gap,
+            h: G.SQ_H,
+            node: (
+                <>
+                    <GlyphLayer cardType="time" value="timer" level={level} cw={G.SQ_W} ch={G.SQ_H} />
+                    <CardLayer shape="square" dx={G.SQ_W + gap} />
+                    <div className={styles.timerValue} style={box(G.SQ_W + gap, 0, G.SQ_W, G.SQ_H)}>3</div>
+                </>
+            ),
+        };
+    }
+    if (key === "sensorIdentity") {
+        const g = glyphFor("sensor-identity", "colorSensor", level);
+        if (level === "paper") {
+            return { w: g.w, h: g.h, node: <div className={styles.notShown} style={box(0, 0, g.w, g.h)}>Not shown at this level</div> };
+        }
+        return { w: g.w, h: g.h, node: <GlyphLayer cardType="sensor-identity" value="colorSensor" level={level} cw={g.w} ch={g.h} /> };
+    }
+    if (key === "controls") {
+        const go = STANDALONE.go;
+        return { w: go.w, h: go.h, node: <Svg svg={go.svg} style={box(0, 0, go.w, go.h)} /> };
+    }
+    return null;
+};
+
+/** Live preview (handoff 5.11): plays the press (6.3) once when the level changes */
+const Preview = ({ rowKey, level, still }) => {
+    const [pressKey, setPressKey] = useState(0);
+    const prev = useRef(level);
+    useEffect(() => {
+        if (prev.current !== level) {
+            prev.current = level;
+            setPressKey((k) => k + 1);
+        }
+    }, [level]);
+    const art = previewArt(rowKey, level);
+    return (
+        <div className={styles.preview} aria-hidden="true" data-preview={rowKey} data-level={level}>
+            {art && (
+                <div
+                    key={pressKey}
+                    className={`${styles.previewArt} ${pressKey && !still ? styles.press : ""}`}
+                    style={{ width: art.w, height: art.h }}
+                >
+                    {art.node}
+                </div>
+            )}
+        </div>
+    );
+};
 const ROW_LABELS = {
     direction: "Direction", speed: "Speed", color: "Color", button: "Button", time: "Time",
     sensorIdentity: "Sensor identity", controls: "Controls",
@@ -64,7 +131,7 @@ const PaperSettings = ({ open, onClose, settings, onChange }) => {
     const levelRow = (key, hideable) => (
         <div className={styles.row} key={key}>
             <div className={styles.label}>{ROW_LABELS[key]}</div>
-            <div className={styles.preview} aria-hidden="true" />
+            <Preview rowKey={key} level={getSetting(settings, `level.${key}`)} still={getSetting(settings, "motion") === "still"} />
             <Segmented
                 label={`${ROW_LABELS[key]} pictures`}
                 options={LEVELS}
@@ -107,6 +174,19 @@ const PaperSettings = ({ open, onClose, settings, onChange }) => {
                         value={getSetting(settings, "motion")}
                         isAvailable={() => true}
                         onSelect={(v) => update("motion", v)}
+                    />
+                    <div className={styles.toggle} />
+                </div>
+                <div className={styles.row}>
+                    <div className={styles.label}>Contrast</div>
+                    <div className={styles.preview} aria-hidden="true" />
+                    <Segmented
+                        label="Contrast"
+                        options={CONTRASTS}
+                        labels={CONTRAST_LABELS}
+                        value={getSetting(settings, "contrast")}
+                        isAvailable={() => true}
+                        onSelect={(v) => update("contrast", v)}
                     />
                     <div className={styles.toggle} />
                 </div>
