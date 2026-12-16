@@ -440,7 +440,7 @@ Default change: a fresh install now starts at the Intermediate preset (words for
 | 13.E12 | Contrast: warning, Change, Cancel, headings; 3 themes × high contrast | ≥ 4.5:1 | pass | 9.28–21.00. Green Change text was tried and dropped (3.05 Modern, 3.11 Pastel); Change now has a thick selected-color border and bold panel text |
 | 13.E13 | Jest, build, hardcoded colors | 112/112 (7 new preset tests); no new build warnings (73 lines); none added | pass | 41 sim checks, no console errors |
 | 13.E14 | Change / Cancel button size | — | decided 2026-12-16: leave as is | About 30 px tall, below the 44 px touch target (same question as 13.C11). **Decision:** leave the size as is; the control is used rarely. |
-| 13.E15 | Open questions from `notes/reading-presets-plan.md` | — | open: design decision | Beginner wait (dots only, or dots + "3 seconds"); whether Advanced and Complex drop icons beyond the description panel; Longest wait and Dial steps kept out of the presets for now |
+| 13.E15 | Open questions from `notes/reading-presets-plan.md` | — | decided 2026-12-16: keep as built | Beginner wait (dots only, or dots + "3 seconds"); whether Advanced and Complex drop icons beyond the description panel; Longest wait and Dial steps kept out of the presets for now **Decision:** Beginner wait stays dots + number (●●● 3). "No icons" at Advanced and Complex applies to the description panel only; dashboards and Code Track keep their pictures. Longest wait and Dial steps stay out of the presets, as in the approved plan. |
 | 13.E16 | Robot: Icon level, Wait 3 + Clockwise A; then Complex | Runs the same at both levels; only words change | user to run | |
 
 ### Group F: delays
