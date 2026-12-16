@@ -17,9 +17,11 @@ import usePaperRun from "./run/usePaperRun";
 import TimerStepper from "./stepper/TimerStepper";
 import PaperSettings from "./settings/PaperSettings";
 import usePaperSettings, { levelsFromSettings, hiddenFromSettings, effectiveMotion } from "./settings/usePaperSettings";
-import { PINNED_SIMPLIFY_COLORS } from "./settings/paperSettings";
+import { getSimplifyColors } from "./settings/paperSettings";
+import "./fonts/fonts.css";
+import useSlotHistory from "../common/hooks/useSlotHistory";
+import LiveRegion from "./a11y/LiveRegion";
 
-const HISTORY_MAX = 50;
 export const VISUALLY_HIDDEN = {
     position: "absolute",
     width: 1,
@@ -41,10 +43,10 @@ const isHiddenKey = (k) => k.startsWith("hidden.");
  * Go/Stop and Bluetooth wiring for the board (needs BLEProvider above it).
  * Calls children with the run props for Board.
  */
-const PaperRun = ({ steps, children }) => {
+const PaperRun = ({ steps, simplifyColors, children }) => {
     const { isConnected } = useBLE();
     const { run, stop, isRunning, activeStepIndex, completedStepIndexes } =
-        usePaperRun({ simplifyColors: PINNED_SIMPLIFY_COLORS });
+        usePaperRun({ simplifyColors });
     const bluetoothRef = useRef(null);
 
     // Polite announcement of each newly finished step
@@ -56,6 +58,23 @@ const PaperRun = ({ steps, children }) => {
         announced.current = done.slice();
         if (fresh.length) setAnnouncement(`Step ${fresh[fresh.length - 1] + 1} done`);
     }, [completedStepIndexes]);
+    // Program end: "Program finished", or "Stopped" after Stop
+    const stoppedByUser = useRef(false);
+    const wasRunning = useRef(false);
+    useEffect(() => {
+        if (isRunning) {
+            wasRunning.current = true;
+            return;
+        }
+        if (!wasRunning.current) return;
+        wasRunning.current = false;
+        setAnnouncement(stoppedByUser.current ? "Stopped" : "Program finished");
+        stoppedByUser.current = false;
+    }, [isRunning]);
+    const onStop = () => {
+        stoppedByUser.current = true;
+        stop();
+    };
 
     const onGo = () => {
         if (isRunning) return;
@@ -76,13 +95,11 @@ const PaperRun = ({ steps, children }) => {
                 runningStepIndex: activeStepIndex,
                 doneStepIndexes: completedStepIndexes,
                 onGo,
-                onStop: stop,
+                onStop,
                 onBluetooth,
                 bluetoothConnected: isConnected,
             })}
-            <div aria-live="polite" role="status" style={VISUALLY_HIDDEN} data-testid="paper-run-status">
-                {announcement}
-            </div>
+            <LiveRegion message={announcement} testId="paper-run-status" />
             <BluetoothUI hideMenu controlRef={bluetoothRef} />
         </>
     );
@@ -105,11 +122,12 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
         if (onChange) onChange(next);
     };
 
-    // Undo (handoff 6.11): earlier steps arrays and hidden-tray changes
-    const [history, setHistory] = useState([]);
-    const remember = (entry) => setHistory((h) => [...h.slice(1 - HISTORY_MAX), entry]);
+    // Undo (handoff 6.11): earlier steps arrays and hidden-tray changes,
+    // up to useSlotHistory's limit (5). A stepper open/close session is one entry.
+    const history = useSlotHistory();
+    const stepperRecorded = useRef(false);
     const changeSteps = (next) => {
-        remember({ steps });
+        history.record({ steps });
         setSteps(next);
     };
     const changeSettings = (next) => {
@@ -119,14 +137,13 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
             hiddenKeys.forEach((k) => {
                 hidden[k] = !!settings[k];
             });
-            remember({ hidden });
+            history.record({ hidden });
         }
         setSettings(next);
     };
     const onUndo = () => {
-        const last = history[history.length - 1];
+        const last = history.undo({ steps });
         if (!last) return;
-        setHistory(history.slice(0, -1));
         if (last.steps) setSteps(last.steps);
         if (last.hidden) setSettings({ ...settings, ...last.hidden });
     };
@@ -136,12 +153,17 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
     const stepperStep = stepperIndex !== null ? steps[stepperIndex] : null;
     const stepperOpen = !!(stepperStep && stepperStep.kind === "time");
     const onTapStep = (i) => {
-        if (steps[i] && steps[i].kind === "time") setStepperIndex(i);
+        if (steps[i] && steps[i].kind === "time") {
+            stepperRecorded.current = false;
+            setStepperIndex(i);
+        }
     };
     const setSeconds = (seconds) => {
         const next = steps.slice();
         next[stepperIndex] = { ...steps[stepperIndex], seconds };
-        changeSteps(next);
+        if (!stepperRecorded.current) history.record({ steps });
+        stepperRecorded.current = true;
+        setSteps(next);
     };
 
     useEffect(() => {
@@ -156,7 +178,7 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
     return (
         <BLEProvider>
         <div data-testid="paper-app" className={`motion-${motion}`} data-motion={motion}>
-            <PaperRun steps={steps}>
+            <PaperRun steps={steps} simplifyColors={getSimplifyColors(settings)}>
             {(run) => (
             <Board
                 steps={steps}
@@ -165,8 +187,8 @@ const PaperApp = ({ steps: stepsProp, onChange, level: levelProp, boardProps = {
                 hidden={hiddenFromSettings(settings)}
                 onOpenSettings={() => setSettingsOpen(true)}
                 onStepsChange={run.running ? () => {} : changeSteps}
-                onUndo={run.running ? undefined : onUndo}
-                canUndo={history.length > 0}
+                onUndo={run.running || stepperOpen ? undefined : onUndo}
+                canUndo={history.canUndo}
                 onTapStep={run.running ? () => {} : onTapStep}
                 {...run}
                 locked={stepperOpen || run.running}

@@ -39,3 +39,56 @@
     border: none;
     background: transparent;
 }
+
+/* A run (handoff 6.9 / 6.14): Go presses to .93, Stop squishes to .95; states change over 150 ms */
+.control {
+    transition: transform var(--paper-dur-short) var(--paper-ease-out), opacity var(--paper-dur-short) var(--paper-ease-out);
+}
+
+.go:not(:disabled):active {
+    transform: scale(0.93);
+    transition-duration: var(--paper-dur-quick);
+}
+
+.stop:not(:disabled):active {
+    transform: scale(0.95);
+    transition-duration: var(--paper-dur-quick);
+}
+
+/* Back to ready: release to 1, pop to 1.06, back to 1 (two names so each run restarts it) */
+.pop0 {
+    animation: pop0 calc(2 * var(--paper-dur-out) + var(--paper-dur-release)) var(--paper-ease-out);
+}
+
+.pop1 {
+    animation: pop1 calc(2 * var(--paper-dur-out) + var(--paper-dur-release)) var(--paper-ease-out);
+}
+
+@keyframes pop0 {
+    0% { transform: scale(0.97); }
+    30% { transform: scale(1); }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+
+@keyframes pop1 {
+    0% { transform: scale(0.97); }
+    30% { transform: scale(1); }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+
+/* Still: states change instantly, no press or pop */
+:global(.motion-still) .control {
+    transition: none;
+    animation: none;
+}
+
+:global(.motion-still) .go:active,
+:global(.motion-still) .stop:active {
+    transform: none;
+}
+
+:global(.motion-still) .goRunning {
+    transform: none;
+}

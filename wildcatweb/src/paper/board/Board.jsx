@@ -17,6 +17,7 @@ import Check from "./Check";
 import DragLayer from "../drag/DragLayer";
 import usePointerDrag from "../drag/usePointerDrag";
 import { box, Svg } from "./Tile";
+import LiveRegion from "../a11y/LiveRegion";
 import styles from "./Board.module.css";
 
 // The top bar is fixed chrome (CSS px), so the scaled board shows y = TOP_BAR_H .. CANVAS.h
@@ -59,15 +60,6 @@ const Header = ({ x, label }) => (
  * @param {Function} [props.onTapStep] - (index) => void, tap on a placed step
  * @param {boolean} [props.locked] - Placed steps can't be dragged (stepper open)
  */
-const VISUALLY_HIDDEN = {
-    position: "absolute",
-    width: 1,
-    height: 1,
-    overflow: "hidden",
-    clip: "rect(0 0 0 0)",
-    whiteSpace: "nowrap",
-};
-
 const Board = ({
     steps,
     level: defaultLevel = "paper",
@@ -103,8 +95,10 @@ const Board = ({
 
     const isRunning = running !== undefined ? running : runningStepIndex !== null;
     const list = steps || Array(STEP_COUNT).fill(null);
-    const { drag, onPointerDown, onKeyDown, pressed, refused, message } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked });
-    const draggedIndex = drag && drag.source.from === "slot" ? drag.source.index : null;
+    const { drag, onPointerDown, onKeyDown, pressed, refused, removed, message } = usePointerDrag({ canvasRef: ref, steps: list, onStepsChange, onTapStep, locked });
+    const moving = drag || refused;
+    const draggedIndex = moving && moving.source.from === "slot" ? moving.source.index : null;
+    const trayLift = drag && drag.source.from === "tray" && !drag.keyboard ? { ...drag.source, rect: drag.rect } : null;
 
     return (
         <div className={styles.viewport} data-testid="paper-board">
@@ -147,20 +141,19 @@ const Board = ({
                             renderTimerValue={renderTimerValue}
                             dragging={draggedIndex === i}
                             pressed={pressed && pressed.index === i ? pressed.n : 0}
+                            arrived={pressed && pressed.index === i && pressed.cardType === "speed"}
                         />
                     ))}
                     {doneStepIndexes.map((i) => (
-                        <Check key={i} index={i} />
+                        <Check key={i} index={i} finale={!isRunning} />
                     ))}
-                    <Tray level={level} hidden={hidden} />
+                    <Tray level={level} hidden={hidden} lift={trayLift} />
                     <GoStop running={isRunning} onGo={onGo} onStop={onStop} />
                     {children}
-                    <DragLayer drag={drag} refused={refused} steps={list} level={level} renderTimerValue={renderTimerValue} />
+                    <DragLayer drag={drag} refused={refused} removed={removed} steps={list} level={level} renderTimerValue={renderTimerValue} />
                 </div>
             </div>
-            <div aria-live="polite" role="status" style={VISUALLY_HIDDEN}>
-                {message}
-            </div>
+            <LiveRegion message={message} testId="paper-drag-status" />
         </div>
     );
 };

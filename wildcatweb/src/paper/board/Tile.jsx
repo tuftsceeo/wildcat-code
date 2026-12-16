@@ -64,12 +64,12 @@ export const anchorFor = (cardType, value, gw, gh, cw, ch) => {
 };
 
 /** Glyph layer placed inside a card area at (dx, dy) */
-export const GlyphLayer = ({ cardType, value, level, cw, ch, dx = 0, dy = 0 }) => {
+export const GlyphLayer = ({ cardType, value, level, cw, ch, dx = 0, dy = 0, className }) => {
     const g = glyphFor(cardType, value, level);
     if (!g) return null;
     const a = anchorFor(cardType, value, g.w, g.h, cw, ch);
     const style = box(dx + a.left, dy + a.top, g.w, g.h);
-    return g.svg ? <Svg svg={g.svg} style={style} /> : <Placeholder label={levelFor(level, cardType)} style={style} />;
+    return g.svg ? <Svg svg={g.svg} style={style} className={className} /> : <Placeholder label={levelFor(level, cardType)} style={style} />;
 };
 
 /** Card artwork (visible rect at dx,dy; svg sits 1.5 units up/left) */
@@ -91,17 +91,18 @@ export const CardLayer = ({ shape, dx = 0, dy = 0 }) =>
  * @param {number} props.y
  * @param {"wide"|"square"} props.shape
  * @param {string} [props.drag] - data-drag marker ("tray") for usePointerDrag
+ * @param {"lifted"|"refill"} [props.phase] - Tray state while its copy is dragged (handoff 6.8)
  */
-const Tile = ({ cardType, value, level, x, y, shape = "square", drag }) => {
+const Tile = ({ cardType, value, level, x, y, shape = "square", drag, phase }) => {
     const w = shape === "wide" ? G.WIDE_W : G.SQ_W;
     const h = shape === "wide" ? G.WIDE_H : G.SQ_H;
     return (
         <div
-            className={styles.tile}
+            className={[styles.tile, drag && "a-edgelift", phase === "lifted" && styles.trayLifted, phase === "refill" && styles.trayRefill].filter(Boolean).join(" ")}
             style={box(x, y, w, h)}
             role={drag ? "button" : "img"}
             tabIndex={drag ? 0 : undefined}
-            aria-label={labelFor(value)}
+            aria-label={drag ? `${labelFor(value)} card` : labelFor(value)}
             data-card-type={cardType}
             data-value={value}
             data-drag={drag}

@@ -14,13 +14,13 @@ import styles from "./DragLayer.module.css";
 
 const OUTSET = 7;
 
-const Copy = ({ source, rect, steps, level, renderTimerValue, className, style }) => {
+const Copy = ({ source, rect, steps, step, level, renderTimerValue, className, style }) => {
     const wide = rect.w > rect.h * 1.5;
     return (
         <div className={className} style={{ ...box(rect.x, rect.y, rect.w, rect.h), ...style }}>
             <CardLayer shape={wide ? "wide" : "square"} />
             {source.from === "slot" ? (
-                <StepContent step={steps[source.index]} index={source.index} level={level} renderTimerValue={renderTimerValue} />
+                <StepContent step={step || steps[source.index]} index={source.index} level={level} renderTimerValue={renderTimerValue} />
             ) : (
                 <GlyphLayer cardType={source.cardType} value={source.value} level={level} cw={rect.w} ch={rect.h} />
             )}
@@ -28,9 +28,26 @@ const Copy = ({ source, rect, steps, level, renderTimerValue, className, style }
     );
 };
 
-const DragLayer = ({ drag, refused, steps, level, renderTimerValue }) => {
-    if (!drag && !refused) return null;
+const DragLayer = ({ drag, refused, removed, steps, level, renderTimerValue }) => {
+    if (!drag && !refused && !removed) return null;
     const rects = slotRects();
+    if (!drag && !refused) {
+        // Removed step: shrinks to .9 and fades where it was dropped (handoff 6.6)
+        return (
+            <div className={styles.layer} data-testid="drag-layer" aria-hidden="true">
+                <Copy
+                    key={removed.n}
+                    source={{ from: "slot", index: 0 }}
+                    step={removed.step}
+                    rect={removed.rect}
+                    steps={steps}
+                    level={level}
+                    renderTimerValue={renderTimerValue}
+                    className={`${styles.copy} ${styles.removed}`}
+                />
+            </div>
+        );
+    }
     if (!drag) {
         // Refused drop: shake, then travel home and fade (handoff 6.5)
         if (refused.source.from === "slot" && !steps[refused.source.index]) return null;

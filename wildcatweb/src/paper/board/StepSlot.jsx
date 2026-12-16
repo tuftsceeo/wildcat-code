@@ -18,9 +18,9 @@ const SENSOR_ID = {
 };
 
 /** Square value tile on the right of the step */
-const RightTile = ({ cardType, value, level }) => (
+const RightTile = ({ cardType, value, level, className }) => (
     <div
-        className={styles.part}
+        className={`${styles.part} ${className || ""}`}
         style={box(RIGHT_X, RIGHT_Y, G.SQ_W, G.SQ_H)}
         data-card-type={cardType}
         data-value={value}
@@ -49,15 +49,23 @@ const describe = (step) => {
     }
 };
 
-export const StepContent = ({ step, index, level, renderTimerValue }) => {
+export const StepContent = ({ step, index, level, renderTimerValue, arrive = 0 }) => {
     switch (step.kind) {
         case "motor":
             return (
                 <>
                     <div className={styles.part} style={box(0, 0, G.WIDE_W, G.WIDE_H)} data-card-type="direction" data-value={step.direction}>
-                        <GlyphLayer cardType="direction" value={step.direction} level={level} cw={G.WIDE_W} ch={G.WIDE_H} />
+                        <GlyphLayer cardType="direction" value={step.direction} level={level} cw={G.WIDE_W} ch={G.WIDE_H} className="a-spin" />
                     </div>
-                    {step.speed && <RightTile cardType="speed" value={step.speed} level={level} />}
+                    {step.speed && (
+                        <RightTile
+                            key={arrive}
+                            cardType="speed"
+                            value={step.speed}
+                            level={level}
+                            className={arrive ? styles[`arrive-${step.speed}`] : ""}
+                        />
+                    )}
                 </>
             );
         case "stop":
@@ -108,10 +116,11 @@ export const StepContent = ({ step, index, level, renderTimerValue }) => {
  * @param {Function} [props.renderTimerValue] - (index, step) => node for the timer value
  * @param {boolean} [props.dragging] - This step is being dragged (hidden in place)
  * @param {number} [props.pressed] - Counter of accepted drops here (plays the press, 6.3)
+ * @param {boolean} [props.arrived] - The last drop here was a speed tile (animal arrives, 6.7)
  */
-const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0 }) => {
+const StepSlot = ({ index, step, level, running, done, renderTimerValue, dragging, pressed = 0, arrived = false }) => {
     const r = slotRects()[index];
-    const cls = [styles.slot, step ? styles.filled : styles.empty, running && styles.running, done && styles.done, dragging && styles.dragging, pressed > 0 && (pressed % 2 ? styles.pressA : styles.pressB)]
+    const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && styles.dragging, pressed > 0 && (pressed % 2 ? styles.pressA : styles.pressB)]
         .filter(Boolean)
         .join(" ");
     return (
@@ -125,7 +134,7 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
             </div>
             <div
                 className={cls}
-                style={box(r.x, r.y, r.w, r.h)}
+                style={{ ...box(r.x, r.y, r.w, r.h), "--step-seconds": step && step.kind === "time" ? `${step.seconds}s` : undefined }}
                 data-step-index={index}
                 data-drag={step ? "slot" : undefined}
                 data-kind={step ? step.kind : "empty"}
@@ -136,7 +145,7 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                 {step && !dragging && (
                     <>
                         <CardLayer shape="wide" />
-                        <StepContent step={step} index={index} level={level} renderTimerValue={renderTimerValue} />
+                        <StepContent step={step} index={index} level={level} renderTimerValue={renderTimerValue} arrive={arrived ? pressed : 0} />
                     </>
                 )}
             </div>

@@ -19,9 +19,11 @@
     border: var(--paper-stroke-slot) solid var(--paper-slot-border);
 }
 
+/* Running step: lifted (handoff 6.9) */
 .running {
     transform: scale(1.03);
-    filter: drop-shadow(0 6px 10px rgba(var(--color-text-rgb), 0.25));
+    filter: var(--paper-shadow-lift);
+    transition: transform var(--paper-dur-short) var(--paper-ease-out);
 }
 
 .part {
@@ -34,7 +36,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: "Kode Mono", monospace;
+    font-family: var(--paper-font-mono);
     font-weight: 700;
     font-size: var(--paper-font-board-value);
     color: var(--color-text);
@@ -45,7 +47,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: "Kode Mono", monospace;
+    font-family: var(--paper-font-mono);
     font-weight: 700;
     font-size: var(--paper-font-board-number);
     color: var(--color-text);
@@ -61,17 +63,19 @@
     box-shadow: 0 0 0 calc(var(--paper-stroke-landing) / 2) var(--paper-focus-gap);
 }
 
-/* Hover peel on a placed step (handoff 6.1, edgelift) */
+/* Hover peel on a placed step (handoff 6.1, edgelift / .a-edgelift):
+   in dur-short ease-out, out 120 ms; hover-capable pointers only */
 .filled {
     transform-origin: 50% 100%;
-    transition: transform 120ms ease-out, filter 120ms ease-out;
+    transition: transform var(--paper-dur-out) var(--paper-ease-out), filter var(--paper-dur-out) var(--paper-ease-out);
 }
 
 @media (hover: hover) {
     .filled:not(.running):hover {
         transform: perspective(500px) rotateX(-10deg);
         filter: var(--paper-shadow-peel);
-        animation: edgelift 200ms ease-out;
+        transition-duration: var(--paper-dur-short);
+        animation: edgelift var(--paper-dur-short) var(--paper-ease-out);
     }
 }
 
@@ -80,13 +84,14 @@
     to { transform: perspective(500px) rotateX(-10deg); }
 }
 
-/* Press after an accepted drop (handoff 6.3); two names so each drop restarts it */
+/* Press after an accepted drop (handoff 6.3): .97 over 80 ms, back over 160 ms;
+   two names so each drop restarts it */
 .pressA {
-    animation: pressA 240ms ease-out;
+    animation: pressA calc(var(--paper-dur-quick) + var(--paper-dur-release)) var(--paper-ease-out);
 }
 
 .pressB {
-    animation: pressB 240ms ease-out;
+    animation: pressB calc(var(--paper-dur-quick) + var(--paper-dur-release)) var(--paper-ease-out);
 }
 
 @keyframes pressA {
@@ -101,13 +106,47 @@
     100% { transform: scale(1); }
 }
 
-/* The running step acts out its meaning (handoff 6.10): glyph-only nudge, never a full spin */
-.running .part[data-value="forward"] > div {
-    animation: nudgecw 1.6s ease-in-out infinite;
+/* Animals arrive at their speed (handoff 6.7): path only, on the glyph */
+.arrive-fast > div:last-child {
+    animation: hop 220ms var(--paper-ease-out);
 }
 
-.running .part[data-value="backward"] > div {
-    animation: nudgeccw 1.6s ease-in-out infinite;
+.arrive-medium > div:last-child {
+    transform-origin: 50% 100%;
+    animation: waddle 450ms linear;
+}
+
+.arrive-slow > div:last-child {
+    animation: creep 700ms var(--paper-ease-out);
+}
+
+@keyframes hop {
+    0% { transform: translate(-70px, 0); }
+    50% { transform: translate(-35px, -22px); }
+    100% { transform: none; }
+}
+
+@keyframes waddle {
+    0% { transform: translateX(-60px) rotate(-2deg); }
+    25% { transform: translateX(-45px) rotate(2deg); }
+    50% { transform: translateX(-30px) rotate(-2deg); }
+    75% { transform: translateX(-15px) rotate(2deg); }
+    100% { transform: none; }
+}
+
+@keyframes creep {
+    from { transform: translateX(-60px); }
+    to { transform: none; }
+}
+
+/* The running step acts out its meaning (handoff 6.10), glyph only.
+   Forward/backward nudge (nudgecw / .a-spin): +/-18deg, never a full spin */
+.running .part[data-value="forward"] > :global(.a-spin) {
+    animation: nudgecw var(--paper-dur-breathe) var(--paper-ease-in-out) infinite;
+}
+
+.running .part[data-value="backward"] > :global(.a-spin) {
+    animation: nudgeccw var(--paper-dur-breathe) var(--paper-ease-in-out) infinite;
 }
 
 @keyframes nudgecw {
@@ -120,7 +159,51 @@
     50% { transform: rotate(-18deg); }
 }
 
-/* Still: no movement; running keeps its static lift */
+/* Stop motor: the inner square scales to .86 and back, 1.4 s */
+.running .part[data-value="stop-motor"] svg rect,
+.running .part[data-value="stop-motor"] svg path {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: squeeze 1.4s var(--paper-ease-in-out) infinite;
+}
+
+@keyframes squeeze {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.86); }
+}
+
+/* Timer: the hand makes one full turn over the step's real duration */
+.running .part[data-value="timer"] svg line:nth-of-type(2) {
+    transform-origin: 31.51px 46.27px;
+    animation: hand var(--step-seconds, 1s) linear forwards;
+}
+
+@keyframes hand {
+    from { transform: rotate(0); }
+    to { transform: rotate(360deg); }
+}
+
+/* Colour sensor: the colour glyph swells and dims, 1 s loop */
+.running .part[data-card-type="color"] > div:last-child {
+    animation: listen 1s var(--paper-ease-in-out) infinite;
+}
+
+@keyframes listen {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.07); opacity: 0.7; }
+}
+
+/* Button sensor: the button glyph moves down 5 units and back, 1.2 s loop */
+.running .part[data-card-type="button"] > div:last-child {
+    animation: push 1.2s var(--paper-ease-in-out) infinite;
+}
+
+@keyframes push {
+    0%, 100% { transform: none; }
+    50% { transform: translateY(5px); }
+}
+
+/* Still: no movement; the running step keeps its static lift, glyphs stay put */
 :global(.motion-still) .slot,
 :global(.motion-still) .slot * {
     animation: none !important;

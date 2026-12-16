@@ -40,6 +40,9 @@ export const getDefaultPaperSettings = () => {
     EXTRA_LEVEL_KEYS.forEach((k) => {
         s[`level.${k}`] = DEFAULT_LEVEL;
     });
+    Object.keys(PINNED_SIMPLIFY_COLORS).forEach((k) => {
+        s[`simplify.${k}`] = PINNED_SIMPLIFY_COLORS[k];
+    });
     s.motion = prefersReducedMotion() ? "still" : "calm";
     s.contrast = prefersMoreContrast() ? "high" : "standard";
     return s;
@@ -65,7 +68,7 @@ export const setSetting = (settings, key, value) => {
     if (key.startsWith("level.") && (!LEVELS.includes(value) || !isLevelAvailable(value))) return settings;
     if (key === "motion" && !MOTIONS.includes(value)) return settings;
     if (key === "contrast" && !CONTRASTS.includes(value)) return settings;
-    if (key.startsWith("hidden.")) value = !!value;
+    if (key.startsWith("hidden.") || key.startsWith("simplify.")) value = !!value;
     return { ...(settings || {}), [key]: value };
 };
 
@@ -73,3 +76,13 @@ export const getLevel = (settings, key) => resolveLevel(getSetting(settings, `le
 export const isHidden = (settings, cardType) => !!getSetting(settings, `hidden.${cardType}`);
 export const getMotion = (settings) => getSetting(settings, "motion");
 export const getContrast = (settings) => getSetting(settings, "contrast");
+
+/** Simplify colors for the run (wildcatweb shape); the tray never changes */
+export const SIMPLIFY_KEYS = Object.keys(PINNED_SIMPLIFY_COLORS);
+export const getSimplifyColors = (settings) => {
+    const out = {};
+    SIMPLIFY_KEYS.forEach((k) => {
+        out[k] = !!getSetting(settings, `simplify.${k}`);
+    });
+    return out;
+};

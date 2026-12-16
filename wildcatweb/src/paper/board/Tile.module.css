@@ -28,27 +28,40 @@
     text-align: center;
 }
 
-/* Hover peel on a movable tray tile (handoff 6.1, edgelift) */
+/* Hover peel on a movable tray tile (handoff 6.1, edgelift / .a-edgelift):
+   in dur-short ease-out, out 120 ms; hover-capable pointers only */
 .tile[data-drag] {
     transform-origin: 50% 100%;
-    transition: transform 120ms ease-out, filter 120ms ease-out;
+    transition: transform var(--paper-dur-out) var(--paper-ease-out), filter var(--paper-dur-out) var(--paper-ease-out);
 }
 
 @media (hover: hover) {
     .tile[data-drag]:hover {
         transform: perspective(500px) rotateX(-10deg);
         filter: var(--paper-shadow-peel);
-        animation: edgelift 200ms ease-out;
+        transition-duration: var(--paper-dur-short);
+        animation: edgelift var(--paper-dur-short) var(--paper-ease-out);
     }
-}
-
-.tile[data-drag]:active {
-    transform: perspective(500px) rotateX(-10deg);
 }
 
 @keyframes edgelift {
     from { transform: none; }
     to { transform: perspective(500px) rotateX(-10deg); }
+}
+
+/* Tray tile while its copy is lifted, before it has moved a tile-width away */
+.trayLifted {
+    opacity: 0;
+}
+
+/* Tray refill (handoff 6.8): a new card rises from beneath */
+.trayRefill {
+    animation: refill var(--paper-dur-slow) var(--paper-ease-out);
+}
+
+@keyframes refill {
+    from { transform: translateY(30px) scale(0.86); opacity: 0; }
+    to { transform: none; opacity: 1; }
 }
 
 .tile:focus {
@@ -61,7 +74,11 @@
     border-radius: var(--radius-md);
 }
 
-/* Still: no peel */
+/* Still: no peel; the tray tile simply stays in place */
+:global(.motion-still) .trayLifted {
+    opacity: 1;
+}
+
 :global(.motion-still) .tile[data-drag] {
     transition: none;
     animation: none;

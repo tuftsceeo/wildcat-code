@@ -4,15 +4,16 @@
     pointer-events: none;
 }
 
-/* Landing outline (handoff 6.4): every accepting slot breathes; the near one is ink, full and scaled */
+/* Landing outline (handoff 6.4): every accepting slot breathes .4 <-> .9;
+   --paper-landing-breathe is 0 in high contrast (steady .8). The near one is ink, full and scaled */
 .outline {
     position: absolute;
     box-sizing: border-box;
     border: var(--paper-stroke-landing) dashed var(--paper-landing-outline);
     border-radius: var(--paper-radius-outline);
-    opacity: 0.4;
-    transition: transform 200ms ease-out, opacity 150ms ease-out;
-    animation: breathe 1.6s ease-in-out infinite alternate;
+    opacity: calc(0.8 - 0.4 * var(--paper-landing-breathe));
+    transition: transform var(--paper-dur-near) var(--paper-ease-out), opacity var(--paper-dur-short) var(--paper-ease-out);
+    animation: breathe var(--paper-dur-breathe) var(--paper-ease-in-out) infinite alternate;
 }
 
 .near {
@@ -23,16 +24,16 @@
 }
 
 @keyframes breathe {
-    from { opacity: 0.4; }
-    to { opacity: 0.9; }
+    from { opacity: calc(0.8 - 0.4 * var(--paper-landing-breathe)); }
+    to { opacity: calc(0.8 + 0.1 * var(--paper-landing-breathe)); }
 }
 
-/* Pick up (handoff 6.2): .lifted / .a-peel */
+/* Pick up (handoff 6.2): .lifted / .a-peel, 120 ms ease-out, follows the pointer */
 .copy {
     position: absolute;
     transform: rotate(-2deg) scale(1.04);
     filter: var(--paper-shadow-lifted);
-    animation: peel 120ms ease-out;
+    animation: peel var(--paper-dur-out) var(--paper-ease-out);
 }
 
 @keyframes peel {
@@ -40,10 +41,12 @@
     to { transform: rotate(-2deg) scale(1.04); }
 }
 
-/* "No" shake then travel home and fade (handoff 6.5) */
+/* "No" shake then travel home and fade into the source (handoff 6.5) */
 .refused {
     transform: none;
-    animation: no-shake 280ms linear, go-home 400ms ease-in-out 280ms forwards;
+    animation:
+        no-shake var(--paper-dur-shake) linear,
+        go-home var(--paper-dur-slow) var(--paper-ease-in-out) var(--paper-dur-shake) forwards;
 }
 
 @keyframes no-shake {
@@ -60,12 +63,18 @@
     to { transform: translate(var(--home-x), var(--home-y)); opacity: 0; }
 }
 
-/* High contrast: steady outline, no breathing */
-:global(body.high-contrast) .outline {
-    animation: none;
-    opacity: 0.8;
+/* Removing a step (handoff 6.6): shrink to .9 and fade over 200 ms where dropped */
+.removed {
+    transform: none;
+    animation: remove var(--paper-dur-near) var(--paper-ease-out) forwards;
 }
 
+@keyframes remove {
+    from { transform: none; opacity: 1; }
+    to { transform: scale(0.9); opacity: 0; }
+}
+
+/* High contrast: the near outline is solid ink at full opacity */
 :global(body.high-contrast) .near {
     opacity: 1;
 }

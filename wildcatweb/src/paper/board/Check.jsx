@@ -8,11 +8,16 @@ import { CHECK } from "../artwork/assets";
 import { checkRect } from "./layout";
 import styles from "./Check.module.css";
 
-const Check = ({ index }) => {
+/**
+ * @param {Object} props
+ * @param {number} props.index
+ * @param {boolean} [props.finale] - Program ended by itself: grow, then fade (handoff 6.9)
+ */
+const Check = ({ index, finale = false }) => {
     const r = checkRect(index);
     return (
         <div
-            className={styles.check}
+            className={`${styles.check} ${finale ? styles.finale : ""}`}
             style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
             data-check-index={index}
             role="img"

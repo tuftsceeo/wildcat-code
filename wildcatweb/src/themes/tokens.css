@@ -2030,6 +2030,20 @@ body[data-theme="paper"] {
     --paper-shadow-lifted: var(--paper-shadow-lift);
     --paper-shadow-peel: drop-shadow(0 -2px 3px rgba(0, 0, 0, 0.16));
     --paper-shadow-dialog: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.18));
+
+    /* Paper motion (handoff 2.5 / 6) */
+    --paper-dur-instant: 0ms;
+    --paper-dur-quick: 80ms;
+    --paper-dur-out: 120ms;
+    --paper-dur-short: 150ms;
+    --paper-dur-release: 160ms;
+    --paper-dur-near: 200ms;
+    --paper-dur-base: 250ms;
+    --paper-dur-shake: 280ms;
+    --paper-dur-slow: 400ms;
+    --paper-dur-breathe: 1.6s;
+    --paper-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --paper-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* High contrast paper: concrete values (the generic body.high-contrast
@@ -2102,4 +2116,18 @@ body.high-contrast[data-theme="paper"] {
     --paper-shadow-lifted: none;
     --paper-shadow-peel: none;
     --paper-shadow-dialog: none;
+
+    /* Paper motion (handoff 2.5 / 6) */
+    --paper-dur-instant: 0ms;
+    --paper-dur-quick: 80ms;
+    --paper-dur-out: 120ms;
+    --paper-dur-short: 150ms;
+    --paper-dur-release: 160ms;
+    --paper-dur-near: 200ms;
+    --paper-dur-base: 250ms;
+    --paper-dur-shake: 280ms;
+    --paper-dur-slow: 400ms;
+    --paper-dur-breathe: 1.6s;
+    --paper-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --paper-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 }

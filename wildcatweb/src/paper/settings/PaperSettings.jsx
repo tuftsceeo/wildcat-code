@@ -8,12 +8,18 @@ import { CARD_TYPES, LEVELS } from "../model";
 import { STANDALONE } from "../artwork/assets";
 import { G } from "../board/layout";
 import Tile, { box, Svg, CardLayer, GlyphLayer, glyphFor } from "../board/Tile";
-import { EXTRA_LEVEL_KEYS, MOTIONS, CONTRASTS, getSetting, setSetting, isLevelAvailable } from "./paperSettings";
+import { EXTRA_LEVEL_KEYS, SIMPLIFY_KEYS, MOTIONS, CONTRASTS, getSetting, setSetting, isLevelAvailable } from "./paperSettings";
 import styles from "./PaperSettings.module.css";
 
 const LEVEL_LABELS = { photo: "Photo", aac: "AAC", paper: "Paper", "paper-color": "Paper+Color", app: "App" };
 const MOTION_LABELS = { calm: "Calm", still: "Still" };
 const CONTRAST_LABELS = { standard: "Standard", high: "High" };
+// Simplify colors (same three switches as wildcatweb, colorGroups.js COLOR_MERGES)
+const SIMPLIFY_CHOICES = {
+    blues: { label: "Simplify Blues", description: "Light Blue and Teal count as Blue." },
+    pinkRed: { label: "Simplify Pink and Red", description: "Pink counts as Red." },
+    orangeYellow: { label: "Simplify Orange and Yellow", description: "Orange counts as Yellow." },
+};
 const TILE_PREVIEW = { direction: ["forward", "wide"], speed: ["fast"], color: ["red"], button: ["press"] };
 
 /** Preview artwork at board scale 1: { w, h, node } */
@@ -191,6 +197,26 @@ const PaperSettings = ({ open, onClose, settings, onChange }) => {
                     />
                     <div className={styles.toggle} />
                 </div>
+                <h3 className={styles.sectionTitle}>Simplify colors</h3>
+                {SIMPLIFY_KEYS.map((k) => (
+                    <div className={styles.row} key={`simplify.${k}`}>
+                        <div className={styles.label}>{SIMPLIFY_CHOICES[k].label}</div>
+                        <div className={styles.preview} aria-hidden="true" />
+                        <div className={styles.note}>{SIMPLIFY_CHOICES[k].description}</div>
+                        <div className={styles.toggle}>
+                            <label className={styles.toggleLabel}>
+                                <input
+                                    type="checkbox"
+                                    role="switch"
+                                    aria-label={SIMPLIFY_CHOICES[k].label}
+                                    checked={!!getSetting(settings, `simplify.${k}`)}
+                                    onChange={(e) => update(`simplify.${k}`, e.target.checked)}
+                                />
+                                On
+                            </label>
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
     );
