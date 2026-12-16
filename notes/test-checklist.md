@@ -398,7 +398,7 @@ Screenshots: `notes/screenshots-display/20a-speed-bars-reset-ccw.png`, `20b-spee
 | 13.C8 | Screen reader bar labels | Unchanged, e.g. "Motor A slow counterclockwise" | pass (DOM) | |
 | 13.C9 | Speed step slider bars | Unchanged | pass (code) | `MotorDash` doesn't use the changed stylesheet |
 | 13.C10 | Jest, build, hardcoded colors | 104/104; no new build warnings (73 lines); no hex, `white`, `black`, `rgba(` or px added | pass | 61 sim checks, no console errors |
-| 13.C11 | Reset mark size | — | open: design decision | Same size as the old ✕: 1.5 × the base font (about 24 px at 1280). Below the 44 px touch target. Make it bigger? |
+| 13.C11 | Reset mark size | — | decided 2026-12-16: leave as is | Same size as the old ✕: 1.5 × the base font (about 24 px at 1280). Below the 44 px touch target. Make it bigger? **Decision:** leave the size as is; the control is used rarely. |
 | 13.C12 | Robot: Clockwise A medium, reset B; Position A +90°, then reset | A turns at medium; B doesn't move. Position reset motor stays put | user to run | |
 
 ### Group D: Code Track shows the current state
@@ -439,7 +439,7 @@ Default change: a fresh install now starts at the Intermediate preset (words for
 | 13.E11 | Layout 1280×800, 1024×768, 768×1024 | Cards inside the section, 2 a row (1 at 768 portrait); warning bar fits; nothing overflows | pass (sim) | A first try let 4 narrow cards a row at 1024 and wrapped the segments; fixed with a 340 px card minimum |
 | 13.E12 | Contrast: warning, Change, Cancel, headings; 3 themes × high contrast | ≥ 4.5:1 | pass | 9.28–21.00. Green Change text was tried and dropped (3.05 Modern, 3.11 Pastel); Change now has a thick selected-color border and bold panel text |
 | 13.E13 | Jest, build, hardcoded colors | 112/112 (7 new preset tests); no new build warnings (73 lines); none added | pass | 41 sim checks, no console errors |
-| 13.E14 | Change / Cancel button size | — | open: design decision | About 30 px tall, below the 44 px touch target (same question as 13.C11) |
+| 13.E14 | Change / Cancel button size | — | decided 2026-12-16: leave as is | About 30 px tall, below the 44 px touch target (same question as 13.C11). **Decision:** leave the size as is; the control is used rarely. |
 | 13.E15 | Open questions from `notes/reading-presets-plan.md` | — | open: design decision | Beginner wait (dots only, or dots + "3 seconds"); whether Advanced and Complex drop icons beyond the description panel; Longest wait and Dial steps kept out of the presets for now |
 | 13.E16 | Robot: Icon level, Wait 3 + Clockwise A; then Complex | Runs the same at both levels; only words change | user to run | |
 
@@ -463,7 +463,7 @@ Screenshots: `notes/screenshots-display/23a-pause-open-1280.png`, `23b-pause-del
 | 13.F12 | Contrast: ✕ and "+ WAIT", Modern, Pastel, Retro + HC; fits at 768 and 1024 | ≥ 4.5:1; box inside the Run Menu | pass | ✕ 7.28–16.67; "+ WAIT" 7.28–16.67. A 70% opacity try gave 3.51 in Pastel, so it is faint by gray color and no border instead |
 | 13.F13 | Jest, build, hardcoded colors | 115/115 (3 new pause tests: 0, default 2, own value wins); no new build warnings; none added | pass | 36 sim checks, no console errors |
 | 13.F14 | Robot: default 2 s; delete the pause after step 1; Play, then Test step 1 | 2 s pauses; none after step 1; Test with no pause is very short | user to run | |
-| 13.F15 | Delete control size and icon | — | open: design decision | The feedback left trash can vs ✕ open; the plan chose ✕. Make it bigger? |
+| 13.F15 | Delete control size and icon | — | decided 2026-12-16: keep ✕, size as is | The feedback left trash can vs ✕ open; the plan chose ✕. Make it bigger? **Decision:** keep ✕; leave the size as is, since it is used rarely. |
 
 Also fixed in passing: the Actions tab subtitle was printed twice.
 
@@ -514,7 +514,7 @@ Rules: plays once per tap, under 600 ms, never loops. Off with Reduce motion, th
 | 13.H11 | Off switches | Nothing plays with Little animations off, Reduce motion on, or device reduced motion | pass: 75/75 + 4 auto-wait | Position falls back to its plain turn with Little animations off, and to no turn with Reduce motion |
 | 13.H12 | More → Little animations | Switch, on by default; saved; "Off while Reduce motion is on." | pass (sim) | `littleAnimations` in settings, `data-little-animations` on body. Screenshot `25-more-little-animations.png` |
 | 13.H13 | Jest, build, colors, regressions | Tests pass; no new warnings; no hardcoded colors; groupE/F/G | pass | groupE 41/41, groupF 36/36, groupG 96/96. Jest 118/118 (new `usePlayOnce.test.js`); build 72 warning lines (one fewer); none added |
-| 13.H14 | Code Track snap on save | The block snaps in when the step is saved | open: design question | Built (380 ms snap when the step in view changes in place), but the only save today is NEXT, which moves to the next step, so the snap is never seen. Options: snap the saved step's tile in the Run Menu, or show the saved block in the Code Track for a moment before moving on |
+| 13.H14 | Code Track snap on save | The block snaps in when the step is saved | decided 2026-12-16: dropped for now | Built (380 ms snap when the step in view changes in place), but the only save today is NEXT, which moves to the next step, so the snap is never seen. Options: snap the saved step's tile in the Run Menu, or show the saved block in the Code Track for a moment before moving on. **Decision:** dropped for now. The snap code stays on the branch but never plays; remove or reuse later. |
 | 13.H15 | Feel on a tablet | Timing and size feel right for students | open: design check | Sim only; please try on the classroom tablets |
 
 ### Group I: border thickness fix and Reset all settings
