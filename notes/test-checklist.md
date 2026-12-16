@@ -378,7 +378,7 @@ Screenshots: `notes/screenshots-display/18a-button-fit-1024.png`, `18b-button-fi
 | 13.B5 | Turn bar A on (click and Space) | Stop-sign red rgb(200,16,46), knob right, STOP stays; bar B stays off | pass (sim) | 5.88:1 in all 6 theme modes |
 | 13.B6 | Screen reader semantics | `role="switch"`, `aria-checked`, `aria-label="Stop motor A"` | pass (DOM) | Replaces aria-pressed and the tooltip |
 | 13.B7 | Program end Stop step in the Code Track | STOP word kept | pass (sim) | Not changed by this group |
-| 13.B8 | Motor Stop step block in the Code Track | — | open: design decision | Shows the motor face at speed 0 with PORT A, no STOP word. It never had one. Add STOP there? |
+| 13.B8 | Motor Stop step block in the Code Track | — | decided 2026-12-16: follow-up | Shows the motor face at speed 0 with PORT A, no STOP word. **Decision:** move toward a standard stop sign: a red octagon with white "STOP" when large enough, the octagon alone when small. Today every stop uses `CircleStop` (circle with a square): Action picker button, Stop dashboard bars, end-of-program Code Track block (with a STOP label under it) and Run Menu tiles. Not started. Use theme tokens for the red and white so high contrast still works |
 | 13.B9 | Jest, build, hardcoded colors | 104/104 pass; no new build warnings; no hex, `white`, `black` or `rgba(` added | pass | One `80px` picture width, matching the existing 100×80 picture size |
 | 13.B10 | Robot: Stop step with A on, B off | A stops, B keeps running | user to run | |
 
