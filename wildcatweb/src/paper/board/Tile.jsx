@@ -7,7 +7,7 @@
 import React from "react";
 import { CARD_WIDE, CARD_SQUARE, GLYPHS, STANDALONE } from "../artwork/assets";
 import { AVAILABLE_LEVELS } from "../model";
-import { G } from "./layout";
+import { G, levelFor } from "./layout";
 import styles from "./Tile.module.css";
 
 /** Absolute box style in board units */
@@ -37,7 +37,8 @@ export const Placeholder = ({ label, style }) => (
 );
 
 /** @returns {{w,h,svg|null}} Glyph artwork for a tile at a level (svg null if unavailable) */
-export const glyphFor = (cardType, value, level) => {
+export const glyphFor = (cardType, value, levelOrMap) => {
+    const level = levelFor(levelOrMap, cardType);
     const ok = AVAILABLE_LEVELS.includes(level);
     if (cardType === "sensor-identity") {
         const std = STANDALONE[value];
@@ -68,7 +69,7 @@ export const GlyphLayer = ({ cardType, value, level, cw, ch, dx = 0, dy = 0 }) =
     if (!g) return null;
     const a = anchorFor(cardType, value, g.w, g.h, cw, ch);
     const style = box(dx + a.left, dy + a.top, g.w, g.h);
-    return g.svg ? <Svg svg={g.svg} style={style} /> : <Placeholder label={level} style={style} />;
+    return g.svg ? <Svg svg={g.svg} style={style} /> : <Placeholder label={levelFor(level, cardType)} style={style} />;
 };
 
 /** Card artwork (visible rect at dx,dy; svg sits 1.5 units up/left) */

@@ -4,7 +4,7 @@
  */
 
 import React from "react";
-import { trayTiles } from "./layout";
+import { trayTiles, levelFor } from "./layout";
 import Tile, { GlyphLayer, box } from "./Tile";
 import styles from "./Tray.module.css";
 
@@ -14,7 +14,7 @@ import styles from "./Tray.module.css";
  * @param {Object} [props.hidden] - cardType -> bool
  */
 const Tray = ({ level, hidden = {} }) => (
-    <div className={styles.tray} data-tray-level={level}>
+    <div className={styles.tray} data-tray-level={levelFor(level, "default")}>
         {trayTiles(level, hidden).map((t) =>
             t.cardType === "sensor-identity" ? (
                 <div key={`${t.cardType}-${t.value}`} className={styles.identity} style={box(t.x, t.y, t.w, t.h)}>

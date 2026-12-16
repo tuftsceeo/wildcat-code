@@ -22,6 +22,25 @@ export const PINNED_SIMPLIFY_COLORS = {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** How long all checks stay after a program ends by itself (handoff 6.9) */
+export const FINISH_MS = 1200;
+
+/**
+ * Board progress for the slot the hub is running.
+ *
+ * @param {number[]} stepIndexBySlot - Board step index for each slot
+ * @param {number|null} activeSlot - Running slot, or null
+ * @returns {{activeStepIndex: number|null, completedStepIndexes: number[]}}
+ */
+export const progressForSlot = (stepIndexBySlot, activeSlot) => {
+    if (activeSlot === null || activeSlot === undefined) {
+        return { activeStepIndex: null, completedStepIndexes: [] };
+    }
+    const activeStepIndex = stepIndexBySlot[activeSlot] ?? null;
+    const completedStepIndexes = stepIndexBySlot.slice(0, activeSlot);
+    return { activeStepIndex, completedStepIndexes };
+};
+
 /**
  * @param {Object} [options]
  * @param {Object} [options.simplifyColors] - Override for the pinned colour merges
@@ -40,6 +59,26 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
         stopRunningProgram,
     } = useBLE();
     const [stepIndexBySlot, setStepIndexBySlot] = useState([]);
+    // Go pressed, program not reported running yet
+    const [starting, setStarting] = useState(false);
+    // Program ended by itself: all checks shown for FINISH_MS
+    const [finished, setFinished] = useState(false);
+    const stoppedRef = useRef(false);
+    const wasRunningRef = useRef(false);
+
+    useEffect(() => {
+        if (isRunning) {
+            wasRunningRef.current = true;
+            setStarting(false);
+            return undefined;
+        }
+        if (!wasRunningRef.current) return undefined;
+        wasRunningRef.current = false;
+        if (stoppedRef.current) return undefined;
+        setFinished(true);
+        const timer = setTimeout(() => setFinished(false), FINISH_MS);
+        return () => clearTimeout(timer);
+    }, [isRunning]);
 
     // Latest port states, read after connecting the simulated hub
     const portStatesRef = useRef(portStates);
@@ -48,6 +87,25 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
     }, [portStates]);
 
     const run = useCallback(
+        async (steps) => {
+            stoppedRef.current = false;
+            setFinished(false);
+            setStarting(true);
+            try {
+                return await start(steps);
+            } catch (error) {
+                console.error("usePaperRun: run failed", error);
+                return false;
+            } finally {
+                // isRunning takes over once the hub reports the program
+                setTimeout(() => setStarting(false), 3000);
+            }
+        },
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        [ble, isConnected, setIsConnected, setSimulatedHub, simplifyColors],
+    );
+
+    const start = useCallback(
         async (steps) => {
             let activeBle = ble;
             if (!isConnected) {
@@ -87,17 +145,33 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
         [ble, isConnected, setIsConnected, setSimulatedHub, simplifyColors],
     );
 
-    const stop = useCallback(() => stopRunningProgram(0), [stopRunningProgram]);
+    // Stop clears everything at once (handoff 6.14)
+    const stop = useCallback(() => {
+        stoppedRef.current = true;
+        setStarting(false);
+        setFinished(false);
+        return stopRunningProgram(0);
+    }, [stopRunningProgram]);
 
-    const activeSlot = isRunning ? currentlyExecutingStep : null;
-    const activeStepIndex =
-        activeSlot === null || activeSlot === undefined
-            ? null
-            : stepIndexBySlot[activeSlot] ?? null;
-    const completedStepIndexes =
-        activeStepIndex === null ? [] : stepIndexBySlot.slice(0, activeSlot);
+    const activeSlot = isRunning && !stoppedRef.current ? currentlyExecutingStep : null;
+    let { activeStepIndex, completedStepIndexes } = progressForSlot(
+        stepIndexBySlot,
+        activeSlot,
+    );
+    if (finished) {
+        activeStepIndex = null;
+        completedStepIndexes = stepIndexBySlot;
+    }
+    const running =
+        !stoppedRef.current && (starting || isRunning || finished);
 
-    return { run, stop, isRunning, activeStepIndex, completedStepIndexes };
+    return {
+        run,
+        stop,
+        isRunning: running,
+        activeStepIndex,
+        completedStepIndexes,
+    };
 };
 
 export default usePaperRun;

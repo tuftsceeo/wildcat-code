@@ -146,6 +146,7 @@ const PaperSettings = ({ open, onClose, settings, onChange }) => {
                     <label className={styles.toggleLabel}>
                         <input
                             type="checkbox"
+                            aria-label={`Hide ${ROW_LABELS[key]}`}
                             checked={!!getSetting(settings, `hidden.${key}`)}
                             onChange={(e) => update(`hidden.${key}`, e.target.checked)}
                         />

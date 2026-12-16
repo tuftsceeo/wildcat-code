@@ -56,3 +56,25 @@
     border: none;
     background: transparent;
 }
+
+/* Bluetooth states (handoff 6.12): off = glyph at .5; connected = full opacity + dot */
+.bluetooth {
+    position: relative;
+}
+
+.off .art {
+    opacity: var(--paper-bluetooth-off-opacity);
+}
+
+.dot {
+    position: absolute;
+    /* Glyph's bottom-right (x + 16, y + 29), centred in the hit area */
+    left: calc(50% - 9.8px + 16px - 5.5px);
+    top: calc(50% - 20px + 29px - 5.5px);
+    box-sizing: border-box;
+    width: var(--paper-bluetooth-dot);
+    height: var(--paper-bluetooth-dot);
+    border-radius: 50%;
+    background: var(--paper-go-green);
+    border: var(--paper-stroke-button) solid var(--paper-chrome-icon);
+}

@@ -29,6 +29,10 @@ import { Rocket, Undo2, Redo2 } from "lucide-react";
  * @param {boolean} props.canRedo - Whether there is a change to redo
  * @param {Function} props.onUndo - Undo the last change
  * @param {Function} props.onRedo - Redo the last undone change
+ * @param {boolean} [props.hideMenu=false] - Don't render the button row (the
+ *   host draws its own Bluetooth button); the overlay still auto-opens
+ * @param {Object} [props.controlRef] - Ref set to { openOverlay, toggle } so the
+ *   host's own button can drive the connection flow
  * @returns {JSX.Element} Bluetooth UI component
  */
 export const BluetoothUI = ({
@@ -39,6 +43,8 @@ export const BluetoothUI = ({
     canRedo = false,
     onUndo,
     onRedo,
+    hideMenu = false,
+    controlRef,
 }) => {
     const [showHelpDialog, setShowHelpDialog] = useState(false);
     // State to control the visibility of the connection overlay
@@ -107,6 +113,13 @@ export const BluetoothUI = ({
         }
     };
 
+    if (controlRef) {
+        controlRef.current = {
+            openOverlay: () => setShowConnectionModal(true),
+            toggle: handleBluetoothToggle,
+        };
+    }
+
     /**
      * Connect to the simulated hub so the app can be tried without a robot
      */
@@ -162,6 +175,7 @@ export const BluetoothUI = ({
 
     return (
         <>
+            {!hideMenu && (
             <div className={styles.menu}>
                 {/* Undo and Redo (#39), shown when turned on in Settings */}
                 {undoMode !== "off" && (
@@ -245,6 +259,7 @@ export const BluetoothUI = ({
                     />
                 </button>
             </div>
+            )}
 
             {showHelpDialog && (
                 <HelpDialog

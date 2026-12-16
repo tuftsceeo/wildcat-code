@@ -53,7 +53,19 @@ export const G = {
 export const MIN_SCALE = 48 / G.SQ_W;
 
 /** @returns {boolean} Whether the sensor-identity column is shown (shifts SENSE right) */
-export const hasSensorIdentity = (level) => level !== "paper";
+export const hasSensorIdentity = (level) => levelFor(level, "sensor-identity") !== "paper";
+
+/**
+ * @param {string|Object} level - One level for everything, or a per-key map
+ *   ({ direction, speed, color, button, time, sensorIdentity, controls, default })
+ * @param {string} cardType - Card type ("sensor-identity" reads the sensorIdentity key)
+ * @returns {string} Level for that card type ("paper" when not given)
+ */
+export const levelFor = (level, cardType) => {
+    if (!level || typeof level === "string") return level || "paper";
+    const key = cardType === "sensor-identity" ? "sensorIdentity" : cardType;
+    return level[key] || level.default || "paper";
+};
 
 /** @returns {{x:number, dx:number}} SENSE column left edge and column pitch */
 export const senseColumn = (level) =>

@@ -1801,6 +1801,8 @@ body[data-border-thickness="8"] {
    then adjusts toward the Orbit handoff tokens.
    ============================================ */
 body[data-theme="paper"] {
+    --paper-bluetooth-off-opacity: 0.5;
+    --paper-bluetooth-dot: 11px;
     /* Font Family */
     --font-family-primary: "Arial", sans-serif;
     --font-family-fallback: "Helvetica", sans-serif;
@@ -1956,6 +1958,10 @@ body[data-theme="paper"] {
     --color-success-main-rgb: 75, 164, 80;
     --color-error-main-rgb: 233, 54, 40;
     --panel-border: var(--paper-card-stroke);
+    /* No blue in paper mode (e.g. the shared Bluetooth overlay): primary = card stroke */
+    --color-primary-main-rgb: 77, 77, 77;
+    --color-primary-low-rgb: 89, 89, 89;
+    --color-primary-high-rgb: 34, 34, 34;
 
     /* Paper-specific colours */
     --paper-ink: rgb(0, 0, 0);
@@ -2011,6 +2017,11 @@ body[data-theme="paper"] {
     --paper-focus-gap: rgb(255, 255, 255);
     --paper-inactive-opacity: 0.4;
     --paper-inactive-outline: 0px;
+    --paper-icon-round: 76px;
+    --paper-stepper-gap: 16px;
+    --paper-stepper-pad: 16px;
+    --paper-stepper-pointer-w: 24px;
+    --paper-stepper-pointer-h: 14px;
     --paper-landing-breathe: 1;
 
     /* Paper elevation (handoff 2.4), used with filter: */
@@ -2024,6 +2035,8 @@ body[data-theme="paper"] {
 /* High contrast paper: concrete values (the generic body.high-contrast
    block has self-referencing custom properties). */
 body.high-contrast[data-theme="paper"] {
+    --paper-bluetooth-off-opacity: 0.5;
+    --paper-bluetooth-dot: 11px;
     --color-background-rgb: 255, 255, 255;
     --color-background: rgb(255, 255, 255);
     --color-text-rgb: 0, 0, 0;
@@ -2076,6 +2089,11 @@ body.high-contrast[data-theme="paper"] {
     --paper-stroke-dialog: 4px;
     --paper-inactive-opacity: 0.5;
     --paper-inactive-outline: 2px;
+    --paper-icon-round: 76px;
+    --paper-stepper-gap: 16px;
+    --paper-stepper-pad: 16px;
+    --paper-stepper-pointer-w: 24px;
+    --paper-stepper-pointer-h: 14px;
     --paper-landing-breathe: 0;
     --paper-stroke-button: 3px;
     --paper-stroke-slot: 2px;

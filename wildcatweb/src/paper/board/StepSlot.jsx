@@ -5,7 +5,7 @@
  */
 
 import React from "react";
-import { G, slotRects } from "./layout";
+import { G, slotRects, hasSensorIdentity } from "./layout";
 import { box, CardLayer, GlyphLayer, labelFor } from "./Tile";
 import styles from "./StepSlot.module.css";
 
@@ -86,7 +86,7 @@ export const StepContent = ({ step, index, level, renderTimerValue }) => {
             const value = step.kind === "color" ? step.color : step.button;
             return (
                 <>
-                    {level !== "paper" && (
+                    {hasSensorIdentity(level) && (
                         <GlyphLayer cardType="sensor-identity" value={id.value} level={level} cw={id.w} ch={G.WIDE_H} dx={G.VALUE_INSET} />
                     )}
                     <RightTile cardType={step.kind} value={value} level={level} />

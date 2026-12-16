@@ -39,6 +39,8 @@ const Header = ({ x, label }) => (
  * @param {Object} props
  * @param {Array} props.steps - STEP_COUNT steps (see model.js)
  * @param {string} [props.level="paper"] - Picture level
+ * @param {Object} [props.levels] - Per-key levels (direction, speed, color, button, time,
+ *   sensorIdentity, controls); keys left out use `level`
  * @param {Object} [props.hidden] - cardType -> bool; hidden trays are not rendered
  * @param {number|null} [props.runningStepIndex]
  * @param {number[]} [props.doneStepIndexes]
@@ -47,6 +49,7 @@ const Header = ({ x, label }) => (
  * @param {Function} [props.onStop]
  * @param {Function} [props.onOpenSettings]
  * @param {Function} [props.onBluetooth]
+ * @param {boolean} [props.bluetoothConnected] - Robot (or simulated hub) connected
  * @param {Function} [props.onUndo]
  * @param {boolean} [props.canUndo]
  * @param {Function} [props.renderTimerValue] - (index, step) => node
@@ -58,7 +61,8 @@ const Header = ({ x, label }) => (
  */
 const Board = ({
     steps,
-    level = "paper",
+    level: defaultLevel = "paper",
+    levels,
     hidden = {},
     runningStepIndex = null,
     doneStepIndexes = [],
@@ -67,6 +71,7 @@ const Board = ({
     onStop,
     onOpenSettings,
     onBluetooth,
+    bluetoothConnected = false,
     onUndo,
     canUndo,
     renderTimerValue,
@@ -76,6 +81,7 @@ const Board = ({
     onTapStep,
     locked = false,
 }) => {
+    const level = levels ? { ...levels, default: defaultLevel } : defaultLevel;
     const [scale, setScale] = useState(fitScale);
     useEffect(() => {
         const onResize = () => setScale(fitScale());
@@ -98,6 +104,7 @@ const Board = ({
                 onUndo={onUndo}
                 canUndo={canUndo}
                 onBluetooth={onBluetooth}
+                bluetoothConnected={bluetoothConnected}
                 onOpenSettings={onOpenSettings}
             />
             <div className={styles.sizer} style={{ width: CANVAS.w * scale, height: VISIBLE_H * scale }}>
@@ -111,7 +118,7 @@ const Board = ({
                         transform: `scale(${scale}) translateY(${-TOP_BAR_H}px)`,
                     }}
                     data-scale={scale}
-                    data-level={level}
+                    data-level={defaultLevel}
                 >
                     {G.DIV_X.map((x) => (
                         <Svg key={x} svg={DIVIDER.svg} style={box(x, G.DIV_Y, G.DIV_W, G.DIV_H)} />

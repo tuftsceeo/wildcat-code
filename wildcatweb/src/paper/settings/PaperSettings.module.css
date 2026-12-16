@@ -148,3 +148,23 @@
         animation: none;
     }
 }
+
+/* wildcatweb's body.high-contrast forces button background/border/colour
+   (tokens.css "Force outlines on all interactive elements"); restate ours. */
+:global(body.high-contrast) .option {
+    border: var(--paper-stroke-button) solid var(--paper-card-stroke);
+    background: var(--paper-card-bg);
+    color: var(--paper-text-body);
+}
+:global(body.high-contrast) .option.selected,
+:global(body.high-contrast) .done {
+    border: var(--paper-stroke-button) solid var(--paper-card-stroke);
+    background: var(--paper-card-stroke);
+    color: var(--paper-card-bg);
+}
+:global(body.high-contrast) .option.unavailable {
+    border-style: dashed;
+    border-color: var(--paper-text-muted);
+    color: var(--paper-text-muted);
+    opacity: var(--paper-inactive-opacity);
+}

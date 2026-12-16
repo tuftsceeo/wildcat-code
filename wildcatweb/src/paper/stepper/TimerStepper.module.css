@@ -1,0 +1,88 @@
+/* Timer stepper popover (handoff 5.10, 5.8 icon-round). Sizes are board units. */
+.popover {
+    position: absolute;
+    z-index: 20;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--paper-stepper-gap);
+    padding: 0 var(--paper-stepper-pad);
+    background: var(--paper-dialog-bg);
+    border: var(--paper-stroke-card) solid var(--paper-card-stroke);
+    border-radius: var(--paper-radius-dialog);
+    filter: var(--paper-shadow-dialog);
+    touch-action: none;
+}
+
+/* Pointer triangle aimed at the anchor (outer = stroke, inner = fill) */
+.popover::before,
+.popover::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--pointer-x) - var(--paper-stepper-pointer-w) / 2);
+    border-left: calc(var(--paper-stepper-pointer-w) / 2) solid transparent;
+    border-right: calc(var(--paper-stepper-pointer-w) / 2) solid transparent;
+}
+
+.above::before {
+    top: 100%;
+    border-top: var(--paper-stepper-pointer-h) solid var(--paper-card-stroke);
+}
+.above::after {
+    top: calc(100% - var(--paper-stroke-card) - 1px);
+    border-top: var(--paper-stepper-pointer-h) solid var(--paper-dialog-bg);
+}
+.below::before {
+    bottom: 100%;
+    border-bottom: var(--paper-stepper-pointer-h) solid var(--paper-card-stroke);
+}
+.below::after {
+    bottom: calc(100% - var(--paper-stroke-card) - 1px);
+    border-bottom: var(--paper-stepper-pointer-h) solid var(--paper-dialog-bg);
+}
+
+.round {
+    flex: none;
+    width: var(--paper-icon-round);
+    height: var(--paper-icon-round);
+    border-radius: 50%;
+    border: var(--paper-stroke-icon) solid var(--paper-card-stroke);
+    background: var(--paper-card-bg);
+    color: var(--paper-text-body);
+    font-family: var(--paper-font-mono);
+    font-size: var(--paper-font-board-value-stepper);
+    font-weight: 700;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.round:active:not([aria-disabled="true"]) {
+    transform: scale(0.97);
+}
+
+.round:focus-visible {
+    outline: var(--paper-stroke-landing) solid var(--paper-focus-ring);
+    outline-offset: var(--paper-stroke-landing);
+    box-shadow: 0 0 0 var(--paper-stroke-landing) var(--paper-focus-gap);
+}
+
+.round[aria-disabled="true"] {
+    opacity: var(--paper-inactive-opacity);
+    outline: var(--paper-inactive-outline) dashed var(--paper-card-stroke);
+    cursor: default;
+}
+
+.value {
+    flex: 1;
+    text-align: center;
+    font-family: var(--paper-font-mono);
+    font-size: var(--paper-font-board-value-stepper);
+    font-weight: 700;
+    color: var(--paper-text-body);
+    font-variant-numeric: tabular-nums;
+}

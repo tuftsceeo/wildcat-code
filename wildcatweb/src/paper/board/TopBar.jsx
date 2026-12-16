@@ -9,7 +9,7 @@ import React from "react";
 import { STANDALONE, UNDO } from "../artwork/assets";
 import styles from "./TopBar.module.css";
 
-const IconButton = ({ art, label, onClick, disabled, className = "" }) => (
+const IconButton = ({ art, label, onClick, disabled, className = "", children }) => (
     <button
         type="button"
         className={`${styles.icon} ${className}`}
@@ -22,14 +22,22 @@ const IconButton = ({ art, label, onClick, disabled, className = "" }) => (
             style={{ width: art.w, height: art.h }}
             dangerouslySetInnerHTML={{ __html: art.svg }}
         />
+        {children}
     </button>
 );
 
-const TopBar = ({ width, onUndo, canUndo = false, onBluetooth, onOpenSettings }) => (
+const TopBar = ({ width, onUndo, canUndo = false, onBluetooth, bluetoothConnected = false, onOpenSettings }) => (
     <div className={styles.bar} style={{ width }}>
         <IconButton art={UNDO} label="Undo" onClick={onUndo} disabled={!canUndo || !onUndo} />
         <div className={styles.right}>
-            <IconButton art={STANDALONE.bluetooth} label="Bluetooth" onClick={onBluetooth} />
+            <IconButton
+                art={STANDALONE.bluetooth}
+                label={bluetoothConnected ? "Bluetooth: connected" : "Bluetooth: not connected"}
+                onClick={onBluetooth}
+                className={`${styles.bluetooth} ${bluetoothConnected ? styles.connected : styles.off}`}
+            >
+                {bluetoothConnected && <span className={styles.dot} aria-hidden="true" />}
+            </IconButton>
             <IconButton art={STANDALONE.settings} label="Settings" onClick={onOpenSettings} />
         </div>
     </div>
