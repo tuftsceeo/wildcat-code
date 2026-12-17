@@ -30,7 +30,7 @@ These are built and pass unit tests, but nobody has watched them live or clicked
 
 | # | Item | How to check |
 |---|---|---|
-| 3.1 | **Removing steps from the Steps tab while in paper mode.** The warning about steps that hold cards should appear. | Open the gear, go to Steps, lower the count while steps 4–6 hold cards. |
+| 3.1 | **Removing steps from the Steps tab while in paper mode.** The warning about steps that hold cards should appear. Testable now that the Steps tab no longer crashes (see Fixed). | Open the gear, go to Steps, lower the count while steps 4–6 hold cards. |
 | 3.2 | **"Breathing" on a refused Go.** Pressing Go with an incomplete step should make that step breathe. | Place a sensor step without a value, then press Go. |
 | 3.3 | **Animation when the Component icons toggle changes (6c).** | Switch Component icons on and off with sensor steps placed. |
 | 3.4 | **Pixel distances against the design**, e.g. the check mark at 22×22 and x=2, and the stepper value size. The screenshots were only checked by eye. | Measure the screenshots against the handoff numbers. |
@@ -60,5 +60,8 @@ These are built and pass unit tests, but nobody has watched them live or clicked
   - **Go/Stop:** they sit just below the last step at any step count.
   - **Trays:** they follow the page scroll on taller boards. The whole page scrolls, not only the step list.
 - **6baa19c:** with fewer than 6 steps, Go/Stop move 24 board units left so Stop no longer touches the curved divider.
+
+- **Steps tab crash (2026-12-17):** opening Settings > Steps in paper mode crashed the page ("Cannot destructure property 'isMissionMode'"). Paper mode has no `MissionProvider`, so `useMission()` returned undefined. `StepsSettings.jsx` now treats a missing context as not in a mission. Checked in the browser with `?paper&simulate`: all nine tabs open, raising the count to 4 adds a row, and a run works.
+- **Apply Changes label (2026-12-17):** the disabled button had grey text on a grey fill, in every theme. It now uses `--button-contained-disabled-text`.
 
 Screenshots: `notes/paper-mode/screenshots/s5-stepcount/` and `notes/paper-mode/screenshots/s6-follow/`.
