@@ -147,7 +147,7 @@
     opacity: 0.5;
     cursor: not-allowed;
     background-color: var(--button-contained-disabled-bg);
-    color: var(--button-disabled-text);
+    color: var(--button-contained-disabled-text);
 }
 
 .description {

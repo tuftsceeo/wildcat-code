@@ -79,8 +79,9 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
         setEndOfRun,
     } = useCustomization();
 
-    // Get mission mode state
-    const { isMissionMode } = useMission();
+    // Get mission mode state. Paper mode has no MissionProvider, so the
+    // context can be missing: treat that as "not in a mission".
+    const { isMissionMode = false } = useMission() || {};
 
     // Local state for step count (before applying)
     const [tempStepCount, setTempStepCount] = useState(stepCount);
