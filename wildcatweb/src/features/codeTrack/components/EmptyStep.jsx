@@ -2,10 +2,8 @@
  * @file EmptyStep.jsx
  * @description What the Code Track shows for a step that is not saved yet.
  * It shows only the current state, never an old instruction:
- * - nothing chosen: CHOOSE with the ACTION and SENSE buttons, and an arrow
- *   toward the real ones in the Command Panel. Tapping a button here chooses
- *   it there. When the buttons are not offered (not editing, or a mission
- *   hides them), the pictures show without button frames;
+ * - nothing chosen: "No instruction configured". ACTION and SENSE are chosen
+ *   only in the Command Panel (the CHOOSE prompt from d78bf9d was rolled back);
  * - ACTION or SENSE chosen: only that word and its icon, as a state;
  * - a step chosen: the type, then the step's icon and word (SENSE › BUTTON).
  * A saved step shows its own block instead (InstructionVisualizer).
@@ -15,7 +13,6 @@ import React, { useEffect, useState } from "react";
 import {
     Zap,
     Eye,
-    ArrowRight,
     ChevronRight,
     RotateCw,
     RotateCcw,
@@ -29,7 +26,6 @@ import { ClockHandIcon } from "../../commandPanel/dashboards/motor/components/Cl
 import {
     getStepTypeState,
     subscribeStepTypeState,
-    requestStepType,
 } from "../../../common/utils/stepTypeChannel";
 import styles from "../styles/CodingTrack.module.css";
 
@@ -58,7 +54,7 @@ const SUBTYPE_ICONS = {
 const EmptyStep = () => {
     const [typeState, setTypeState] = useState(getStepTypeState);
     useEffect(() => subscribeStepTypeState(setTypeState), []);
-    const { type: chosen, subtype, subtypeName, available } = typeState;
+    const { type: chosen, subtype, subtypeName } = typeState;
     const chosenType = TYPES.find(({ type }) => type === chosen);
 
     // A type is chosen: show where the student is, not what to do
@@ -92,33 +88,11 @@ const EmptyStep = () => {
         );
     }
 
+    // Nothing chosen yet. ACTION and SENSE are chosen only in the Command
+    // Panel on the right; this column is a summary, not a control.
     return (
         <div className={styles.emptyInstruction}>
-            <div className={styles.emptyStep}>
-                <p className={styles.emptyChoose}>CHOOSE</p>
-                <div className={styles.emptyChoices}>
-                    {TYPES.map(({ type, word, label, Icon }) =>
-                        available ? (
-                            <button
-                                key={type}
-                                type="button"
-                                className={styles.emptyChoice}
-                                onClick={() => requestStepType(type)}
-                                aria-label={`Choose ${label}`}
-                            >
-                                <Icon className={styles.emptyChoiceIcon} aria-hidden="true" />
-                                {word}
-                            </button>
-                        ) : (
-                            <span key={type} className={styles.emptyChoicePlain}>
-                                <Icon className={styles.emptyChoiceIcon} aria-hidden="true" />
-                                {word}
-                            </span>
-                        ),
-                    )}
-                </div>
-                <ArrowRight className={styles.emptyArrow} aria-hidden="true" />
-            </div>
+            <p className={styles.emptyText}>No instruction configured</p>
         </div>
     );
 };

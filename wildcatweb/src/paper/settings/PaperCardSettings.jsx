@@ -72,7 +72,7 @@ const Preview = ({ rowKey, level, still }) => {
     );
 };
 const ROW_LABELS = {
-    direction: "Direction", speed: "Speed", color: "Color", button: "Button", time: "Time",
+    direction: "Direction", speed: "Speed", color: "Color", button: "Button", time: "Wait",
     controls: "Controls",
 };
 

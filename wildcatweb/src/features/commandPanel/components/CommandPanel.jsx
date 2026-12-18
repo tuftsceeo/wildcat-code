@@ -7,7 +7,7 @@
  * FIXED: Edit button now accessible during playback with proper modal integration.
  */
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
     LaptopMinimalCheck,
     StepForward,
@@ -49,7 +49,6 @@ import {
 import { Buffer } from "buffer";
 import {
     publishStepTypeState,
-    onStepTypeRequest,
 } from "../../../common/utils/stepTypeChannel";
 
 const FilledCircleStop = (props) => {
@@ -666,10 +665,8 @@ export const CommandPanel = ({
         }
     };
 
-    // The Code Track's empty step mirrors the ACTION / SENSE buttons, then
-    // shows the current choice. Tell it what is chosen and whether the buttons
-    // are offered, and take its taps through the same handler (so mission
-    // rules still apply).
+    // The Code Track's empty step is a summary of the current choice (ACTION
+    // and SENSE are chosen only here, on the right). Tell it what is chosen.
     const typeSelectorAvailable =
         !isStopStep &&
         isEditingMode &&
@@ -688,15 +685,6 @@ export const CommandPanel = ({
     useEffect(
         () => () => publishStepTypeState({}),
         [],
-    );
-    const handleTypeSelectRef = useRef(handleTypeSelect);
-    handleTypeSelectRef.current = handleTypeSelect;
-    useEffect(
-        () =>
-            onStepTypeRequest((type) => {
-                if (typeSelectorAvailable) handleTypeSelectRef.current(type);
-            }),
-        [typeSelectorAvailable],
     );
 
     // Handle subtype selection
