@@ -7,7 +7,7 @@ const motor = { deviceType: 0x30 };
 const large = { deviceType: 0x31 };
 
 describe("paperToSlots", () => {
-    test("mirrors sign per port and uses every connected motor", () => {
+    test("turns every connected motor the same way for a card", () => {
         const ps = ports({ A: motor, B: large, E: motor });
         const { slots } = paperToSlots(
             [{ kind: "motor", direction: "forward", speed: "fast" },
@@ -18,15 +18,15 @@ describe("paperToSlots", () => {
             type: "action",
             subtype: "motor",
             configuration: [
-                { port: "A", speed: -1000 },
+                { port: "A", speed: 1000 },
                 { port: "B", speed: 1000 },
-                { port: "E", speed: -1000 },
+                { port: "E", speed: 1000 },
             ],
         });
         expect(slots[1].configuration).toEqual([
-            { port: "A", speed: 330 },
+            { port: "A", speed: -330 },
             { port: "B", speed: -330 },
-            { port: "E", speed: 330 },
+            { port: "E", speed: -330 },
         ]);
     });
 
@@ -35,7 +35,7 @@ describe("paperToSlots", () => {
             [{ kind: "motor", direction: "forward", speed: null }, { kind: "stop" }],
             ports({}),
         );
-        expect(slots[0].configuration).toEqual([{ port: "A", speed: -SPEEDS.medium }]);
+        expect(slots[0].configuration).toEqual([{ port: "A", speed: SPEEDS.medium }]);
         expect(slots[1]).toEqual({
             type: "action",
             subtype: "motorStop",
@@ -79,7 +79,7 @@ describe("paperToSlots", () => {
             ps,
         );
         const code = generatePythonCode(slots, ps, { simplifyColors: PINNED_SIMPLIFY_COLORS });
-        expect(code).toContain("motor.run(port.A, -1000)");
+        expect(code).toContain("motor.run(port.A, 1000)");
         expect(code).toMatch(/color_sensor\.color\(port\.B\) not in \(color\.BLUE, color\.AZURE, color\.TURQUOISE\)/);
     });
 });

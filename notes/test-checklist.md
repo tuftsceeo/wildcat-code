@@ -310,6 +310,8 @@ Regression run after the 7.21, reduce-motion and Pastel fixes (2026-12-15): disp
 
 Mockups: `notes/design-council/options-mockups.png`. Screenshots: `notes/screenshots-display/12-empty-code-track.png`, `13-port-chip.png`.
 
+**Rolled back 2026-12-18 (Jenn):** the CHOOSE prompt from `d78bf9d` (4b) and the Group D state display built on it are fully reverted. ACTION and SENSE are chosen only in the Command Panel; the Code Track is a summary, not a control. An empty step shows "No instruction configured" again. The rows below are kept as history and no longer apply.
+
 | # | Check | Expected | Result | Notes |
 |---|---|---|---|---|
 | 11.1 | Empty Code Track (4b) | CHOOSE, then ACTION and SENSE buttons, then an arrow toward the real buttons; "No instruction configured" gone | pass (sim) | |
@@ -404,6 +406,8 @@ Screenshots: `notes/screenshots-display/20a-speed-bars-reset-ccw.png`, `20b-spee
 ### Group D: Code Track shows the current state
 
 Screenshots: `notes/screenshots-display/21a-codetrack-state-action-cw.png`, `21b-codetrack-state-portrait.png`.
+
+**Rolled back 2026-12-18 (Jenn):** the CHOOSE prompt from `d78bf9d` (4b) and the Group D state display built on it are fully reverted. ACTION and SENSE are chosen only in the Command Panel; the Code Track is a summary, not a control. An empty step shows "No instruction configured" again. The rows below are kept as history and no longer apply.
 
 | # | Check | Expected | Result | Notes |
 |---|---|---|---|---|

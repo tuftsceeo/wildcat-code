@@ -51,8 +51,14 @@ export const BluetoothUI = ({
     const [showConnectionModal, setShowConnectionModal] = useState(false);
     // State to control the visibility of the mission selector
     const [showMissionSelector, setShowMissionSelector] = useState(false);
-    const { ble, isConnected, setIsConnected, isSimulated, setSimulatedHub } =
-        useBLE();
+    const {
+        ble,
+        isConnected,
+        setIsConnected,
+        isReconnecting,
+        isSimulated,
+        setSimulatedHub,
+    } = useBLE();
 
     // With ?simulate in the URL, connect the simulated hub
     // on load, so the Connect screen doesn't appear. Runs once per page load.
@@ -67,15 +73,16 @@ export const BluetoothUI = ({
         });
     }, [isSimulated, isConnected, ble, setIsConnected]);
 
-    // Show connection overlay after a delay when disconnected
+    // Show connection overlay after a delay when disconnected. While the driver
+    // is trying the hub that was already picked, don't ask for it again.
     useEffect(() => {
         let timer;
-        if (!isConnected) {
+        if (!isConnected && !isReconnecting) {
             // Show overlay after 2 seconds if still disconnected
             timer = setTimeout(() => {
                 setShowConnectionModal(true);
             }, 2000);
-        } else {
+        } else if (isConnected) {
             // Hide overlay when connected
             setShowConnectionModal(false);
         }
@@ -84,7 +91,7 @@ export const BluetoothUI = ({
             // Clean up timer on unmount
             clearTimeout(timer);
         };
-    }, [isConnected]);
+    }, [isConnected, isReconnecting]);
 
     /**
      * Handle Bluetooth connection toggle
@@ -251,11 +258,12 @@ export const BluetoothUI = ({
                 <button
                     className={styles.helpButton}
                     onClick={handleHelpClick}
-                    aria-label="Help"
+                    aria-label="About and help"
+                    title="About and help"
                 >
                     <img
                         src={questionMark}
-                        alt="Help Icon"
+                        alt=""
                     />
                 </button>
             </div>

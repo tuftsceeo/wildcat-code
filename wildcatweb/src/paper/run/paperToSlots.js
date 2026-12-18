@@ -13,13 +13,6 @@ import { incompleteIndexes, isIncomplete } from "../model";
 export const SPEEDS = { fast: 1000, medium: 660, slow: 330 };
 export const DEFAULT_SPEED = "medium";
 
-/**
- * Sign per port so "forward" drives a robot forward when motors face each other
- * on opposite sides. ASSUMPTION: A/C/E are on the negative side and B/D/F on
- * the positive side. Hardware must confirm which side is negative.
- */
-export const SIDE_SIGN = { A: -1, C: -1, E: -1, B: 1, D: 1, F: 1 };
-
 /** Colour sensor value the generator uses for "no colour" */
 export const NO_COLOR_VALUE = "unknown";
 
@@ -55,13 +48,15 @@ export const stepToSlot = (step, portStates) => {
     switch (step.kind) {
         case "motor": {
             const s = SPEEDS[step.speed] || SPEEDS[DEFAULT_SPEED];
+            // Every motor turns the same way for a card: forward is clockwise
+            // (positive speed), backward is counterclockwise. No per-port flip.
             const dir = step.direction === "backward" ? -1 : 1;
             return {
                 type: "action",
                 subtype: "motor",
                 configuration: usableMotorPorts(portStates).map((port) => ({
                     port,
-                    speed: dir * s * SIDE_SIGN[port],
+                    speed: dir * s,
                 })),
             };
         }

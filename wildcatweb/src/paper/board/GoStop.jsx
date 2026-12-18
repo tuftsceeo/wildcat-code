@@ -1,6 +1,7 @@
 /**
  * @file GoStop.jsx
- * @description Go and Stop controls (handoff 5.5). Stop is inactive (opacity .4) when nothing runs.
+ * @description Play and Stop controls (handoff 5.5; called Go in the handoff).
+ * Paper uses the same words as the regular app: PLAY and WAIT. Stop is inactive (opacity .4) when nothing runs.
  */
 
 import React, { useEffect, useRef, useState } from "react";
@@ -29,7 +30,7 @@ const GoStop = ({ running = false, onGo, onStop, dy = 0, dx = 0 }) => {
             type="button"
             className={`${styles.control} ${styles.go} ${running ? styles.goRunning : pop ? styles[`pop${pop % 2}`] : ""}`}
             style={box(G.GO.x + dx, G.GO.y + dy, G.GO.w, G.GO.h)}
-            aria-label="Go"
+            aria-label="Play"
             disabled={running}
             onClick={onGo}
         >

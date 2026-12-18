@@ -15,6 +15,8 @@ export const box = (x, y, w, h) => ({ left: x, top: y, width: w, height: h });
 
 /** @returns {string} Accessible name from a glyph value, e.g. "no-color" -> "No color" */
 export const labelFor = (value) => {
+    // Same words as the regular app: the timer card is a Wait card
+    if (value === "timer") return "Wait";
     const s = String(value).replace(/-/g, " ");
     return s.charAt(0).toUpperCase() + s.slice(1);
 };
