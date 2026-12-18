@@ -33,6 +33,31 @@ const RX_CHAR_UUID = "0000fd02-0001-1000-8000-00805f9b34fb"; //WRITE WITHOUT RES
 const TX_CHAR_UUID = "0000fd02-0002-1000-8000-00805f9b34fb"; //NOTIFY
 const DEVICE_NOTIFICATION_INTERVAL_MS = 500;
 
+// Connecting. The hub can refuse or drop the first link, for example while it
+// is still releasing the link from the page that was open before.
+const CONNECT_ATTEMPTS = 3;
+const ATTEMPT_TIMEOUT_MS = 10000; // sendRequest alone would wait forever
+const RETRY_DELAY_MS = 500; // grows with each attempt
+// After an unexpected drop, try the same hub again for this long before the
+// app asks the user to pick a hub
+const RECONNECT_WINDOW_MS = 10000;
+// A link that drops this soon is unstable; stop reconnecting after a few
+const STABLE_LINK_MS = 5000;
+const MAX_UNSTABLE_LINKS = 3;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const withTimeout = (promise, ms) => {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(
+            () => reject(new Error(`No connection after ${ms} ms`)),
+            ms,
+        );
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+};
+
 // Define constants for example usage
 const EXAMPLE_SLOT = 0;
 const EXAMPLE_PROGRAM_bak = Buffer.from(
@@ -74,6 +99,11 @@ class SpikeBLE {
         this.rxCharacteristic = null; // Characteristic for receiving data
 
         this.connected = false; // Status of BLE connection
+        this.ready = false; // Set up completely: a drop now is unexpected
+        this.readyAt = 0;
+        this.unstableLinks = 0; // Links in a row that dropped soon after set-up
+        this.reconnecting = false;
+        this.linkToken = 0; // Changes to cancel a connection loop
         this.callback = null; // Callback function to handle received data
         this.infoResponse = null; // Stores info response from the hub
         this.pendingResponses = new Map(); // Tracks multiple pending responses
@@ -111,9 +141,17 @@ class SpikeBLE {
     }; */
 
     // Handle unexpected disconnection
-    onDisconnect = async () => {
-        console.warn("Device disconnected unexpectedly.");
+    onDisconnect = async (event) => {
+        // A hub picked earlier can report late; only the current one counts
+        if (event && event.target && event.target !== this.device) return;
+        const wasReady = this.ready;
+        console.warn(
+            wasReady
+                ? "Device disconnected unexpectedly."
+                : "Device disconnected.",
+        );
         this.connected = false;
+        this.ready = false;
 
         // Clean up pending responses
         for (let [key, pending] of this.pendingResponses) {
@@ -125,6 +163,50 @@ class SpikeBLE {
 
         // Dispatch disconnection event
         window.dispatchEvent(new CustomEvent("spikeDisconnected"));
+
+        if (!wasReady) return; // the user disconnected, or set-up is retrying
+        const unstable = Date.now() - this.readyAt < STABLE_LINK_MS;
+        this.unstableLinks = unstable ? this.unstableLinks + 1 : 0;
+        if (this.unstableLinks <= MAX_UNSTABLE_LINKS) await this.reconnect();
+    };
+
+    // Reconnect to the hub the user already picked, without the picker
+    reconnect = async () => {
+        const token = ++this.linkToken;
+        this.reconnecting = true;
+        window.dispatchEvent(new CustomEvent("spikeReconnecting"));
+        const success = await this.openLink(token, {
+            attempts: Infinity,
+            deadline: Date.now() + RECONNECT_WINDOW_MS,
+            waitFirst: true,
+        });
+        if (token !== this.linkToken) return; // cancelled, already reported
+        this.reconnecting = false;
+        window.dispatchEvent(
+            new CustomEvent(
+                success ? "spikeReconnected" : "spikeReconnectFailed",
+            ),
+        );
+    };
+
+    // Stop any connection loop; the user is picking a hub or disconnecting
+    cancelReconnect = () => {
+        this.linkToken += 1;
+        if (!this.reconnecting) return;
+        this.reconnecting = false;
+        this.dropLink();
+        window.dispatchEvent(new CustomEvent("spikeReconnectFailed"));
+    };
+
+    // Close a half-open link so the next attempt starts clean
+    dropLink = () => {
+        this.ready = false;
+        this.connected = false;
+        try {
+            this.device.gatt.disconnect();
+        } catch (error) {
+            console.warn("Could not close the link:", error);
+        }
     };
 
     // Method to clean up stale pending responses
@@ -151,6 +233,7 @@ class SpikeBLE {
     */
     // Method to request and select a Bluetooth device
     ask = async (name) => {
+        this.cancelReconnect();
         try {
             let filters = [];
             // Set up filters for device selection based on name or default service UUID
@@ -175,11 +258,12 @@ class SpikeBLE {
     initializeBLE = async () => {
         // Connect to the GATT (Generic Attribute Profile) server on the device
         console.log("Begin initializeBLE");
-        this.server = await this.device.gatt.connect();
+        // Listen first, so a drop during set-up is noticed
         this.device.addEventListener(
             "gattserverdisconnected",
             this.onDisconnect,
         );
+        this.server = await this.device.gatt.connect();
         // Access the UART service using its UUID
         console.log("Access UART service using its UUID");
         this.uartService = await this.server.getPrimaryService(SERVICE_UUID);
@@ -228,25 +312,72 @@ class SpikeBLE {
 
     // Update the connect method to separate connection setup from message retries
     connect = async () => {
-        try {
-            await this.initializeBLE();
+        this.cancelReconnect();
+        this.unstableLinks = 0;
+        return this.openLink(this.linkToken, { attempts: CONNECT_ATTEMPTS });
+    };
 
-            // After successfully establishing connection, continue with post-connection steps
+    // One complete set-up of the link
+    setUpLink = async () => {
+        await this.initializeBLE();
 
-            // Initial request for info about the device
-            await this.requestInfo();
+        // After successfully establishing connection, continue with post-connection steps
 
-            // Enable device notifications
-            await this.enableDeviceNotifications();
-            return true;
-        } catch (error) {
-            console.error("Error connecting with device:", error);
-            return false;
+        // Initial request for info about the device
+        await this.requestInfo();
+
+        // Enable device notifications
+        await this.enableDeviceNotifications();
+    };
+
+    /**
+     * Set up the link to this.device, trying again when an attempt fails
+     *
+     * @param {number} token - Stop when this.linkToken no longer matches
+     * @param {Object} options
+     * @param {number} options.attempts - Most attempts
+     * @param {number} [options.deadline] - Time (ms) to give up
+     * @param {boolean} [options.waitFirst] - Also wait before the first attempt
+     * @returns {Promise<boolean>} Whether the link is ready
+     */
+    openLink = async (
+        token,
+        { attempts, deadline = Infinity, waitFirst = false },
+    ) => {
+        for (let i = 0; i < attempts; i++) {
+            const waits = waitFirst ? i + 1 : i;
+            if (waits) await sleep(waits * RETRY_DELAY_MS);
+            if (token !== this.linkToken) return false;
+            const timeLeft = deadline - Date.now();
+            if (timeLeft <= 0) return false;
+            try {
+                await withTimeout(
+                    this.setUpLink(),
+                    Math.min(ATTEMPT_TIMEOUT_MS, timeLeft),
+                );
+                if (token !== this.linkToken) return false;
+                if (!this.device.gatt.connected) {
+                    throw new Error("The link dropped during set-up");
+                }
+                this.ready = true;
+                this.readyAt = Date.now();
+                return true;
+            } catch (error) {
+                console.error(
+                    `Error connecting with device (attempt ${i + 1}):`,
+                    error,
+                );
+                if (token !== this.linkToken) return false;
+                this.dropLink();
+            }
         }
+        return false;
     };
 
     // Method to disconnect from the Bluetooth device
     disconnect = async () => {
+        this.cancelReconnect();
+        this.ready = false; // not an unexpected drop
         try {
             // Check if the device is connected and disconnect if true
             if (this.device && this.device.gatt.connected) {

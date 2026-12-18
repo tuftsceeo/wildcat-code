@@ -176,6 +176,8 @@ export const BLEProvider = ({ children }) => {
         return useSimulated ? simulatedBle : realBle;
     };
     const [isConnected, setIsConnected] = useState(false);
+    // The link dropped and the driver is trying the same hub again
+    const [isReconnecting, setIsReconnecting] = useState(false);
     const [isRunning, setIsRunning] = useState(false);
     const [currentlyExecutingStep, setCurrentlyExecutingStep] = useState(null);
     const [portStates, setPortStates] = useState({
@@ -246,10 +248,29 @@ export const BLEProvider = ({ children }) => {
             setIsRunning(false); // Reset running state on disconnect
         };
 
+        const handleReconnecting = () => setIsReconnecting(true);
+        const handleReconnected = () => {
+            setIsReconnecting(false);
+            setIsConnected(true);
+        };
+        const handleReconnectFailed = () => {
+            setIsReconnecting(false);
+            setIsConnected(false);
+        };
+
         window.addEventListener("spikeDisconnected", handleDisconnect);
+        window.addEventListener("spikeReconnecting", handleReconnecting);
+        window.addEventListener("spikeReconnected", handleReconnected);
+        window.addEventListener("spikeReconnectFailed", handleReconnectFailed);
 
         return () => {
             window.removeEventListener("spikeDisconnected", handleDisconnect);
+            window.removeEventListener("spikeReconnecting", handleReconnecting);
+            window.removeEventListener("spikeReconnected", handleReconnected);
+            window.removeEventListener(
+                "spikeReconnectFailed",
+                handleReconnectFailed,
+            );
         };
     }, []);
 
@@ -616,6 +637,7 @@ export const BLEProvider = ({ children }) => {
         setSimulatedHub,
         isConnected,
         setIsConnected,
+        isReconnecting,
         isRunning,
         currentlyExecutingStep,
         stopRunningProgram,

@@ -52,6 +52,7 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
         ble,
         isConnected,
         setIsConnected,
+        isReconnecting,
         portStates,
         isRunning,
         setSimulatedHub,
@@ -88,6 +89,8 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
 
     const run = useCallback(
         async (steps) => {
+            // A real hub is on its way back: don't switch to the simulated one
+            if (isReconnecting) return false;
             stoppedRef.current = false;
             setFinished(false);
             setStarting(true);
@@ -102,7 +105,7 @@ const usePaperRun = ({ simplifyColors = PINNED_SIMPLIFY_COLORS } = {}) => {
             }
         },
         // eslint-disable-next-line react-hooks/exhaustive-deps
-        [ble, isConnected, setIsConnected, setSimulatedHub, simplifyColors],
+        [ble, isConnected, isReconnecting, setIsConnected, setSimulatedHub, simplifyColors],
     );
 
     const start = useCallback(
