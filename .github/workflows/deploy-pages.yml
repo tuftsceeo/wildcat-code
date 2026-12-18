@@ -1,0 +1,52 @@
+# Builds the ORBIT web app (wildcatweb/) and publishes it to GitHub Pages.
+# Runs on every push to main, or by hand from the Actions tab.
+# One-time setup: repo Settings > Pages > Source: "GitHub Actions".
+name: Deploy web app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wildcatweb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: wildcatweb/package-lock.json
+      - run: npm ci
+      # CI=false so Create React App lint warnings don't fail the build
+      # (CRA treats warnings as errors when CI=true).
+      - run: npm run build
+        env:
+          CI: false
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: wildcatweb/build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

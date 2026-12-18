@@ -1,7 +1,7 @@
 # ORBIT hands-on test checklist (current `main`, as deployed)
 
 Goal: confirm what works in the current version before any changes. The live site
-(orbit-code.web.app) runs the same build as `main`, so results here apply to it.
+(orbit-code.web.app, and GitHub Pages once enabled; see `notes/hosting.md`) runs the same build as `main`, so results here apply to it.
 
 Mark each row **P** (pass), **F** (fail) or **?** (odd or unsure), and add notes.
 Items tagged *[finding #n]* check something from the code review.
