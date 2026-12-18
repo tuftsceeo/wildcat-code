@@ -47,9 +47,6 @@ import {
     ClearSlotResponse,
 } from "../../bluetooth/ble_resources/messages";
 import { Buffer } from "buffer";
-import {
-    publishStepTypeState,
-} from "../../../common/utils/stepTypeChannel";
 
 const FilledCircleStop = (props) => {
     return React.cloneElement(<CircleStop />, {
@@ -664,28 +661,6 @@ export const CommandPanel = ({
             }
         }
     };
-
-    // The Code Track's empty step is a summary of the current choice (ACTION
-    // and SENSE are chosen only here, on the right). Tell it what is chosen.
-    const typeSelectorAvailable =
-        !isStopStep &&
-        isEditingMode &&
-        (!shouldApplyMissionConstraints ||
-            (isComponentVisible("type-selector") &&
-                isComponentEnabled("type-selector")));
-    useEffect(() => {
-        const subtype = selectedType ? selectedSubtype : null;
-        publishStepTypeState({
-            type: selectedType,
-            subtype,
-            subtypeName: (subtype && CONTROL_TYPES[selectedType]?.[subtype]?.name) || null,
-            available: typeSelectorAvailable,
-        });
-    }, [selectedType, selectedSubtype, typeSelectorAvailable]);
-    useEffect(
-        () => () => publishStepTypeState({}),
-        [],
-    );
 
     // Handle subtype selection
     const handleSubtypeSelect = (subtype) => {
