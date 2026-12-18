@@ -251,11 +251,13 @@ body[data-theme="retro"] .voiceCard:hover:not(.selectedVoice) {
 }
 
 body[data-theme="clean"] .voiceCard,
+body[data-theme="friendly"] .voiceCard,
 body[data-theme="pastel"] .voiceCard {
     border-color: var(--color-gray-faint);
 }
 
 body[data-theme="clean"] .voiceCard:hover:not(.selectedVoice),
+body[data-theme="friendly"] .voiceCard:hover:not(.selectedVoice),
 body[data-theme="pastel"] .voiceCard:hover:not(.selectedVoice) {
     border-color: var(--color-primary-main);
     background-color: rgba(0, 0, 0, 0.05);

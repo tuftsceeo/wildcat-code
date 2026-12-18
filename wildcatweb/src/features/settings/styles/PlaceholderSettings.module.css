@@ -56,7 +56,8 @@ body[data-theme="pastel"] .badge {
     background-color: var(--color-gray-subtle);
 }
 
-body[data-theme="clean"] .badge {
+body[data-theme="clean"] .badge,
+body[data-theme="friendly"] .badge {
     background-color: var(--color-gray-faint);
     border: 1px solid var(--color-gray-subtle);
 }

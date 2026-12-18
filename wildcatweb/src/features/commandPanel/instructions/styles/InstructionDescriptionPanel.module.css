@@ -219,13 +219,16 @@ body[data-theme="pastel"] .separatorIcon {
     color: var(--color-text);
 }
 
-body[data-theme="clean"] .panel {
+body[data-theme="clean"] .panel,
+body[data-theme="friendly"] .panel {
     background-color: var(--color-background);
     border: var(--border-width-thin) solid var(--panel-border);
     box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
 }
 
 body[data-theme="clean"] .iconOnlyIcon,
-body[data-theme="clean"] .separatorIcon {
+body[data-theme="friendly"] .iconOnlyIcon,
+body[data-theme="clean"] .separatorIcon,
+body[data-theme="friendly"] .separatorIcon {
     color: var(--color-text);
 }

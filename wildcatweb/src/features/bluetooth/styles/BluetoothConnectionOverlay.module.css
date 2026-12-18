@@ -22,7 +22,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7); /* Darkened background for more emphasis */
+    background-color: var(--backdrop-color);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -34,11 +34,11 @@
 
 .overlay {
     background-color: var(--panel-bg);
-    border: var(--border-width-standard) solid var(--panel-border);
-    border-radius: var(--radius-md);
+    border: var(--border-width-standard) solid var(--dialog-border-color);
+    border-radius: var(--dialog-radius);
     width: 90%;
     max-width: 380px; /* Increased from 340px */
-    box-shadow: var(--glow-primary);
+    box-shadow: var(--dialog-shadow);
     animation: slideIn 0.3s ease-in-out;
     color: var(--panel-text);
     font-family: var(--font-family-active);
@@ -95,8 +95,19 @@
     animation: pulse 2s infinite;
 }
 
+/* Small app name above the title */
+.appName {
+    margin: 0 0 var(--spacing-1) 0;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-gray-bold);
+}
+
 .overlayTitle {
     margin: 0 0 var(--spacing-4) 0;
+    font-family: var(--font-family-display);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     text-transform: uppercase;
@@ -165,7 +176,7 @@
     padding: 0;
     background: none;
     border: none;
-    color: #8a8a8a;
+    color: var(--color-gray-bold);
     font-family: inherit;
     font-size: var(--font-size-xs);
     text-transform: none;
@@ -175,7 +186,7 @@
 
 .tryWithoutRobotButton:hover,
 .tryWithoutRobotButton:focus-visible {
-    color: #b0b0b0;
+    color: var(--panel-text);
 }
 
 /* Help instructions styles */
