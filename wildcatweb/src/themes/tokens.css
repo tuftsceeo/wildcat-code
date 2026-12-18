@@ -7,6 +7,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Kode+Mono:wght@400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Georgia&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=Arial&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap");
 
 /* ============================================
    SHARED TOKENS (constant across all themes)
@@ -765,6 +766,22 @@
 /* The rest of the original tokens.css remains unchanged */
 /* The rest of the original tokens.css remains unchanged */
 /* ============================================
+   SHARED DEFAULTS SET ON BODY
+   Set on body (not :root) so they pick up each theme's values.
+   Themes may override them.
+   ============================================ */
+body {
+    --app-bg: var(--color-background);
+    --font-family-display: var(--font-family-active);
+    --dialog-border-color: var(--panel-border);
+    --dialog-shadow: var(--glow-primary);
+    --dialog-radius: var(--radius-lg);
+    --color-link: var(--panel-text);
+    --backdrop-color: rgba(0, 0, 0, 0.7);
+    --dialog-width-wide: 560px;
+}
+
+/* ============================================
    RETRO THEME (Dark Mode with Neon Elements)
    ============================================ */
 :root,
@@ -1216,12 +1233,181 @@ body[data-theme="pastel"] {
 }
 
 /* ============================================
+   FRIENDLY THEME (light, rounded, playful)
+   Colors and fonts follow the Smart Playground 2.0
+   design system: sky blue, mint and orange on a pale
+   blue page, warm near-black text, Fredoka headings
+   and Nunito body text.
+   ============================================ */
+body[data-theme="friendly"] {
+    /* Font Family */
+    --font-family-primary: "Nunito", "Arial", sans-serif;
+    --font-family-fallback: "Arial", sans-serif;
+    --font-family-active: var(--font-family-primary);
+    --font-family-display: "Fredoka", "Nunito", "Arial", sans-serif;
+
+    /* Rounder corners than the other themes */
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-xl: 34px;
+
+    /* Base Colors: white panels on a pale blue page, warm ink text */
+    --color-background-rgb: 255, 255, 255;
+    --color-background: rgb(var(--color-background-rgb));
+    --color-text-rgb: 43, 37, 35;
+    --color-text: rgb(var(--color-text-rgb));
+    --app-bg: rgb(234, 242, 249);
+
+    /* Primary Color - Deep sky blue (white text on it is 9.3:1) */
+    --color-primary-main-rgb: 0, 69, 145;
+    --color-primary-main: rgb(var(--color-primary-main-rgb));
+    --color-primary-low-rgb: 90, 174, 232;
+    --color-primary-low: rgb(var(--color-primary-low-rgb));
+    --color-primary-high-rgb: 23, 82, 127;
+    --color-primary-high: rgb(var(--color-primary-high-rgb));
+    --color-primary-contrast-rgb: 255, 255, 255;
+    --color-primary-contrast: rgb(var(--color-primary-contrast-rgb));
+
+    /* Secondary Color - Mint (always with dark text) */
+    --color-secondary-main-rgb: 79, 212, 186;
+    --color-secondary-main: rgb(var(--color-secondary-main-rgb));
+    --color-secondary-low-rgb: 230, 248, 244;
+    --color-secondary-low: rgb(var(--color-secondary-low-rgb));
+    --color-secondary-high-rgb: 27, 125, 106;
+    --color-secondary-high: rgb(var(--color-secondary-high-rgb));
+    --color-secondary-contrast-rgb: 43, 37, 35;
+    --color-secondary-contrast: rgb(var(--color-secondary-contrast-rgb));
+
+    /* Feedback Colors */
+    --color-error-main-rgb: 200, 40, 40;
+    --color-error-main: rgb(var(--color-error-main-rgb));
+    --color-error-low-rgb: 236, 140, 140;
+    --color-error-low: rgb(var(--color-error-low-rgb));
+    --color-error-high-rgb: 160, 25, 25;
+    --color-error-high: rgb(var(--color-error-high-rgb));
+    --color-error-contrast-rgb: 255, 255, 255;
+    --color-error-contrast: rgb(var(--color-error-contrast-rgb));
+
+    --color-warning-main-rgb: 255, 138, 61;
+    --color-warning-main: rgb(var(--color-warning-main-rgb));
+    --color-warning-low-rgb: 255, 242, 230;
+    --color-warning-low: rgb(var(--color-warning-low-rgb));
+    --color-warning-high-rgb: 180, 81, 15;
+    --color-warning-high: rgb(var(--color-warning-high-rgb));
+    --color-warning-contrast-rgb: 43, 37, 35;
+    --color-warning-contrast: rgb(var(--color-warning-contrast-rgb));
+
+    --color-info-main-rgb: 242, 201, 76;
+    --color-info-main: rgb(var(--color-info-main-rgb));
+    --color-info-low-rgb: 250, 233, 180;
+    --color-info-low: rgb(var(--color-info-low-rgb));
+    --color-info-high-rgb: 176, 134, 10;
+    --color-info-high: rgb(var(--color-info-high-rgb));
+    --color-info-contrast-rgb: 43, 37, 35;
+    --color-info-contrast: rgb(var(--color-info-contrast-rgb));
+
+    --color-success-main-rgb: 79, 212, 186;
+    --color-success-main: rgb(var(--color-success-main-rgb));
+    --color-success-low-rgb: 230, 248, 244;
+    --color-success-low: rgb(var(--color-success-low-rgb));
+    --color-success-high-rgb: 27, 125, 106;
+    --color-success-high: rgb(var(--color-success-high-rgb));
+    --color-success-contrast-rgb: 43, 37, 35;
+    --color-success-contrast: rgb(var(--color-success-contrast-rgb));
+
+    /* Gray Scale - warm, contrast based */
+    --color-gray-faint-rgb: 243, 248, 252;
+    --color-gray-faint: rgb(var(--color-gray-faint-rgb));
+    --color-gray-subtle-rgb: 201, 219, 234;
+    --color-gray-subtle: rgb(var(--color-gray-subtle-rgb));
+    --color-gray-medium-rgb: 150, 143, 139;
+    --color-gray-medium: rgb(var(--color-gray-medium-rgb));
+    --color-gray-bold-rgb: 95, 87, 83;
+    --color-gray-bold: rgb(var(--color-gray-bold-rgb));
+    --color-gray-extreme-rgb: 43, 37, 35;
+    --color-gray-extreme: rgb(var(--color-gray-extreme-rgb));
+
+    /* Soft resting shadow instead of neon glow */
+    --glow-primary: 0 8px 14px rgba(43, 37, 35, 0.12);
+    --glow-secondary: 0 0 0 3px rgba(var(--color-secondary-main-rgb), 0.45);
+    --glow-error: none;
+    --glow-warning: none;
+    --glow-info: none;
+    --glow-white: none;
+
+    /* Pop-ups: thick dark outline with a hard drop shadow */
+    --dialog-border-color: rgb(58, 51, 48);
+    --dialog-shadow: 0 8px 0 rgb(58, 51, 48), 0 30px 60px rgba(29, 27, 32, 0.25);
+    --dialog-radius: 34px;
+    --color-link: rgb(31, 110, 168);
+    --backdrop-color: rgba(29, 27, 32, 0.42);
+
+    /* Component-specific colors */
+    --color-motor-clockwise: var(--color-secondary-high);
+    --color-motor-countercw: var(--color-warning-main);
+    --color-motor-stopped: var(--color-gray-medium);
+
+    --color-timer-main: var(--color-secondary-high);
+    --color-sensor-main: var(--color-primary-main);
+
+    /* UI Element Tokens */
+
+    /* Button States - Outlined */
+    --button-default-bg: var(--color-background);
+    --button-default-text: var(--color-text);
+    --button-default-border: var(--color-primary-low);
+
+    --button-selected-bg: var(--color-secondary-low);
+    --button-selected-text: var(--color-secondary-high);
+    --button-selected-border: var(--color-secondary-high);
+
+    --button-disabled-bg: transparent;
+    --button-disabled-text: var(--color-gray-medium);
+    --button-disabled-border: var(--color-gray-subtle);
+
+    /* Button States - Contained */
+    --button-contained-default-bg: var(--color-primary-main);
+    --button-contained-default-text: var(--color-primary-contrast);
+    --button-contained-default-border: var(--color-primary-main);
+
+    --button-contained-selected-bg: var(--color-secondary-main);
+    --button-contained-selected-text: var(--color-secondary-contrast);
+    --button-contained-selected-border: var(--color-secondary-high);
+
+    --button-contained-disabled-bg: var(--color-gray-subtle);
+    --button-contained-disabled-text: var(--color-gray-bold);
+    --button-contained-disabled-border: var(--color-gray-subtle);
+
+    /* Panel/Card */
+    --panel-bg: var(--color-background);
+    --panel-border: var(--color-gray-subtle);
+    --panel-active-border: var(--color-secondary-high);
+    --panel-text: var(--color-text);
+
+    /* Input */
+    --input-default-bg: var(--color-background);
+    --input-default-text: var(--color-text);
+    --input-default-border: var(--color-gray-subtle);
+
+    --input-focus-bg: var(--color-background);
+    --input-focus-text: var(--color-text);
+    --input-focus-border: var(--color-primary-main);
+    --input-focus-outline: 0 0 0 3px rgba(var(--color-primary-main-rgb), 0.25);
+
+    --input-disabled-bg: var(--color-gray-faint);
+    --input-disabled-text: var(--color-gray-medium);
+    --input-disabled-border: var(--color-gray-subtle);
+}
+
+/* ============================================
        ACCESSIBILITY ADJUSTMENTS
        ============================================ */
 
 /* Apply dyslexia font when enabled */
 body.dyslexia-font {
     --font-family-active: var(--font-family-dyslexic);
+    --font-family-display: var(--font-family-dyslexic);
     --font-size-xxs: calc(0.5rem * var(--font-scale-factor));
     --font-size-xs: calc(0.9rem * var(--font-scale-factor));
     --font-size-sm: calc(1.05rem * var(--font-scale-factor));
@@ -1487,6 +1673,11 @@ body.high-contrast {
     &[data-theme="pastel"] {
         --color-background: rgb(255, 250, 240);
         --color-text: rgb(62, 69, 81);
+    }
+
+    &[data-theme="friendly"] {
+        --color-background: rgb(255, 255, 255);
+        --color-text: rgb(43, 37, 35);
     }
 }
 

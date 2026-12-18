@@ -8,7 +8,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useCustomization } from "../../../context/CustomizationContext";
 import styles from "../styles/ThemeSettings.module.css";
-import { Blocks, Flower, Sparkles } from "lucide-react";
+import { Blocks, Flower, Sparkles, Smile } from "lucide-react";
 
 const STORAGE_KEY = "wildcat-custom-colors";
 
@@ -203,6 +203,20 @@ const ThemeSettings = () => {
             name: "ANTIQUE",
             description: "Soft colors with gentle contrast",
             icon: Flower,
+            colors: ["rgb(var(--color-primary-main-rgb))", "rgb(var(--color-secondary-main-rgb))", "rgb(var(--color-info-main-rgb))"],
+            preview: {
+                bg: "rgb(var(--color-background-rgb))",
+                text: "rgb(var(--color-text-rgb))",
+                buttonBg: "rgb(var(--color-primary-main-rgb))",
+                buttonText: "rgb(var(--color-primary-contrast-rgb))",
+                fontFamily: "var(--font-family-primary)",
+            },
+        },
+        {
+            id: "friendly",
+            name: "FRIENDLY",
+            description: "Bright, rounded and playful",
+            icon: Smile,
             colors: ["rgb(var(--color-primary-main-rgb))", "rgb(var(--color-secondary-main-rgb))", "rgb(var(--color-info-main-rgb))"],
             preview: {
                 bg: "rgb(var(--color-background-rgb))",

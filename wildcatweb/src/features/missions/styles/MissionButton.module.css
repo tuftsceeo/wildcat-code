@@ -47,7 +47,8 @@
 }
 
 /* Theme-aware filter for clean theme (dark icons on light background) */
-body[data-theme="clean"] .missionButton {
+body[data-theme="clean"] .missionButton,
+body[data-theme="friendly"] .missionButton {
   color: var(--color-text);
 }
 

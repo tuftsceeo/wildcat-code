@@ -128,6 +128,7 @@ const BluetoothConnectionOverlay = ({ onConnect, onTryWithoutRobot, onClose }) =
                         {!showHelp ? (
                             // Main simple view
                             <>
+                                <p className={styles.appName}>ORBIT App</p>
                                 <h2 className={styles.overlayTitle} id="bluetooth-overlay-title">
                                     Connect Robot
                                 </h2>

@@ -87,9 +87,13 @@
 
 /* Theme-aware filter for clean theme (dark icons on light background) */
 body[data-theme="clean"] .connectButton img,
+body[data-theme="friendly"] .connectButton img,
 body[data-theme="clean"] .settingsButton img,
+body[data-theme="friendly"] .settingsButton img,
 body[data-theme="clean"] .helpButton img,
-body[data-theme="clean"] .missionIcon {
+body[data-theme="friendly"] .helpButton img,
+body[data-theme="clean"] .missionIcon,
+body[data-theme="friendly"] .missionIcon {
     filter: brightness(0);
 }
 
