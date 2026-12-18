@@ -775,6 +775,22 @@
 /* The rest of the original tokens.css remains unchanged */
 /* The rest of the original tokens.css remains unchanged */
 /* ============================================
+   SHARED DEFAULTS SET ON BODY
+   Set on body (not :root) so they pick up each theme's values.
+   Themes may override them.
+   ============================================ */
+body {
+    --app-bg: var(--color-background);
+    --font-family-display: var(--font-family-active);
+    --dialog-border-color: var(--panel-border);
+    --dialog-shadow: var(--glow-primary);
+    --dialog-radius: var(--radius-md);
+    --color-link: var(--panel-text);
+    --backdrop-color: rgba(0, 0, 0, 0.7);
+    --dialog-width-wide: 560px;
+}
+
+/* ============================================
    RETRO THEME (Dark Mode with Neon Elements)
    ============================================ */
 :root,
@@ -1237,6 +1253,7 @@ body[data-theme="pastel"] {
 /* Apply dyslexia font when enabled */
 body.dyslexia-font {
     --font-family-active: var(--font-family-dyslexic);
+    --font-family-display: var(--font-family-dyslexic);
     /* Follows the screen-size scale factor that each breakpoint sets on :root.
        Defined here only, so large text (unfinished) is left as it was. */
     --font-scale-factor: var(--scale-factor);

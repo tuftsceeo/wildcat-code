@@ -251,11 +251,12 @@ export const BluetoothUI = ({
                 <button
                     className={styles.helpButton}
                     onClick={handleHelpClick}
-                    aria-label="Help"
+                    aria-label="About and help"
+                    title="About and help"
                 >
                     <img
                         src={questionMark}
-                        alt="Help Icon"
+                        alt=""
                     />
                 </button>
             </div>
