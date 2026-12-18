@@ -21,7 +21,7 @@ Each issue has a **suggested owner**:
 
 | # | Issue | Where | Owner |
 |---|---|---|---|
-| 2.1 | **Unconfirmed sign of the mirrored motors.** `SIDE_SIGN = {A:-1, C:-1, E:-1, B:1, D:1, F:1}` assumes a drive base with motors on A and B facing each other. Run "forward" on a real robot. If it drives backward, flip the signs. | `paper/run/paperToSlots.js:21` | User (hardware) |
+| 2.1 | **Mirrored motor signs removed (2026-12-18, Jenn).** `SIDE_SIGN` flipped ports A, C and E, so a clockwise card turned those motors counterclockwise. It is gone: every motor turns the same way for a card (forward = positive speed = clockwise, backward = negative). A drive base with facing motors will now spin rather than drive straight. | `paper/run/paperToSlots.js` | Done |
 | 2.2 | **Large and Small motors are not handled by the code generator.** Only the motor types the generator already supports are driven. Check whether a SPIKE Large or Small motor on a port gets a command. | `paper/run/paperToSlots.js` (`motorPorts`), `codeGenerator.js` | Dev, after the user confirms which motors students use |
 
 ## 3. Not yet verified in a live browser
