@@ -24,6 +24,9 @@ const ORBIT_FULL_NAME =
 
 const NSF_ACKNOWLEDGMENT = `This material is based upon work supported by the National Science Foundation under Grant No. ${NSF_GRANT_NUMBER}. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.`;
 
+const LEGO_TRADEMARK_NOTICE =
+    "LEGO, the LEGO logo, the Minifigure, LEGO Education, the LEGO Education logo, DUPLO, the SPIKE logo, MINDSTORMS and the MINDSTORMS logo are trademarks and/or copyrights of the LEGO Group, which does not sponsor, authorize, or endorse this site.";
+
 const TEXT = {
     en: {
         title: "ORBIT App",
@@ -181,6 +184,12 @@ const HelpDialog = ({ close }) => {
                             lang="en"
                         >
                             {NSF_ACKNOWLEDGMENT}
+                        </p>
+                        <p
+                            className={styles.funding}
+                            lang="en"
+                        >
+                            {LEGO_TRADEMARK_NOTICE}
                         </p>
                     </footer>
                 </div>
