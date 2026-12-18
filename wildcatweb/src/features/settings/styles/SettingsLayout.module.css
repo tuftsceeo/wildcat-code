@@ -1,0 +1,87 @@
+/* Shared layout for the Settings tabs (teacher-facing). Theme variables only.
+   Tabs pull these in with `composes: name from "./SettingsLayout.module.css"`
+   or import the module directly.
+
+   - Content uses the full width of the panel.
+   - One heading style for the tab, one for sections inside it.
+   - Body text --font-size-sm, hints --font-size-xs.
+   - A card grid: as many 22rem-wide columns as fit (one on narrow screens). */
+
+.page {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pageTitle {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    color: var(--color-text);
+    text-align: center;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wider);
+    font-family: var(--font-family-active);
+}
+
+.pageSubtitle {
+    margin: var(--spacing-1) 0 var(--spacing-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-bold);
+    text-align: center;
+    font-family: var(--font-family-active);
+}
+
+.sectionTitle {
+    margin: var(--spacing-5) 0 var(--spacing-2);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.cardGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: var(--spacing-3);
+    align-items: start;
+    width: 100%;
+}
+
+/* Two equal columns; one when there is no room */
+.twoColumns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--spacing-4);
+    align-items: start;
+    width: 100%;
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--spacing-3);
+    background-color: var(--panel-bg);
+    border: var(--border-width-thin) solid var(--panel-border);
+    border-radius: var(--radius-md);
+}
+
+.body {
+    font-size: var(--font-size-sm);
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+}
+
+.hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-bold);
+    font-family: var(--font-family-active);
+    line-height: var(--line-height-relaxed);
+}

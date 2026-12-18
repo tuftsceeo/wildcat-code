@@ -1,4 +1,15 @@
-# WildCatCode ---> WildCat Web
+# ORBIT App (formerly WildCat Web)
+
+The ORBIT App is a picture-based coding tool for LEGO SPIKE Prime robots, designed with autistic middle school students and their IEP teams. It is a product of **ORBIT (Opportunities for Robotics, Building, and Innovative Technology)**, a research project at the Tufts University Center for Engineering Education and Outreach (CEEO).
+
+-   Project website: https://sites.tufts.edu/orbit/
+-   License: MIT (see [LICENSE](LICENSE))
+
+This material is based upon work supported by the National Science Foundation under Grant No. DRL-2318191. Any opinions, findings, and conclusions or recommendations expressed in this material are those of the author(s) and do not necessarily reflect the views of the National Science Foundation.
+
+---
+
+## WildCatCode ---> WildCat Web
 
 ## Educational Programming Environment with Executive Function Skill Scaffolding
 

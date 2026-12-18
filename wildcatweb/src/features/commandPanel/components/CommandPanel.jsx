@@ -12,6 +12,8 @@ import {
     LaptopMinimalCheck,
     StepForward,
     RotateCw,
+    RotateCcw,
+    Lightbulb,
     Timer,
     CircleStop,
     ArchiveRestore,
@@ -26,6 +28,11 @@ import { MotorDash } from "../dashboards/motor/components/MotorDash.jsx";
 import { TimeDash } from "../dashboards/timer/components/TimeDash.jsx";
 import { ButtonDash } from "../dashboards/button/components/ButtonDash.jsx";
 import { ColorSensorDash } from "../dashboards/colorSensor/components/ColorSensorDash.jsx";
+import { ClockwiseDash, CounterclockwiseDash } from "../dashboards/motor/components/DirectionDash.jsx";
+import { MotorStopDash } from "../dashboards/motor/components/MotorStopDash.jsx";
+import { HubLightDash } from "../dashboards/hubLight/components/HubLightDash.jsx";
+import { PositionDash } from "../dashboards/motor/components/PositionDash.jsx";
+import { ClockHandIcon } from "../dashboards/motor/components/ClockHandIcon";
 import TypeSelector from "./TypeSelector";
 import InstructionDescriptionPanel from "../instructions/components/InstructionDescriptionPanel";
 import SubtypeSelector from "./SubtypeSelector";
@@ -56,6 +63,34 @@ const CONTROL_TYPES = {
             component: MotorDash,
             icon: <RotateCw className={styles.commandIcon} />,
         },
+        cw: {
+            name: "Clockwise",
+            component: ClockwiseDash,
+            icon: <RotateCw className={styles.commandIcon} />,
+        },
+        ccw: {
+            name: "Counterclockwise",
+            // Soft hyphen: breaks as COUNTER- / CLOCKWISE only when the
+            // button is too narrow (dyslexia font, large text)
+            displayName: "Counter\u00ADclockwise",
+            component: CounterclockwiseDash,
+            icon: <RotateCcw className={styles.commandIcon} />,
+        },
+        motorStop: {
+            name: "Stop",
+            component: MotorStopDash,
+            icon: <CircleStop className={styles.commandIcon} />,
+        },
+        position: {
+            name: "Position",
+            component: PositionDash,
+            icon: <ClockHandIcon className={styles.commandIcon} />,
+        },
+        lights: {
+            name: "Lights",
+            component: HubLightDash,
+            icon: <Lightbulb className={styles.commandIcon} />,
+        },
     },
     input: {
         time: {
@@ -85,6 +120,47 @@ const CONTROL_TYPES = {
             icon: <CircleStop className={styles.commandIcon} />,
         },
     },
+};
+
+/**
+ * Which Actions setting controls each action subtype. Subtypes not listed
+ * here are always shown.
+ */
+const ACTION_SUBTYPE_OPTION = {
+    motor: "speed",
+    cw: "cw",
+    ccw: "ccw",
+    motorStop: "stop",
+    position: "position",
+    lights: "lights",
+};
+
+/**
+ * Control types to offer for new steps, given the Actions settings. The
+ * selected subtype always stays, so a saved step whose option was turned off
+ * still shows.
+ *
+ * @param {Object} actionOptions - Actions settings
+ * @param {string} selectedSubtype - Currently selected subtype
+ * @param {Object} senseOptions - Sense settings
+ * @returns {Object} Filtered control types
+ */
+const getVisibleControlTypes = (actionOptions, selectedSubtype, senseOptions) => {
+    const action = {};
+    Object.entries(CONTROL_TYPES.action).forEach(([key, value]) => {
+        const optionKey = ACTION_SUBTYPE_OPTION[key];
+        if (!optionKey || actionOptions?.[optionKey] || key === selectedSubtype) {
+            action[key] = value;
+        }
+    });
+    // Sense steps: the Sense settings tab uses the subtype names as keys
+    const input = {};
+    Object.entries(CONTROL_TYPES.input).forEach(([key, value]) => {
+        if (!senseOptions || senseOptions[key] !== false || key === selectedSubtype) {
+            input[key] = value;
+        }
+    });
+    return { ...CONTROL_TYPES, action, input };
 };
 
 /**
@@ -366,7 +442,11 @@ export const CommandPanel = ({
             }
 
             // Generate code specifically for this instruction
-            const code = generateSlotCode(tempInstruction, portStates);
+            const code = generateSlotCode(tempInstruction, portStates, {
+                simplifyColors,
+                autoWait,
+                autoWaitDefault,
+            });
             console.log("CommandPanel: Generated Python Code for test:", code);
 
             // Clear the program slot on the robot
@@ -630,7 +710,14 @@ export const CommandPanel = ({
     };
 
     // Get voice settings from context
-    const { language, voice, volume } = useCustomization();
+    const { language, voice, volume, actionOptions, senseOptions, simplifyColors, autoWait, autoWaitDefault } =
+        useCustomization();
+
+    // Subtypes the Actions and Sense settings allow (plus the one already chosen)
+    const visibleControlTypes = React.useMemo(
+        () => getVisibleControlTypes(actionOptions, selectedSubtype, senseOptions),
+        [actionOptions, selectedSubtype, senseOptions],
+    );
 
     // Play the audio description with the selected robot voice
     const handlePlayAudio = (text) => {
@@ -745,7 +832,7 @@ export const CommandPanel = ({
                                     isComponentVisible("subtype-selector")) ||
                                 !shouldApplyMissionConstraints ? (
                                     <SubtypeSelector
-                                        controlTypes={CONTROL_TYPES}
+                                        controlTypes={visibleControlTypes}
                                         selectedType={selectedType}
                                         selectedSubtype={selectedSubtype}
                                         onSubtypeSelect={handleSubtypeSelect}
@@ -770,7 +857,7 @@ export const CommandPanel = ({
                                   isComponentVisible("subtype-selector")) ||
                               !shouldApplyMissionConstraints ? (
                                 <SubtypeSelector
-                                    controlTypes={CONTROL_TYPES}
+                                    controlTypes={visibleControlTypes}
                                     selectedType={selectedType}
                                     selectedSubtype={selectedSubtype}
                                     onSubtypeSelect={handleSubtypeSelect}

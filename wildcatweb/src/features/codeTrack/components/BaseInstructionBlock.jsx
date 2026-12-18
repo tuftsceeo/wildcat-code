@@ -15,12 +15,18 @@ import styles from "../styles/CodingTrack.module.css";
  * @component
  * @param {Object} props - Component props
  * @param {string} props.title - Block title
+ * @param {string} [props.label] - What the step does, in words, for screen
+ *   readers (the captions under the picture can be hidden)
  * @param {React.ReactNode} props.children - Block content
  * @returns {JSX.Element} Instruction block with standardized layout
  */
-const BaseInstructionBlock = ({ title, children }) => {
+const BaseInstructionBlock = ({ title, label, children }) => {
     return (
-        <div className={styles.instructionBlock}>
+        <div
+            className={styles.instructionBlock}
+            role={label ? "group" : undefined}
+            aria-label={label}
+        >
             {children}
         </div>
     );

@@ -1,30 +1,22 @@
 /* ReadingLevelSettings.module.css - Refactored with design token system */
 
 .container {
-    display: flex;
-    flex-direction: column;
+    composes: page from "./SettingsLayout.module.css";
     align-items: center;
     animation: fadeIn 0.3s ease;
 }
 
 .title {
-    font-size: var(--font-size-xl);
-    color: var(--color-text);
-    text-align: center;
-    margin-bottom: var(--spacing-8);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wider);
-    font-family: var(--font-family-active);
+    composes: pageTitle from "./SettingsLayout.module.css";
+    margin-bottom: var(--spacing-3);
 }
 
 .optionsContainer {
     display: flex;
     justify-content: center;
-    gap: var(--spacing-6);
-    margin-bottom: var(--spacing-8);
+    gap: var(--spacing-4);
+    margin-bottom: var(--spacing-4);
     width: 100%;
-    max-width: 760px;
 }
 
 .optionButton {
@@ -89,8 +81,7 @@
     font-size: var(--font-size-sm);
     color: var(--panel-text);
     text-align: center;
-    margin-bottom: var(--spacing-8);
-    max-width: 600px;
+    margin-bottom: var(--spacing-4);
     font-family: var(--font-family-active);
     line-height: var(--line-height-relaxed);
 }
@@ -135,6 +126,92 @@
     color: var(--panel-text);
     text-align: center;
     font-family: var(--font-family-active);
+}
+
+/* Warning before a level replaces custom choices */
+.warningBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3);
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-3);
+    border: var(--border-width-standard) solid var(--color-warning-main);
+    border-radius: var(--radius-md);
+    background-color: var(--panel-bg);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+}
+
+.warningText {
+    text-align: center;
+}
+
+.warningButtons {
+    display: flex;
+    gap: var(--spacing-2);
+}
+
+.warningButton {
+    padding: var(--spacing-1) var(--spacing-3);
+    border: var(--border-width-thin) solid var(--button-default-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--button-default-bg);
+    color: var(--button-default-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+/* Change: the stronger choice. Text keeps the panel text color (green text
+   fails contrast in Modern and Pastel); a thick selected-color border marks it */
+.warningConfirm {
+    border-width: var(--border-width-standard);
+    border-color: var(--button-selected-border);
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
+}
+
+.warningButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}
+
+/* Words on the steps: one card per step */
+.wordSection {
+    width: 100%;
+}
+
+.wordTitle {
+    composes: sectionTitle from "./SettingsLayout.module.css";
+    margin-top: var(--spacing-2);
+}
+
+.wordLevel {
+    color: var(--panel-text);
+    text-transform: none;
+}
+
+.wordGrid {
+    composes: cardGrid from "./SettingsLayout.module.css";
+}
+
+.wordCard {
+    composes: card from "./SettingsLayout.module.css";
+}
+
+.wordCardTitle {
+    margin: 0 0 var(--spacing-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
 }
 
 /* Animation */

@@ -69,7 +69,7 @@
 
 .dismissButton:hover {
     background-color: var(--color-error-main);
-    color: var(--color-background);
+    color: var(--color-on-error, var(--color-background));
     transform: var(--button-scale-hover);
     z-index: 2;
 }
@@ -167,9 +167,13 @@
 }
 
 .stopBar.active:not(:hover):not(:disabled) {
-    background-color: rgba(var(--color-error-main-rgb), 0.6);
+    background-color: var(--color-stop-sign);
     transform: scale(1.2);
     box-shadow: var(--glow-error);
+}
+
+.stopBar.active .barIcon {
+    color: var(--color-on-stop-sign);
 }
 
 .stopBar.active:hover {

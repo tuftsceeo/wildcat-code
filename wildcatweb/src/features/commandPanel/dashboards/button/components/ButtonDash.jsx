@@ -7,8 +7,10 @@
 
 import React, { useState, useEffect, useCallback, useRef, memo } from "react";
 import { useBLE } from "../../../../bluetooth/context/BLEContext";
-import { Disc, Cable, BluetoothSearching, BluetoothConnected } from "lucide-react";
+import { Disc, Cable, BluetoothSearching, BluetoothConnected, CheckCircle2 } from "lucide-react";
+import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../styles/ButtonDash.module.css";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 
 /**
  * Single button dashboard component with dual state visualization
@@ -20,16 +22,23 @@ import styles from "../styles/ButtonDash.module.css";
  * @param {Object} props.configuration - Current configuration for this button
  * @param {boolean} props.isDisconnected - Whether the button is disconnected
  * @param {Function} props.onDismiss - Callback to dismiss a disconnected button
- * @param {boolean} props.showLabels - Whether to show labels
  * @param {boolean} props.isMissionMode - Whether running in mission mode
  * @param {Function} props.dispatchTaskEvent - Function to dispatch task events
  * @param {number} props.currSlotNumber - Current active slot number
  * @returns {JSX.Element} Single button dashboard
  */
 const SingleButtonDash = memo(
-    ({ port, onUpdate, configuration, isDisconnected, onDismiss, showLabels = true, isMissionMode = false, dispatchTaskEvent = null, currSlotNumber }) => {
+    ({ port, onUpdate, configuration, isDisconnected, onDismiss, isMissionMode = false, dispatchTaskEvent = null, currSlotNumber }) => {
         // Initialize state from props or defaults
         const [waitCondition, setWaitCondition] = useState(configuration?.waitCondition || "pressed");
+        // Micro-animation: the tapped picture's plunger dips or pops, and its arrow nudges
+        const [animKey, playAnim] = usePlayOnce();
+        const [animCondition, setAnimCondition] = useState(null);
+        const animate = (condition) => {
+            setAnimCondition(condition);
+            playAnim();
+        };
+
 
         // Get BLE context to access live button state
         const { portStates, DEVICE_TYPES } = useBLE();
@@ -76,6 +85,26 @@ const SingleButtonDash = memo(
             }
         };
 
+        /**
+         * Choose a condition by tapping its picture
+         * @param {string} condition - "pressed" or "released"
+         */
+        const chooseCondition = (condition) => {
+            if (condition !== waitCondition) handleWaitConditionChange();
+            animate(condition);
+        };
+
+        // Arrow keys move between the two pictures, like any radio group
+        const handleChoiceKeyDown = (event) => {
+            if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+                event.preventDefault();
+                animate(waitCondition === "pressed" ? "released" : "pressed");
+                handleWaitConditionChange();
+                const group = event.currentTarget.parentElement;
+                requestAnimationFrame(() => group?.querySelector('[aria-checked="true"]')?.focus());
+            }
+        };
+
         // Get current sensor state if connected
         const getSensorState = () => {
             if (isDisconnected || !portStates || !portStates[port] || portStates[port].deviceType !== DEVICE_TYPES.FORCE_SENSOR) {
@@ -96,7 +125,11 @@ const SingleButtonDash = memo(
             >
                 {/* Button header */}
                 <div className={styles.buttonHeader}>
-                    <span className={styles.portLabel}>BUTTON {port}</span>
+                    <PortLabel
+                        kind="Button"
+                        port={port}
+                        className={styles.portLabel}
+                    />
                     {isDisconnected && (
                         <>
                             <span className={styles.disconnectedLabel}>Disconnected</span>
@@ -111,34 +144,52 @@ const SingleButtonDash = memo(
                     )}
                 </div>
 
-                {/* Button configuration - split into command and live sections */}
-                <div className={styles.sliderControl}>
-                    {/* Command section - shows programmed condition */}
-
-                    <div className={`${styles.sliderWithLabels} ${waitCondition === "pressed" ? styles.active : ""}`}>
-                        {showLabels && <div className={styles.releasedLabel}>RELEASED</div>}
-
-                        <div
-                            className={`${styles.sliderTrack} ${waitCondition === "pressed" ? styles.active : ""}`}
-                            onClick={handleWaitConditionChange}
-                        >
-                            <div className={styles.sliderThumb}></div>
-                        </div>
-
-                        {showLabels && <div className={styles.pressedLabel}>PRESSED</div>}
-                    </div>
-                </div>
-                {/* Large button visualization for the command (as coded) */}
+                {/* The two pictures are the control: tap the one to wait for */}
                 <div className={styles.visualsContainer}>
-                    <div className={styles.buttonVisualContainer}>
-                        <div className={styles.sensorContainer}>
-                            <div className={styles.sensorBody}></div>
-                            <div className={`${styles.sensorButton} ${waitCondition === "pressed" ? styles.pressed : ""}`}></div>
-                            <div className={styles.sensorMask}></div>
-                            <div className={`${styles.arrowIndicator} ${waitCondition === "pressed" ? styles.arrowDown : styles.arrowUp}`}></div>
-                        </div>
-
-                        <div className={styles.buttonStatus}>{waitCondition === "pressed" ? "PRESSED" : "RELEASED"}</div>
+                    <div
+                        className={styles.choiceGroup}
+                        role="radiogroup"
+                        aria-label={`Button ${port}: wait until`}
+                    >
+                        {["pressed", "released"].map((condition) => {
+                            const chosen = waitCondition === condition;
+                            const playing = animKey > 0 && animCondition === condition;
+                            return (
+                                <button
+                                    key={condition}
+                                    type="button"
+                                    role="radio"
+                                    aria-checked={chosen}
+                                    tabIndex={chosen ? 0 : -1}
+                                    aria-label={condition === "pressed" ? "Pressed" : "Released"}
+                                    className={`${styles.choice} ${chosen ? styles.choiceChosen : ""}`}
+                                    onClick={() => chooseCondition(condition)}
+                                    onKeyDown={handleChoiceKeyDown}
+                                >
+                                    {chosen && <CheckCircle2 className={styles.choiceCheck} aria-hidden="true" />}
+                                    <span className={styles.sensorContainer} aria-hidden="true">
+                                        <span className={styles.sensorBody}></span>
+                                        <span
+                                            key={`plunger-${playing ? animKey : 0}`}
+                                            className={`${styles.sensorButton} ${condition === "pressed" ? styles.pressed : ""} ${
+                                                playing ? (condition === "pressed" ? styles.playDip : styles.playPop) : ""
+                                            }`}
+                                        ></span>
+                                        <span className={styles.sensorMask}></span>
+                                        <span
+                                            key={`arrow-${playing ? animKey : 0}`}
+                                            className={`${styles.arrowIndicator} ${condition === "pressed" ? styles.arrowDown : styles.arrowUp} ${
+                                                playing ? (condition === "pressed" ? styles.playNudgeDown : styles.playNudgeUp) : ""
+                                            }`}
+                                        ></span>
+                                    </span>
+                                    {/* Critical sight word: always shown */}
+                                    <span className={styles.choiceWord} aria-hidden="true">
+                                        {condition === "pressed" ? "PRESSED" : "RELEASED"}
+                                    </span>
+                                </button>
+                            );
+                        })}
                     </div>
 
                     {/* Live state section - shows current sensor state */}

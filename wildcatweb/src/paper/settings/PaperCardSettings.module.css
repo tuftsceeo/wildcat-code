@@ -1,0 +1,136 @@
+.rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+}
+.row {
+    display: grid;
+    grid-template-columns: 160px 260px 1fr 120px;
+    align-items: center;
+    gap: var(--spacing-4);
+}
+@media (max-width: 900px) {
+    .row {
+        grid-template-columns: 160px 1fr;
+    }
+    .row > :nth-child(3),
+    .row > :nth-child(4) {
+        grid-column: 2;
+    }
+}
+.label {
+    font: var(--paper-font-ui-body);
+    font-weight: var(--paper-font-weight-bold);
+}
+.preview {
+    min-height: var(--paper-hit-target-min);
+}
+.segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+}
+.option {
+    padding: var(--spacing-2) var(--spacing-3);
+    border: var(--paper-stroke-button) solid var(--paper-card-stroke);
+    border-radius: var(--paper-radius-button);
+    background: var(--paper-card-bg);
+    color: var(--paper-text-body);
+    font: var(--paper-font-ui-label);
+    cursor: pointer;
+}
+.option:focus-visible {
+    outline: var(--paper-stroke-button) solid var(--paper-focus-ring);
+    outline-offset: var(--spacing-1);
+}
+.selected {
+    background: var(--paper-card-stroke);
+    color: var(--paper-card-bg);
+}
+.unavailable {
+    border-style: dashed;
+    border-color: var(--paper-text-muted);
+    color: var(--paper-text-muted);
+    cursor: not-allowed;
+}
+.note {
+    margin-top: var(--spacing-1);
+    font: var(--paper-font-ui-label);
+    color: var(--paper-text-muted);
+}
+.toggle {
+    display: flex;
+    align-items: center;
+}
+.toggleLabel {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: var(--paper-hit-target-min);
+    font: var(--paper-font-ui-body);
+    cursor: pointer;
+}
+.toggleLabel input {
+    width: 24px;
+    height: 24px;
+    accent-color: var(--paper-ink);
+}
+.previewArt {
+    position: relative;
+}
+.timerValue {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--paper-font-mono);
+    font-weight: var(--paper-font-weight-bold);
+    font-size: var(--paper-font-board-value);
+    color: var(--paper-ink);
+}
+/* Not shown: designer asked for #8c8c8c; --paper-text-muted is the nearest token */
+.notShown {
+    position: absolute;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-1);
+    border: 2px dashed var(--paper-text-muted);
+    color: var(--paper-text-muted);
+    font-size: var(--paper-font-ui-label);
+    text-align: center;
+}
+/* Press (handoff 6.3): 1 -> .97 over 80 ms, back over 160 ms ease-out */
+@keyframes press {
+    0% { transform: scale(1); }
+    33% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+}
+.press {
+    animation: press 240ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    .press {
+        animation: none;
+    }
+}
+
+/* wildcatweb's body.high-contrast forces button background/border/colour
+   (tokens.css "Force outlines on all interactive elements"); restate ours. */
+:global(body.high-contrast) .option {
+    border: var(--paper-stroke-button) solid var(--paper-card-stroke);
+    background: var(--paper-card-bg);
+    color: var(--paper-text-body);
+}
+:global(body.high-contrast) .option.selected {
+    border: var(--paper-stroke-button) solid var(--paper-card-stroke);
+    background: var(--paper-card-stroke);
+    color: var(--paper-card-bg);
+}
+:global(body.high-contrast) .option.unavailable {
+    border-style: dashed;
+    border-color: var(--paper-text-muted);
+    color: var(--paper-text-muted);
+    opacity: var(--paper-inactive-opacity);
+}

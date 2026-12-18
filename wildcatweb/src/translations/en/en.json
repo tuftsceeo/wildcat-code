@@ -58,7 +58,9 @@
         "pink": "pink",
         "orange": "orange",
         "lightblue": "light blue",
-        "azure": "light blue"
+        "azure": "light blue",
+        "purple": "purple",
+        "teal": "teal"
     },
 
     "complexity": {
@@ -66,11 +68,18 @@
             "templates": {
                 "motor_action": "{port} {direction} {speed}",
                 "motor_stop": "{port} stops",
+                "motor_position": "{port} position {mark}",
+                "motor_position_fraction": "{port} position {fraction} {direction}",
+                "motor_position_zero": "{port} position 0",
+                "motor_position_hidden": "{port} position",
                 "wait_action": "Wait {seconds}",
                 "button_action": "Wait {port} {condition}",
                 "color_action": "Wait {port} {color}",
+                "color_none": "Wait {port} nothing",
                 "default_message": "Select action or sensor",
-                "stop_message": "Stop program"
+                "stop_message": "Stop program",
+                "light_action": "Light {color}",
+                "light_off": "Light off"
             }
         },
 
@@ -78,11 +87,18 @@
             "templates": {
                 "motor_action": "{port} turns {direction} {speed}",
                 "motor_stop": "{port} stops",
+                "motor_position": "{port} turns to {mark}",
+                "motor_position_fraction": "{port} turns to {fraction} {direction}",
+                "motor_position_zero": "{port} turns to 0",
+                "motor_position_hidden": "{port} turns to its spot",
                 "wait_action": "Wait {seconds} seconds",
                 "button_action": "{port} wait {condition}",
                 "color_action": "{port} wait for {color}",
+                "color_none": "{port} wait to see nothing",
                 "default_message": "Select action or sensor",
-                "stop_message": "Program stopped"
+                "stop_message": "Program stopped",
+                "light_action": "Hub light {color}",
+                "light_off": "Hub light off"
             }
         },
 
@@ -90,11 +106,18 @@
             "templates": {
                 "motor_action": "{port} turns {direction} at {speed} speed.",
                 "motor_stop": "{port} stops turning.",
+                "motor_position": "{port} turns to the {mark} mark.",
+                "motor_position_fraction": "{port} turns to {fraction} turn {direction}.",
+                "motor_position_zero": "{port} turns to its 0 mark.",
+                "motor_position_hidden": "{port} turns to the chosen spot.",
                 "wait_action": "Robot waits {seconds} seconds.",
                 "button_action": "Wait until {port} is {condition}.",
-                "color_action": "Wait until {port} detects {color}.",
+                "color_action": "Wait until {port} sees {color}.",
+                "color_none": "Wait until {port} sees nothing.",
                 "default_message": "Select an action or sensor",
-                "stop_message": "The program has stopped."
+                "stop_message": "The program has stopped.",
+                "light_action": "The hub light turns {color}.",
+                "light_off": "The hub light turns off."
             }
         },
 
@@ -102,11 +125,18 @@
             "templates": {
                 "motor_action": "{port} rotates {direction} at {speed} speed.",
                 "motor_stop": "{port} stops rotating.",
+                "motor_position": "{port} rotates to the {mark} mark.",
+                "motor_position_fraction": "{port} rotates to {fraction} turn {direction} from its 0 mark.",
+                "motor_position_zero": "{port} rotates to its 0 mark.",
+                "motor_position_hidden": "{port} rotates to the chosen position.",
                 "wait_action": "The robot waits for {seconds} seconds.",
                 "button_action": "The robot waits until {port} is {condition}.",
-                "color_action": "The robot waits until {port} detects {color}.",
+                "color_action": "The robot waits until {port} sees {color}.",
+                "color_none": "The robot waits until {port} sees nothing.",
                 "default_message": "Select an action or sensor",
-                "stop_message": "The program has stopped."
+                "stop_message": "The program has stopped.",
+                "light_action": "The robot turns its hub light {color}.",
+                "light_off": "The robot turns its hub light off."
             }
         },
 
@@ -114,11 +144,18 @@
             "templates": {
                 "motor_action": "{port} rotates {direction} at {speed} speed.",
                 "motor_stop": "{port} stops rotating.",
+                "motor_position": "{port} rotates to the {mark} position, measured from its 0 mark.",
+                "motor_position_fraction": "{port} rotates to {fraction} of a turn {direction}, measured from its 0 mark.",
+                "motor_position_zero": "{port} rotates to its 0 mark.",
+                "motor_position_hidden": "{port} rotates to the chosen position, measured from its 0 mark.",
                 "wait_action": "The robot waits for {seconds} seconds.",
                 "button_action": "The robot pauses execution until the button on {port} is {condition}.",
                 "color_action": "The robot pauses execution until the color sensor on {port} detects {color}.",
+                "color_none": "The robot pauses execution until the color sensor on {port} detects no color.",
                 "default_message": "Select an action or sensor",
-                "stop_message": "The program has stopped."
+                "stop_message": "The program has stopped.",
+                "light_action": "The robot sets the light on the hub button to {color}.",
+                "light_off": "The robot turns off the light on the hub button."
             }
         }
     }

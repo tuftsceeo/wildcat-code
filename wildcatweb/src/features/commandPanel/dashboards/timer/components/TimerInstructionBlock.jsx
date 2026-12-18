@@ -22,7 +22,10 @@ const TimerInstructionBlock = ({ configuration }) => {
     const { seconds = 3 } = configuration || {};
 
     return (
-        <BaseInstructionBlock title="WAIT">
+        <BaseInstructionBlock
+            title="WAIT"
+            label={`Wait ${seconds} ${seconds === 1 ? "second" : "seconds"}`}
+        >
             <TimerAnimation
                 seconds={seconds}
                 active={true}

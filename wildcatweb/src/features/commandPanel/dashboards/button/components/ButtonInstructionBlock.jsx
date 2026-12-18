@@ -6,6 +6,7 @@
 
 import React from "react";
 import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructionBlock";
+import PortLabel from "../../../../settings/components/PortLabel";
 import styles from "../../../../codeTrack/styles/CodingTrack.module.css";
 import { Disc } from "lucide-react";
 
@@ -32,7 +33,7 @@ const ButtonInstructionBlock = ({ configuration }) => {
     const { port = "A", waitCondition = "pressed" } = configuration;
 
     return (
-        <BaseInstructionBlock>
+        <BaseInstructionBlock label={`Button ${port}: wait until ${waitCondition}`}>
             <div className={styles.buttonVisualization}>
                 {/* Large button visualization for the command (as coded) */}
                 <div className={styles.buttonVisualContainer}>
@@ -55,12 +56,12 @@ const ButtonInstructionBlock = ({ configuration }) => {
                         ></div>
                     </div>
 
-                    <div className={styles.buttonStatus}>
-                        {waitCondition === "pressed" ? "PRESSED" : "RELEASED"}
-                    </div>
-                    <div className={styles.motorLabel}>
-                        {`BUTTON ${port} `}
-                    </div>
+                    {/* Critical sight word: always shown */}
+                    <div className={styles.buttonStatus}>{waitCondition === "pressed" ? "PRESSED" : "RELEASED"}</div>
+                    <div className={styles.motorLabel}><PortLabel
+                            kind="Button"
+                            port={port}
+                        /></div>
                 </div>
                 {/* Visual representation of button state */}
                 {/*<div className={styles.buttonStateVisual}>

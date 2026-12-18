@@ -47,6 +47,13 @@ const ToggleSwitch = ({ label, description, value, onChange }) => {
     );
 };
 
+// What motors do when the program ends (End of run board)
+const END_OF_RUN_CHOICES = [
+    { value: "stay", name: "Motors Stay Where They Are", hint: "The next run starts from where the motors stopped." },
+    { value: "start", name: "Motors Go Back to Where They Started", hint: "After the run, each motor turns back to its starting position." },
+    { value: "zero", name: "Motors Go Back to 0", hint: "After the run, each motor turns to its 0 mark." },
+];
+
 /**
  * Settings component for step count configuration
  * and step behavior preferences
@@ -67,11 +74,14 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
         requireSequentialCompletion,
         setRequireSequentialCompletion,
         useCommandLabels,
-        setUseCommandLabels
+        setUseCommandLabels,
+        endOfRun,
+        setEndOfRun,
     } = useCustomization();
 
-    // Get mission mode state
-    const { isMissionMode } = useMission();
+    // Get mission mode state. Paper mode has no MissionProvider, so the
+    // context can be missing: treat that as "not in a mission".
+    const { isMissionMode = false } = useMission() || {};
 
     // Local state for step count (before applying)
     const [tempStepCount, setTempStepCount] = useState(stepCount);
@@ -228,6 +238,8 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
                 </div>
             )}
 
+            <div className={styles.columns}>
+            <div className={styles.column}>
             <div className={styles.stepCountControl}>
                 <button
                     className={`${styles.stepButton} ${
@@ -267,7 +279,43 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
                 </button>
             </div>
 
-            {/* New toggle section for step behavior options */}
+            {/* When the program ends (End of run board) */}
+            <div className={styles.toggleSection}>
+                <div className={styles.toggleSectionTitle} id="end-of-run-title">When the Program Ends</div>
+                <div
+                    role="radiogroup"
+                    aria-labelledby="end-of-run-title"
+                    className={styles.endOfRunGroup}
+                >
+                    {END_OF_RUN_CHOICES.map(({ value, name, hint }) => (
+                        <label
+                            key={value}
+                            className={`${styles.endOfRunChoice} ${endOfRun === value ? styles.endOfRunSelected : ""}`}
+                        >
+                            <input
+                                type="radio"
+                                name="endOfRun"
+                                value={value}
+                                checked={endOfRun === value}
+                                onChange={() => setEndOfRun(value)}
+                                className={styles.endOfRunInput}
+                            />
+                            <span className={styles.endOfRunTop}>
+                                <span className={styles.endOfRunName}>{name}</span>
+                                <span className={styles.endOfRunRing} aria-hidden="true">
+                                    <span className={styles.endOfRunDot} />
+                                </span>
+                            </span>
+                            <span className={styles.endOfRunHint}>{hint}</span>
+                        </label>
+                    ))}
+                </div>
+            </div>
+
+            </div>
+
+            <div className={styles.column}>
+            {/* Step behavior options */}
             <div className={styles.toggleSection}>
                 <div className={styles.toggleSectionTitle}>Step Navigation Options</div>
                 
@@ -284,6 +332,9 @@ const StepsSettings = ({ slotData = [], onUpdateMissionSteps }) => {
                     value={useCommandLabels}
                     onChange={handleCommandLabelsToggle}
                 />
+            </div>
+
+            </div>
             </div>
 
             <div className={styles.description}>

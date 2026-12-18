@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+:root{--bg:#1e1e1e;--panel:#35b1ff;--sel:#2bff4f;--text:#fff;--muted:#9a9a9a;--gray:#555;--stop:#d7261e;--yellow:#ffe14d}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4f4;font-family:"Kode Mono",ui-monospace,Menlo,monospace;color:#222;padding:24px;width:1500px}
+h1{font:700 26px system-ui;margin:0 0 4px}
+.sub{font:15px system-ui;color:#555;margin:0 0 18px}
+h2{font:700 20px system-ui;margin:26px 0 8px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.card{background:#fff;border:1px solid #ccc;border-radius:6px;padding:10px;width:350px}
+.card.wide{width:470px}
+.cap{font:14px system-ui;margin-top:8px;color:#222}
+.cap b{font-weight:700}
+.scr{background:var(--bg);color:var(--text);border-radius:4px;padding:14px;min-height:200px;position:relative}
+.pbox{border:2px solid var(--panel);border-radius:6px}
+svg{display:block}
+.ico{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.word{letter-spacing:.08em;text-transform:uppercase}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.btn{border:2px solid var(--panel);border-radius:6px;padding:8px 12px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.btn.sel{border-color:var(--sel);color:var(--sel)}
+.tag{display:inline-block;font:12px system-ui;background:#eee;border-radius:3px;padding:1px 6px;margin-right:4px}
+</style></head><body>
+<h1>Options for review: replies 1, 3, 4, 5, 6, 9, 10, 14</h1>
+<p class="sub">Mockups in Retro colors. Option labels like 3a are for your reply. Text is kept to sight words: PORT, PLAY, NEXT, NOW, WAIT, LISTEN, CHOOSE.</p>
+
+<!-- 1 -->
+<h2>1 · Settings: a small map shows which part of the app a setting changes</h2>
+<div class="row">
+ <div class="card wide"><div class="scr" style="min-height:150px;background:#151515">
+  <div style="display:flex;gap:12px;align-items:flex-start">
+   <svg width="92" height="62" viewBox="0 0 92 62"><rect x="1" y="1" width="22" height="60" rx="3" stroke="#666" fill="none" stroke-width="2"/><rect x="27" y="1" width="22" height="60" rx="3" stroke="#2bff4f" fill="rgba(43,255,79,.25)" stroke-width="3"/><rect x="53" y="1" width="38" height="44" rx="3" stroke="#666" fill="none" stroke-width="2"/><rect x="53" y="49" width="38" height="12" rx="3" stroke="#666" fill="none" stroke-width="2"/></svg>
+   <div><div style="font-size:14px">Port names</div><div style="font-size:12px;color:#aaa;margin-top:4px">Changes the <b style="color:#2bff4f">Code Track</b> and the step dashboards.</div>
+   <div style="display:flex;gap:6px;margin-top:8px"><div class="btn sel" style="padding:3px 8px;font-size:13px">A</div><div class="btn" style="padding:3px 8px;font-size:13px">PORT A</div><div class="btn" style="padding:3px 8px;font-size:13px">MOTOR A</div></div></div>
+  </div></div>
+  <div class="cap"><b>1a. Mini app map.</b> The changed panel lights up in green. The same small map appears beside every display setting in the Reading tab, and its panels use the app's names (Run Menu, Code Track, Dashboard, Description).</div></div>
+ <div class="card wide"><div class="scr" style="min-height:150px;background:#151515">
+  <div style="font-size:14px">Show the angle</div>
+  <div style="display:flex;gap:10px;margin-top:10px">
+   <div class="center" style="border:2px solid #2bff4f;border-radius:6px;padding:6px;width:90px"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" stroke="#2bff4f" fill="none" stroke-width="3"/><circle cx="22" cy="22" r="4" fill="#2bff4f"/></svg><div style="font-size:11px;margin-top:4px">picture</div></div>
+   <div class="center" style="border:2px solid #555;border-radius:6px;padding:6px;width:90px"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" stroke="#888" fill="none" stroke-width="3"/><circle cx="22" cy="22" r="4" fill="#888"/></svg><div style="font-size:15px;color:#ffe14d">¼ ↻</div></div>
+   <div class="center" style="border:2px solid #555;border-radius:6px;padding:6px;width:90px"><svg width="44" height="44" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" stroke="#888" fill="none" stroke-width="3"/><circle cx="22" cy="22" r="4" fill="#888"/></svg><div style="font-size:15px;color:#ffe14d">+90°</div></div>
+  </div></div>
+  <div class="cap"><b>1b. Preview choices.</b> Each choice is a tiny picture of what the student will see, not a text label. Combine with 1a: the map says <i>where</i>, the preview says <i>what</i>.</div></div>
+</div>
+
+<!-- 3 -->
+<h2>3 · Button step: the pictures are the control. How do they show they can be tapped?</h2>
+<div class="row">
+ <div class="card"><div class="scr center" style="gap:8px">
+   <div style="display:flex;gap:14px">
+    <div class="center" style="width:120px;height:110px;border:3px solid #2bff4f;border-radius:10px;box-shadow:0 5px 0 #138a27;background:#24331f;position:relative">
+      <svg width="56" height="48" viewBox="0 0 56 48"><rect x="6" y="18" width="44" height="26" rx="3" fill="#ccc"/><rect x="20" y="12" width="16" height="7" rx="2" fill="#888"/><polygon points="28,24 22,34 34,34" fill="#ffe14d"/></svg>
+      <svg style="position:absolute;top:6px;right:6px" width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#2bff4f"/><path d="M7 12l3 3 7-7" stroke="#111" stroke-width="3" fill="none"/></svg>
+    </div>
+    <div class="center" style="width:120px;height:110px;border:3px solid #35b1ff;border-radius:10px;box-shadow:0 5px 0 #1f6fa3">
+      <svg width="56" height="48" viewBox="0 0 56 48"><rect x="6" y="12" width="44" height="32" rx="3" fill="#ccc"/><rect x="20" y="4" width="16" height="9" rx="2" fill="#888"/></svg>
+    </div>
+   </div></div>
+   <div class="cap"><b>3a. Same look as other buttons.</b> Both pictures sit in the app's normal button frame with a raised bottom edge. The chosen one turns green with a check. This needs no new symbol, because "framed = tappable" is already true everywhere else in the app.</div></div>
+ <div class="card"><div class="scr center" style="gap:8px">
+   <div style="display:flex;gap:14px">
+    <div class="center" style="width:120px;height:120px;border:3px solid #2bff4f;border-radius:10px;background:#24331f">
+      <svg width="56" height="48" viewBox="0 0 56 48"><rect x="6" y="18" width="44" height="26" rx="3" fill="#ccc"/><rect x="20" y="12" width="16" height="7" rx="2" fill="#888"/><polygon points="28,24 22,34 34,34" fill="#ffe14d"/></svg>
+      <div class="word" style="font-size:13px;color:#2bff4f;margin-top:6px">pressed</div></div>
+    <div class="center" style="width:120px;height:120px;border:3px solid #35b1ff;border-radius:10px">
+      <svg width="56" height="48" viewBox="0 0 56 48"><rect x="6" y="12" width="44" height="32" rx="3" fill="#ccc"/><rect x="20" y="4" width="16" height="9" rx="2" fill="#888"/></svg>
+      <div class="word" style="font-size:13px;margin-top:6px">released</div></div>
+   </div></div>
+   <div class="cap"><b>3b. Frame + one sight word.</b> As 3a, with PRESSED / RELEASED under the pictures at every level except Icon only. This follows your note that key words stay.</div></div>
+ <div class="card"><div class="scr center" style="gap:8px">
+   <div style="display:flex;gap:14px;align-items:center">
+    <div class="center" style="width:120px;height:110px;border:3px solid #2bff4f;border-radius:10px;background:#24331f;position:relative">
+      <svg width="56" height="48" viewBox="0 0 56 48"><rect x="6" y="18" width="44" height="26" rx="3" fill="#ccc"/><rect x="20" y="12" width="16" height="7" rx="2" fill="#888"/><polygon points="28,24 22,34 34,34" fill="#ffe14d"/></svg>
+    </div>
+    <div class="center" style="width:120px;height:110px;border:3px dashed #35b1ff;border-radius:10px;position:relative">
+      <svg width="56" height="48" viewBox="0 0 56 48"><rect x="6" y="12" width="44" height="32" rx="3" fill="#ccc"/><rect x="20" y="4" width="16" height="9" rx="2" fill="#888"/></svg>
+      <svg style="position:absolute;bottom:-14px;right:-8px" width="34" height="34" viewBox="0 0 24 24"><path class="ico" style="stroke:#fff;fill:#1e1e1e" d="M9 11V5a1.5 1.5 0 0 1 3 0v5l1-.5a1.5 1.5 0 0 1 2 1l.2.4a1.5 1.5 0 0 1 2.3.8 1.5 1.5 0 0 1 2 1.2L20 17c0 2.5-2 5-5 5h-2c-2 0-3.5-1-4.5-2.5L6 15.5a1.5 1.5 0 0 1 2.5-1.6L9 15"/></svg>
+    </div>
+   </div></div>
+   <div class="cap"><b>3c. Tap hint on the first visit.</b> A hand appears on the unchosen picture until the student taps once, then is gone for good. It can pulse gently (off with reduce motion). Pairs with 3a or 3b.</div></div>
+</div>
+
+<!-- 4 -->
+<h2>4 · Code Track before a step is chosen (replaces "No instruction configured")</h2>
+<div class="row">
+ <div class="card"><div class="scr pbox center" style="min-height:230px">
+   <div class="center" style="width:150px;height:120px;border:3px dashed #888;border-radius:12px">
+     <svg width="42" height="42" viewBox="0 0 24 24"><path class="ico" style="stroke:#bbb" d="M12 5v14M5 12h14"/></svg>
+     <div class="word" style="margin-top:6px;color:#ddd">choose</div></div>
+   <div class="word" style="font-size:13px;color:#aaa;margin-top:10px">step 2</div></div>
+   <div class="cap"><b>4a. Empty slot.</b> A dashed outline in the place the step's picture will go, with + and CHOOSE. Says "this space is waiting", not "error".</div></div>
+ <div class="card"><div class="scr pbox center" style="min-height:230px">
+   <div class="word" style="color:#ddd;margin-bottom:12px">choose</div>
+   <div style="display:flex;gap:10px">
+    <div class="btn"><svg width="22" height="22" viewBox="0 0 24 24"><path class="ico" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span class="word">action</span></div>
+    <div class="btn"><svg width="22" height="22" viewBox="0 0 24 24"><path class="ico" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="ico" cx="12" cy="12" r="3"/></svg><span class="word">sense</span></div>
+   </div>
+   <svg style="margin-top:12px" width="60" height="30" viewBox="0 0 60 30"><path class="ico" style="stroke:#35b1ff;stroke-width:3" d="M5 15h45M40 5l10 10-10 10"/></svg></div>
+   <div class="cap"><b>4b. Mirror of the choices.</b> Shows the two mode buttons as pictures with an arrow toward the real ones on the right. It teaches where to go next. The words match the real buttons.</div></div>
+ <div class="card"><div class="scr pbox center" style="min-height:230px">
+   <div class="center" style="width:150px;height:120px;border:3px dashed #888;border-radius:12px;position:relative">
+     <div style="display:flex;gap:16px;opacity:.55"><svg width="34" height="34" viewBox="0 0 24 24"><path class="ico" d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><svg width="34" height="34" viewBox="0 0 24 24"><path class="ico" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle class="ico" cx="12" cy="12" r="3"/></svg></div>
+     <div class="word" style="margin-top:8px;color:#ddd">choose</div></div>
+   <div class="word" style="font-size:13px;color:#aaa;margin-top:10px">step 2</div></div>
+   <div class="cap"><b>4c. Slot + faint hints.</b> 4a with the action and sense icons faded inside the slot. It is quieter than 4b and still suggests what can go there.</div></div>
+</div>
+
+<!-- 5 -->
+<h2>5 · During PLAY: what is happening now and what comes next</h2>
+<div class="row">
+ <div class="card wide"><div class="scr pbox" style="min-height:250px;display:flex;gap:14px;align-items:center;justify-content:center">
+   <div class="center" style="border:3px solid #2bff4f;border-radius:12px;padding:12px 18px">
+     <div class="word" style="color:#2bff4f;font-size:15px;margin-bottom:8px">now</div>
+     <svg width="90" height="90" viewBox="0 0 90 90"><circle cx="45" cy="45" r="34" stroke="#2bff4f" stroke-width="5" fill="none"/><circle cx="45" cy="45" r="7" fill="#2bff4f"/><circle cx="45" cy="25" r="6" fill="#2bff4f"/><circle cx="45" cy="65" r="6" fill="#2bff4f"/><circle cx="25" cy="45" r="6" fill="#2bff4f"/><circle cx="65" cy="45" r="6" fill="#2bff4f"/></svg>
+     <div style="font-size:18px;color:#ffe14d;margin-top:6px">A ¼ ↻</div></div>
+   <svg width="40" height="30" viewBox="0 0 40 30"><path class="ico" style="stroke:#888;stroke-width:3" d="M4 15h28M24 6l9 9-9 9"/></svg>
+   <div class="center" style="border:2px solid #555;border-radius:10px;padding:8px 12px;opacity:.8">
+     <div class="word" style="color:#aaa;font-size:13px;margin-bottom:6px">next</div>
+     <svg width="46" height="46" viewBox="0 0 24 24"><circle class="ico" style="stroke:#bbb" cx="12" cy="13" r="8"/><path class="ico" style="stroke:#bbb" d="M12 9v4l2 2M10 2h4"/></svg>
+     <div style="font-size:14px;color:#ddd;margin-top:4px">3</div></div>
+ </div>
+ <div class="cap"><b>5a. NOW and NEXT in the Code Track while the program runs.</b> The running step is big and green; the next step is small and gray. It replaces the usual editing view only during PLAY. This is the "first–then" idea using your sight words. A short success sound and a small celebration can play at the end of a run (sound and motion each have an off switch).</div></div>
+</div>
+
+<!-- 6 -->
+<h2>6 · Sound carries the words: bigger LISTEN button, optional read-aloud</h2>
+<div class="row">
+ <div class="card wide"><div class="scr" style="min-height:120px;display:flex;align-items:center">
+   <div class="pbox" style="flex:1;display:flex;align-items:center;gap:10px;padding:10px">
+     <div style="flex:1;font-size:13px;color:#ddd">Motor <span style="border:2px solid #fff;border-radius:4px;padding:0 4px">A</span> turns ¼ ↻</div>
+     <div class="center" style="border:3px solid #35b1ff;border-radius:10px;padding:6px 10px;background:#123349">
+       <svg width="38" height="38" viewBox="0 0 24 24"><path class="ico" style="stroke-width:2.4" d="M11 5L6 9H2v6h4l5 4V5z"/><path class="ico" style="stroke-width:2.4" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+       <div class="word" style="font-size:12px;margin-top:2px">listen</div></div></div></div>
+   <div class="cap"><b>6a. Description bar.</b> The speaker becomes a framed LISTEN button about twice its current size. At the Icon only level the sentence can shrink or hide, and LISTEN stays.</div></div>
+ <div class="card wide"><div class="scr" style="min-height:120px;background:#151515">
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px">
+     <div>Read each step aloud<div style="font-size:12px;color:#aaa;margin-top:4px">When a step is chosen, the robot voice reads it. For students with headphones.</div></div>
+     <div style="width:46px;height:24px;border-radius:12px;background:#2bff4f;position:relative;flex:none"><div style="position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#111"></div></div></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-top:14px">
+     <div>Fun sounds<div style="font-size:12px;color:#aaa;margin-top:4px">Silly sounds for saving a step and finishing a run.</div></div>
+     <div style="width:46px;height:24px;border-radius:12px;background:#2bff4f;position:relative;flex:none"><div style="position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#111"></div></div></div></div>
+   <div class="cap"><b>6b. Reading tab / Voice tab switches.</b> Read-aloud is on by default at the Icon only level and off for the others. Fun sounds sit beside it, so teachers find sound settings in one place.</div></div>
+</div>
+
+<!-- 9 -->
+<h2>9 · Port label: reads as a place on the hub, and keeps PORT as a sight word</h2>
+<div class="row">
+ <div class="card"><div class="scr center" style="min-height:150px;gap:14px;flex-direction:row">
+   <div class="center" style="width:58px;height:58px;border:3px solid #fff;border-radius:10px;font-size:34px;font-weight:700">A</div>
+   <div class="center" style="width:58px;height:58px;border:3px solid #fff;border-radius:10px;font-size:34px;font-weight:700">B</div></div>
+   <div class="cap"><b>9a. Chip.</b> The letter sits inside a rounded square like the hub's port marking. Icon only level.</div></div>
+ <div class="card"><div class="scr center" style="min-height:150px;gap:14px;flex-direction:row">
+   <div class="center"><div class="word" style="font-size:12px;color:#ccc">port</div><div class="center" style="width:58px;height:58px;border:3px solid #fff;border-radius:10px;font-size:34px;font-weight:700;margin-top:4px">A</div></div>
+   <div class="center"><div class="word" style="font-size:12px;color:#ccc">port</div><div class="center" style="width:58px;height:58px;border:3px solid #fff;border-radius:10px;font-size:34px;font-weight:700;margin-top:4px">C</div></div></div>
+   <div class="cap"><b>9b. PORT + chip.</b> The word sits small above the chip. Beginner and Intermediate levels.</div></div>
+ <div class="card"><div class="scr center" style="min-height:150px;gap:16px;flex-direction:row">
+   <svg width="110" height="110" viewBox="0 0 110 110"><rect x="18" y="8" width="74" height="94" rx="10" stroke="#ccc" stroke-width="3" fill="none"/><g font-family="monospace" font-size="13" font-weight="700" text-anchor="middle"><rect x="4" y="22" width="22" height="20" rx="4" fill="#2bff4f"/><text x="15" y="37" fill="#111">A</text><rect x="4" y="50" width="22" height="20" rx="4" stroke="#888" fill="#1e1e1e" stroke-width="2"/><text x="15" y="65" fill="#aaa">C</text><rect x="4" y="78" width="22" height="20" rx="4" stroke="#888" fill="#1e1e1e" stroke-width="2"/><text x="15" y="93" fill="#aaa">E</text><rect x="84" y="22" width="22" height="20" rx="4" stroke="#888" fill="#1e1e1e" stroke-width="2"/><text x="95" y="37" fill="#aaa">B</text><rect x="84" y="50" width="22" height="20" rx="4" stroke="#888" fill="#1e1e1e" stroke-width="2"/><text x="95" y="65" fill="#aaa">D</text><rect x="84" y="78" width="22" height="20" rx="4" stroke="#888" fill="#1e1e1e" stroke-width="2"/><text x="95" y="93" fill="#aaa">F</text></g></svg>
+   <div class="word" style="font-size:16px">port A</div></div>
+   <div class="cap"><b>9c. Hub map.</b> A tiny hub with the used port lit. It could appear in the dashboards (where there is room), with the chip in the Code Track.</div></div>
+</div>
+
+<!-- 10 -->
+<h2>10 · Auto-wait shown as an indented sub-step in the Run Menu</h2>
+<div class="row">
+ <div class="card"><div class="scr" style="min-height:250px;padding:14px 18px">
+   <div class="btn" style="justify-content:space-between"><svg width="26" height="26" viewBox="0 0 24 24"><circle class="ico" cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="#fff"/></svg><span style="font-size:14px">Position</span></div>
+   <div style="display:flex;align-items:center;gap:6px;margin:6px 0 6px 26px">
+     <svg width="16" height="26" viewBox="0 0 16 26"><path d="M2 0v14h12" stroke="#666" stroke-width="2" fill="none"/></svg>
+     <div style="border:2px dashed #35b1ff;border-radius:6px;padding:3px 10px;display:flex;align-items:center;gap:8px;font-size:13px"><svg width="18" height="18" viewBox="0 0 24 24"><circle class="ico" cx="12" cy="13" r="8"/><path class="ico" d="M12 9v4l2 2M10 2h4"/></svg>WAIT 1</div></div>
+   <div class="btn" style="justify-content:space-between"><svg width="26" height="26" viewBox="0 0 24 24"><path class="ico" d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span style="font-size:14px">Lights</span></div>
+   <div style="display:flex;align-items:center;gap:6px;margin:6px 0 6px 26px">
+     <svg width="16" height="26" viewBox="0 0 16 26"><path d="M2 0v14h12" stroke="#666" stroke-width="2" fill="none"/></svg>
+     <div style="border:2px dashed #35b1ff;border-radius:6px;padding:3px 10px;display:flex;align-items:center;gap:8px;font-size:13px"><svg width="18" height="18" viewBox="0 0 24 24"><circle class="ico" cx="12" cy="13" r="8"/><path class="ico" d="M12 9v4l2 2M10 2h4"/></svg>WAIT 1</div></div>
+   <div class="btn" style="justify-content:space-between"><svg width="26" height="26" viewBox="0 0 24 24"><circle class="ico" cx="12" cy="13" r="8"/><path class="ico" d="M12 9v4l2 2M10 2h4"/></svg><span style="font-size:14px">Wait</span></div>
+   <div style="font-size:11px;color:#aaa;margin:4px 0 0 30px">(no sub-step: the next step is already a wait)</div>
+ </div>
+ <div class="cap"><b>10a. Indented WAIT 1.</b> Smaller, dashed, and joined to its step by a line. Tapping it opens the Wait dashboard to change the seconds for that pause. NEXT and arrows skip over it. Auto-wait off hides them all.</div></div>
+</div>
+
+<!-- 14 -->
+<h2>14 · STOP: real-world red with white text in every theme and contrast level</h2>
+<div class="row">
+ <div class="card wide"><div style="display:flex;gap:10px">
+   <div class="center" style="flex:1;background:#1e1e1e;padding:12px;border-radius:4px"><div class="center" style="background:#c8102e;color:#fff;font:700 18px system-ui;width:110px;height:56px;border-radius:6px">STOP</div><div style="color:#ccc;font:12px system-ui;margin-top:6px">Retro</div></div>
+   <div class="center" style="flex:1;background:#fff;padding:12px;border-radius:4px;border:1px solid #ddd"><div class="center" style="background:#c8102e;color:#fff;font:700 18px system-ui;width:110px;height:56px;border-radius:6px">STOP</div><div style="color:#555;font:12px system-ui;margin-top:6px">Modern</div></div>
+   <div class="center" style="flex:1;background:#fffaf0;padding:12px;border-radius:4px;border:1px solid #ddd"><div class="center" style="background:#c8102e;color:#fff;font:700 18px system-ui;width:110px;height:56px;border-radius:6px">STOP</div><div style="color:#555;font:12px system-ui;margin-top:6px">Pastel</div></div>
+   <div class="center" style="flex:1;background:#000;padding:12px;border-radius:4px"><div class="center" style="background:#c8102e;color:#fff;font:700 18px system-ui;width:110px;height:56px;border-radius:6px;outline:3px solid #fff">STOP</div><div style="color:#ccc;font:12px system-ui;margin-top:6px">High contrast</div></div>
+ </div>
+ <div class="cap"><b>14a. One fixed stop red</b> (sign red, about #C8102E) with white text: 5.9:1. It is set once as an invariant token, not per theme, the same way LEGO colors are. In high contrast it gets a white outline. Applies to the STOP bars, the Stop step icon and the red Stop button. This replaces the Pastel black-on-pink change from earlier today.</div></div>
+</div>
+</body></html>

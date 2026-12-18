@@ -5,7 +5,68 @@
  */
 
 import { getSpeedDescription } from "../features/commandPanel/dashboards/motor/utils/motorSpeedUtils";
+import { speedLevel } from "../features/commandPanel/dashboards/motor/utils/directionUtils";
+import { formatPosition, positionFraction } from "../features/commandPanel/dashboards/motor/utils/positionUtils";
 import { getTranslatedText, getUIText } from "../translations/loader";
+import { isMotorAction, toConfigArray } from "../common/utils/actionSubtypes";
+
+/**
+ * What one motor does in a motor step. Speed steps take direction from the
+ * speed's sign; Clockwise and Counterclockwise take it from the step type.
+ *
+ * @param {Object} config - One motor's configuration
+ * @param {string} subtype - Step subtype
+ * @param {string} [positionAngle="degrees"] - How Position steps show the angle
+ * @returns {{stop: boolean, direction?: string, level?: string, position?: Object}} Motion
+ */
+const describeMotion = (config, subtype, positionAngle = "degrees") => {
+    if (subtype === "motorStop") return { stop: true };
+    if (subtype === "position") return { stop: false, position: describePosition(config.position, positionAngle) };
+    if (subtype === "cw" || subtype === "ccw") {
+        const level = speedLevel(config.speed);
+        if (!level) return { stop: true };
+        return { stop: false, direction: subtype === "cw" ? "clockwise" : "countercw", level };
+    }
+    const speed = config.speed || 0;
+    if (speed === 0) return { stop: true };
+    const { level, direction } = getSpeedDescription(speed);
+    return { stop: false, direction, level };
+};
+
+/**
+ * Template and values for a Position step, following the angle setting in
+ * Settings > Actions: degrees ("the +90° mark"), fraction ("¼ turn
+ * clockwise") or hidden (no number).
+ *
+ * @param {number} position - Saved angle
+ * @param {string} positionAngle - "degrees", "fraction" or "hidden"
+ * @returns {{key: string, values: Object}} Template key and values
+ */
+const describePosition = (position, positionAngle) => {
+    if (positionAngle === "hidden") return { key: "motor_position_hidden", values: {} };
+    if (positionAngle === "fraction") {
+        const { fraction, direction } = positionFraction(position);
+        if (!direction) return { key: "motor_position_zero", values: {} };
+        return {
+            key: "motor_position_fraction",
+            values: { fraction, direction: direction === "cw" ? "clockwise" : "countercw" },
+        };
+    }
+    return { key: "motor_position", values: { mark: formatPosition(position) } };
+};
+
+/** Text for a Position step's motor */
+const positionText = (motion, portText, language, complexityLevel) =>
+    getTranslatedText(motion.position.key, language, complexityLevel, { port: portText, ...motion.position.values });
+
+/** The configurations a motor step describes (Stop steps list only stopped motors) */
+const motorConfigs = (instruction) =>
+    toConfigArray(instruction.configuration).filter(
+        (config) =>
+            config.port &&
+            (instruction.subtype !== "motorStop" || config.stop) &&
+            (instruction.subtype !== "position" || typeof config.position === "number"),
+    );
 
 /**
  * Generates a human-readable description of an instruction
@@ -14,31 +75,40 @@ import { getTranslatedText, getUIText } from "../translations/loader";
  * @param {string} language - Language code (defaults to 'en')
  * @param {string} complexityLevel - Text complexity level (defaults to 'intermediate')
  * @param {number} slotNumber - Current slot number for sequencing context (0-based)
+ * @param {Object} [options] - Display options
+ * @param {string} [options.positionAngle="degrees"] - How Position steps show the angle
  * @returns {string} Human-readable description
  */
-export const generateDescription = (instruction, language = "en", complexityLevel = "intermediate", slotNumber = 0) => {
+export const generateDescription = (instruction, language = "en", complexityLevel = "intermediate", slotNumber = 0, options = {}) => {
+    const positionAngle = options.positionAngle || "degrees";
     if (!instruction || !instruction.type) {
         return "Empty slot";
     }
 
-    // First, check if this is a multi-motor instruction
-    if (instruction.type === "action" && instruction.subtype === "motor" && Array.isArray(instruction.configuration) && instruction.configuration.length > 1) {
-        return generateMultiMotorDescription(instruction, language, complexityLevel, slotNumber);
+    // Motor steps: Speed, Clockwise, Counterclockwise, Stop, Position
+    if (isMotorAction(instruction.type, instruction.subtype)) {
+        const configs = motorConfigs(instruction);
+        if (configs.length > 1) {
+            return generateMultiMotorDescription(configs, instruction.subtype, language, complexityLevel, slotNumber, positionAngle);
+        }
+        if (configs.length === 1) {
+            return generateSingleDescription(configs[0], instruction.subtype, language, complexityLevel, slotNumber, positionAngle);
+        }
+        return "Motor action (not set up)";
     }
 
-    // Normal single instruction description
-    if (instruction.type === "action" && instruction.subtype === "motor") {
-        const config = instruction.configuration || {};
+    if (instruction.type === "action" && instruction.subtype === "lights") {
+        const color = (instruction.configuration || {}).color || "off";
+        let translatedText =
+            color === "off"
+                ? getTranslatedText("light_off", language, complexityLevel)
+                : getTranslatedText("light_action", language, complexityLevel, { color });
 
-        if (Array.isArray(config) && config.length === 1) {
-            // Single motor in array
-            return generateSingleDescription(config[0], language, complexityLevel, slotNumber);
-        } else if (config.port) {
-            // Single motor configuration
-            return generateSingleDescription(config, language, complexityLevel, slotNumber);
+        if ((complexityLevel === "text_only" || complexityLevel === "advanced") && slotNumber === 0) {
+            translatedText = translatedText.replace(/^Next,|^Then,/i, "First,");
         }
 
-        return "Motor action (not set up)";
+        return translatedText;
     }
 
     if (instruction.type === "input" && instruction.subtype === "time") {
@@ -79,8 +149,11 @@ export const generateDescription = (instruction, language = "en", complexityLeve
         const portText = getUIText(`color${config.port || "A"}`, language);
         const color = config.color || "red";
 
-        // Get translated text from the appropriate template
-        let translatedText = getTranslatedText("color_action", language, complexityLevel, { port: portText, color });
+        // "Unknown" means the sensor sees no color, so it gets its own sentence
+        let translatedText =
+            color === "unknown"
+                ? getTranslatedText("color_none", language, complexityLevel, { port: portText })
+                : getTranslatedText("color_action", language, complexityLevel, { port: portText, color });
 
         // For text_only and advanced levels, adjust for first slot if needed
         if ((complexityLevel === "text_only" || complexityLevel === "advanced") && slotNumber === 0) {
@@ -104,14 +177,14 @@ export const generateDescription = (instruction, language = "en", complexityLeve
  * @param {number} slotNumber - Current slot number (0-based)
  * @returns {string} Human-readable description
  */
-function generateSingleDescription(config, language, complexityLevel, slotNumber) {
+function generateSingleDescription(config, subtype, language, complexityLevel, slotNumber, positionAngle) {
     if (!config || !config.port) return "Motor action (not set up)";
 
     const port = config.port;
     const portText = getUIText(`motor${port}`, language);
-    const speed = config.speed || 0;
+    const motion = describeMotion(config, subtype, positionAngle);
 
-    if (speed === 0) {
+    if (motion.stop) {
         // Get stop text from the appropriate template
         let translatedText = getTranslatedText("motor_stop", language, complexityLevel, { port: portText });
 
@@ -124,14 +197,14 @@ function generateSingleDescription(config, language, complexityLevel, slotNumber
         return translatedText;
     }
 
-    const { level, direction } = getSpeedDescription(speed);
-
     // Get motor action text from the appropriate template
-    let translatedText = getTranslatedText("motor_action", language, complexityLevel, {
-        port: portText,
-        direction,
-        speed: level,
-    });
+    let translatedText = motion.position
+        ? positionText(motion, portText, language, complexityLevel)
+        : getTranslatedText("motor_action", language, complexityLevel, {
+              port: portText,
+              direction: motion.direction,
+              speed: motion.level,
+          });
 
     // For text_only and advanced levels, adjust for first slot if needed
     if ((complexityLevel === "text_only" || complexityLevel === "advanced") && slotNumber === 0) {
@@ -151,30 +224,31 @@ function generateSingleDescription(config, language, complexityLevel, slotNumber
  * @param {number} slotNumber - Current slot number (0-based)
  * @returns {string} Combined human-readable description
  */
-function generateMultiMotorDescription(instruction, language, complexityLevel, slotNumber) {
-    if (!Array.isArray(instruction.configuration) || instruction.configuration.length === 0) {
+function generateMultiMotorDescription(configs, subtype, language, complexityLevel, slotNumber, positionAngle) {
+    if (!Array.isArray(configs) || configs.length === 0) {
         return "Motor action (not set up)";
     }
 
     // Generate descriptions for each motor
-    const descriptions = instruction.configuration.map((config, index) => {
+    const descriptions = configs.map((config, index) => {
         const port = config.port;
         const portText = getUIText(`motor${port}`, language);
-        const speed = config.speed || 0;
+        const motion = describeMotion(config, subtype, positionAngle);
 
         // Base description without any connector words
         let description;
 
-        if (speed === 0) {
+        if (motion.stop) {
             // Get base stop text without connector words
             description = getTranslatedText("motor_stop", language, complexityLevel, { port: portText });
+        } else if (motion.position) {
+            description = positionText(motion, portText, language, complexityLevel);
         } else {
             // Get base action text without connector words
-            const { level, direction } = getSpeedDescription(speed);
             description = getTranslatedText("motor_action", language, complexityLevel, {
                 port: portText,
-                direction,
-                speed: level,
+                direction: motion.direction,
+                speed: motion.level,
             });
         }
 

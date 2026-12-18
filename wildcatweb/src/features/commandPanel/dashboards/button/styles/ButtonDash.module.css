@@ -65,7 +65,7 @@
 
 .dismissButton:hover {
     background-color: var(--color-error-main);
-    color: var(--color-background);
+    color: var(--color-on-error, var(--color-background));
 }
 
 /* Container for button controls - split into two sections */
@@ -86,17 +86,20 @@
     /* border-right: 1px solid var(--color-gray-medium); */
 }
 
+/* The two choices on top, the live-state box under them, so both choices
+   always have the full width */
 .visualsContainer {
     width: 100%;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
+    gap: var(--spacing-2);
     margin-top: var(--spacing-2);
 }
 
 /* Live state section - theme adaptive */
 .liveStateSection {
-    flex: 1;
+    flex: none;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -538,5 +541,137 @@
     }
     100% {
         opacity: 1;
+    }
+}
+
+/* The slider is a keyboard switch (Space or Enter) */
+.sliderTrack:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}
+
+/* 3b: the two pictures are the control. Framed like the app's other buttons,
+   with a raised bottom edge; the chosen one uses the selected colors and a
+   check. */
+.choiceGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+}
+
+/* Side by side when both fit; the second stacks under the first when not.
+   A choice is never narrower than its picture and word. */
+.choice {
+    position: relative;
+    flex: 1 1 0;
+    min-width: max-content;
+    max-width: calc(var(--spacing-6) * 6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2) var(--spacing-3);
+    background-color: var(--button-default-bg);
+    color: var(--button-default-text);
+    border: var(--border-width-standard) solid var(--button-default-border);
+    border-radius: var(--radius-md);
+    box-shadow: 0 var(--spacing-1) 0 var(--button-default-border);
+    font-family: var(--font-family-active);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+}
+
+.choice:hover:not(.choiceChosen) {
+    transform: var(--button-scale-hover);
+}
+
+.choice:active {
+    transform: translateY(var(--spacing-1));
+    box-shadow: none;
+}
+
+.choice:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 3px;
+}
+
+.choiceChosen {
+    background-color: var(--button-selected-bg);
+    color: var(--button-selected-text);
+    border-color: var(--button-selected-border);
+    box-shadow: 0 var(--spacing-1) 0 var(--button-selected-border);
+}
+
+.choiceCheck {
+    position: absolute;
+    top: calc(var(--spacing-1) * -2);
+    right: calc(var(--spacing-1) * -2);
+    width: var(--font-size-lg);
+    height: var(--font-size-lg);
+    color: var(--button-selected-border);
+    background-color: var(--color-background);
+    border-radius: 50%;
+}
+
+.choice .sensorContainer,
+.choice .sensorContainer > span {
+    display: block;
+}
+
+/* Choice pictures: 80 px wide instead of 100 */
+.choice .sensorContainer {
+    width: 80px;
+}
+
+.choiceWord {
+    font-size: var(--font-size-sm);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+}
+
+/* Micro-animations (Group H): play once per tap, under 600 ms, never loop.
+   Only when the device allows motion and the app's Reduce motion and
+   Little animations settings allow it. */
+@keyframes plungerDip {
+    0% { transform: translate(-50%, 0); }
+    60% { transform: translate(-50%, 13px); }
+    100% { transform: translate(-50%, 10px); }
+}
+
+@keyframes plungerPop {
+    0% { transform: translate(-50%, 10px); }
+    55% { transform: translate(-50%, -5px); }
+    80% { transform: translate(-50%, 2px); }
+    100% { transform: translate(-50%, 0); }
+}
+
+@keyframes arrowNudgeDown {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 5px); }
+}
+
+@keyframes arrowNudgeUp {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, -5px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playDip {
+        animation: plungerDip 350ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playPop {
+        animation: plungerPop 450ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playNudgeDown {
+        animation: arrowNudgeDown 350ms ease-in-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playNudgeUp {
+        animation: arrowNudgeUp 350ms ease-in-out 1;
     }
 }

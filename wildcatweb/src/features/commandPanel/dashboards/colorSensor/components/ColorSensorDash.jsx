@@ -8,6 +8,11 @@ import React, { useState, useEffect, useRef } from "react";
 import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import { XCircle, Cable } from "lucide-react";
 import styles from "../styles/ColorSensorDash.module.css";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { getDisplayColor, isMergedAway } from "../utils/colorGroups";
+import { displayGroup } from "../../../../settings/utils/displayOptions";
+import PortLabel from "../../../../settings/components/PortLabel";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 
 // Color options with their display names, values, and hex colors
 export const COLOR_OPTIONS = [
@@ -68,6 +73,21 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
     const [selectedColor, setSelectedColor] = useState(configuration?.color || "black");
     const [isConnected, setIsConnected] = useState(false);
 
+    // Simplify colors (#33): hide folded colors; a saved folded color shows as its group
+    const { simplifyColors, displayOptions } = useCustomization();
+    // Settings > Sense > Color: color names and the heading are off by
+    // default; the swatches and the sensor picture show the colors
+    const showNames = displayGroup(displayOptions, "color").names;
+    const visibleOptions = COLOR_OPTIONS.filter((option) => !isMergedAway(option.value, simplifyColors));
+    const shownColor = getDisplayColor(selectedColor, simplifyColors);
+
+    // Micro-animation: a rainbow sweep on the sensor eye that settles on the
+    // chosen color; choosing "?" makes its mark dim and blink once instead
+    const [animKey, playAnim] = usePlayOnce();
+    const shownOption = COLOR_OPTIONS.find((option) => option.value === shownColor);
+    const sweepPlaying = animKey > 0 && shownOption && !shownOption.isUnknown;
+    const blinkPlaying = animKey > 0 && shownOption?.isUnknown;
+
     // Update connection state when port state changes
     useEffect(() => {
         const portState = portStates?.[port];
@@ -96,6 +116,7 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
     // Handle color selection
     const handleColorSelect = (colorValue) => {
         setSelectedColor(colorValue);
+        playAnim();
         if (onUpdate) {
             onUpdate(port, { color: colorValue });
         }
@@ -103,10 +124,15 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
 
     return (
         <div className={styles.colorSensorControl}>
-            <div className={styles.portLabel}>Color Sensor {port}</div>
+            <div className={styles.portLabel}>
+                <PortLabel
+                    kind="Color Sensor"
+                    port={port}
+                />
+            </div>
             {/* Live sensor reading */}
             {isConnected && (
-                <div className={styles.liveReading}>
+                <div className={`${styles.liveReading} ${showNames ? "" : styles.liveReadingCompact}`}>
                     <div className={styles.sensorVisual}>
                         {/* Realistic sensor visualization with nested structure */}
                         <div className={styles.sensorBody}>
@@ -122,32 +148,50 @@ const ColorSensorControl = ({ port, onUpdate, configuration }) => {
                                             style={{ backgroundColor: getCurrentColorHex() }}
                                         ></div>
                                     )}
+                                    {sweepPlaying && (
+                                        <div
+                                            key={`sweep-${animKey}`}
+                                            className={styles.lensSweep}
+                                            style={{ "--sweep-color": shownOption.hex }}
+                                            aria-hidden="true"
+                                        ></div>
+                                    )}
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div className={styles.readingLabel}>
-                        <span>Current Color: </span>
-                        <span className={styles.colorValue}>{currentColorReading}</span>
-                    </div>
+                    {showNames && (
+                        <div className={styles.readingLabel}>
+                            <span>Current Color: </span>
+                            <span className={styles.colorValue}>{currentColorReading}</span>
+                        </div>
+                    )}
                 </div>
             )}
 
             {/* Color palette */}
             <div className={styles.colorPalette}>
-                <div className={styles.paletteLabel}>WAIT FOR COLOR</div>
+                {showNames && <div className={styles.paletteLabel}>WAIT FOR COLOR</div>}
                 <div className={styles.colorCircles}>
-                    {COLOR_OPTIONS.map((option) => (
+                    {visibleOptions.map((option) => (
                         <button
                             key={option.value}
-                            className={`${styles.colorCircle} ${selectedColor === option.value ? styles.selected : ""}`}
+                            className={`${styles.colorCircle} ${shownColor === option.value ? styles.selected : ""}`}
                             style={{ backgroundColor: option.hex }}
                             onClick={() => handleColorSelect(option.value)}
                             disabled={!isConnected}
                             aria-label={`Select ${option.label} color`}
+                            aria-pressed={shownColor === option.value}
                         >
-                            {option.isUnknown && <UnknownIcon />}
-                            {selectedColor === option.value && <div className={styles.selectedIndicator}></div>}
+                            {option.isUnknown && (
+                                <span
+                                    key={`unknown-${blinkPlaying ? animKey : 0}`}
+                                    className={`${styles.unknownMark} ${blinkPlaying ? styles.playBlink : ""}`}
+                                >
+                                    <UnknownIcon />
+                                </span>
+                            )}
+                            {shownColor === option.value && <div className={styles.selectedIndicator}></div>}
                         </button>
                     ))}
                 </div>

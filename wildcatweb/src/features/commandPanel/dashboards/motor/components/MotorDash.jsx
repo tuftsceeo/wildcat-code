@@ -11,6 +11,8 @@ import styles from "../styles/MotorDash.module.css";
 import { validateSpeed, sliderPositionToSpeed, speedToSliderPosition } from "../utils/motorSpeedUtils";
 import { BluetoothSearching, RefreshCwOff, Rabbit, Turtle, CircleStop, Snail, Cable } from "lucide-react";
 import DashMotorAnimation from "./DashMotorAnimation";
+import PortLabel from "../../../../settings/components/PortLabel";
+import usePlayOnce from "../../../../../common/hooks/usePlayOnce";
 
 const FilledCircleStop = (props) => {
     return React.cloneElement(<CircleStop />, { fill: "#EB3327", ...props });
@@ -35,6 +37,7 @@ const SingleMotorDash = memo(({ port, onUpdate, configuration, isDisconnected, o
     // Use speed as the main state with undefined for uninitialized state
     // Extract speed from configuration or use undefined as default for uninitialized
     const [speed, setSpeed] = useState(configuration?.speed !== undefined ? validateSpeed(configuration.speed) : undefined);
+    const [animKey, playAnim] = usePlayOnce();
 
     // Track position (0-6) for the UI, using center (3) as visual default for uninitialized
     const [sliderPosition, setSliderPosition] = useState(configuration?.speed !== undefined ? speedToSliderPosition(speed || 0) : 3);
@@ -114,6 +117,8 @@ const SingleMotorDash = memo(({ port, onUpdate, configuration, isDisconnected, o
 
             // Update position state
             setSliderPosition(validPosition);
+            // Micro-animation: the face spins at the new speed, then coasts
+            playAnim();
 
             // Convert to speed value
             const newSpeed = sliderPositionToSpeed(validPosition);
@@ -130,7 +135,7 @@ const SingleMotorDash = memo(({ port, onUpdate, configuration, isDisconnected, o
                 });
             }
         },
-        [port, onUpdate],
+        [port, onUpdate, playAnim],
     );
 
     // Handle clicking on a bar
@@ -178,7 +183,11 @@ const SingleMotorDash = memo(({ port, onUpdate, configuration, isDisconnected, o
             data-initialized={isInitialized}
         >
             <div className={styles.motorHeader}>
-                <span className={styles.portLabel}>MOTOR {port}</span>
+                <PortLabel
+                    kind="Motor"
+                    port={port}
+                    className={styles.portLabel}
+                />
                 {isDisconnected && (
                     <>
                         <span className={styles.disconnectedLabel}>Disconnected</span>
@@ -199,6 +208,7 @@ const SingleMotorDash = memo(({ port, onUpdate, configuration, isDisconnected, o
                     <DashMotorAnimation
                         speed={speed || 0}
                         active={!isDisconnected}
+                        playKey={animKey}
                         port={port}
                     />
                 </div>

@@ -5,7 +5,7 @@
  * Updated to dispatch events for Task Registry Mission System.
  */
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import styles from "../styles/CodingTrack.module.css";
 import NavigationControls from "./NavigationControls";
 import InstructionVisualizer from "./InstructionVisualizer";
@@ -17,8 +17,10 @@ import {
     ClearSlotResponse,
 } from "../../bluetooth/ble_resources/messages";
 import { generateSlotCode } from "../../../code-generation/codeGenerator";
+import { useCustomization } from "../../../context/CustomizationContext";
 import { Buffer } from "buffer";
 import { CircleStop } from "lucide-react";
+import usePlayOnce from "../../../common/hooks/usePlayOnce";
 
 /**
  * Main component for displaying the coding track with instructions
@@ -70,10 +72,25 @@ const CodeTrack = ({
     // Get the current instruction from slotData
     const currentInstruction = slotData?.[currSlotNumber];
 
+    // Micro-animation: when a step is saved (its instruction changes while the
+    // track stays on it), the block snaps into place. Moving to another step
+    // does not play it.
+    const [snapKey, playSnap] = usePlayOnce();
+    const savedSnapshot = useRef({ slot: currSlotNumber, json: JSON.stringify(currentInstruction ?? null) });
+    useEffect(() => {
+        const json = JSON.stringify(currentInstruction ?? null);
+        const before = savedSnapshot.current;
+        savedSnapshot.current = { slot: currSlotNumber, json };
+        if (before.slot === currSlotNumber && before.json !== json && currentInstruction?.type) {
+            playSnap();
+        }
+    }, [currSlotNumber, currentInstruction, playSnap]);
+
     // Check if current slot is the stop step
     const isStopStep = slotData[currSlotNumber]?.type === "special";
 
     const { ble, isConnected, portStates } = useBLE();
+    const { simplifyColors, autoWait, autoWaitDefault } = useCustomization();
 
     /**
      * Navigate to a target slot, routing through onNavigateToStep when provided
@@ -193,7 +210,11 @@ const CodeTrack = ({
             }
 
             // Generate code specifically for this single instruction
-            const code = generateSlotCode(currentInstruction, portStates);
+            const code = generateSlotCode(currentInstruction, portStates, {
+                simplifyColors,
+                autoWait,
+                autoWaitDefault,
+            });
             console.log("Generated Python Code for current slot:", code);
 
             // Clear the program slot on the robot
@@ -238,6 +259,8 @@ const CodeTrack = ({
             <div className={styles.slotDisplay}>
                 {/* Main visualization area */}
                 <div
+                    key={`snap-${snapKey}`}
+                    className={snapKey > 0 ? styles.playSnap : ""}
                     style={{
                         display: "flex",
                         justifyContent: "center",

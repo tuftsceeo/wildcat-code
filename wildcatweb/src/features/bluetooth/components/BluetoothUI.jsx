@@ -15,7 +15,7 @@ import { useBLE } from "../../bluetooth/context/BLEContext";
 import BluetoothConnectionOverlay from "./BluetoothConnectionOverlay";
 import { setSimulationInUrl } from "../ble_resources/simulated_ble";
 import MissionSelector from "../../missions/components/MissionSelector";
-import { Rocket } from "lucide-react";
+import { Rocket, Undo2, Redo2 } from "lucide-react";
 
 /**
  * Interface for Bluetooth connection and settings access
@@ -24,16 +24,41 @@ import { Rocket } from "lucide-react";
  * @param {Object} props - Component props
  * @param {number} props.currSlotNumber - Current slot number
  * @param {Function} props.openSettings - Callback to open settings panel
+ * @param {string} props.undoMode - Undo setting: "off", "undo" or "redo"
+ * @param {boolean} props.canUndo - Whether there is a change to undo
+ * @param {boolean} props.canRedo - Whether there is a change to redo
+ * @param {Function} props.onUndo - Undo the last change
+ * @param {Function} props.onRedo - Redo the last undone change
+ * @param {boolean} [props.hideMenu=false] - Don't render the button row (the
+ *   host draws its own Bluetooth button); the overlay still auto-opens
+ * @param {Object} [props.controlRef] - Ref set to { openOverlay, toggle } so the
+ *   host's own button can drive the connection flow
  * @returns {JSX.Element} Bluetooth UI component
  */
-export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
+export const BluetoothUI = ({
+    currSlotNumber,
+    openSettings,
+    undoMode = "off",
+    canUndo = false,
+    canRedo = false,
+    onUndo,
+    onRedo,
+    hideMenu = false,
+    controlRef,
+}) => {
     const [showHelpDialog, setShowHelpDialog] = useState(false);
     // State to control the visibility of the connection overlay
     const [showConnectionModal, setShowConnectionModal] = useState(false);
     // State to control the visibility of the mission selector
     const [showMissionSelector, setShowMissionSelector] = useState(false);
-    const { ble, isConnected, setIsConnected, isSimulated, setSimulatedHub } =
-        useBLE();
+    const {
+        ble,
+        isConnected,
+        setIsConnected,
+        isReconnecting,
+        isSimulated,
+        setSimulatedHub,
+    } = useBLE();
 
     // With ?simulate in the URL, connect the simulated hub
     // on load, so the Connect screen doesn't appear. Runs once per page load.
@@ -48,15 +73,16 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
         });
     }, [isSimulated, isConnected, ble, setIsConnected]);
 
-    // Show connection overlay after a delay when disconnected
+    // Show connection overlay after a delay when disconnected. While the driver
+    // is trying the hub that was already picked, don't ask for it again.
     useEffect(() => {
         let timer;
-        if (!isConnected) {
+        if (!isConnected && !isReconnecting) {
             // Show overlay after 2 seconds if still disconnected
             timer = setTimeout(() => {
                 setShowConnectionModal(true);
             }, 2000);
-        } else {
+        } else if (isConnected) {
             // Hide overlay when connected
             setShowConnectionModal(false);
         }
@@ -65,7 +91,7 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
             // Clean up timer on unmount
             clearTimeout(timer);
         };
-    }, [isConnected]);
+    }, [isConnected, isReconnecting]);
 
     /**
      * Handle Bluetooth connection toggle
@@ -93,6 +119,13 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
             }
         }
     };
+
+    if (controlRef) {
+        controlRef.current = {
+            openOverlay: () => setShowConnectionModal(true),
+            toggle: handleBluetoothToggle,
+        };
+    }
 
     /**
      * Connect to the simulated hub so the app can be tried without a robot
@@ -149,7 +182,31 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
 
     return (
         <>
+            {!hideMenu && (
             <div className={styles.menu}>
+                {/* Undo and Redo (#39), shown when turned on in Settings */}
+                {undoMode !== "off" && (
+                    <button
+                        className={styles.historyButton}
+                        onClick={onUndo}
+                        disabled={!canUndo}
+                        aria-label="Undo"
+                        title="Undo"
+                    >
+                        <Undo2 className={styles.historyIcon} aria-hidden="true" />
+                    </button>
+                )}
+                {undoMode === "redo" && (
+                    <button
+                        className={styles.historyButton}
+                        onClick={onRedo}
+                        disabled={!canRedo}
+                        aria-label="Redo"
+                        title="Redo"
+                    >
+                        <Redo2 className={styles.historyIcon} aria-hidden="true" />
+                    </button>
+                )}
                 {isSimulated && (
                     <span
                         className={styles.simulatedBadge}
@@ -201,14 +258,16 @@ export const BluetoothUI = ({ currSlotNumber, openSettings }) => {
                 <button
                     className={styles.helpButton}
                     onClick={handleHelpClick}
-                    aria-label="Help"
+                    aria-label="About and help"
+                    title="About and help"
                 >
                     <img
                         src={questionMark}
-                        alt="Help Icon"
+                        alt=""
                     />
                 </button>
             </div>
+            )}
 
             {showHelpDialog && (
                 <HelpDialog

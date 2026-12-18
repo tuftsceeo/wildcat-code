@@ -9,6 +9,10 @@ import { useBLE } from "../../../../bluetooth/context/BLEContext";
 import BaseInstructionBlock from "../../../../codeTrack/components/BaseInstructionBlock";
 import styles from "../styles/ColorSensorInstructionBlock.module.css";
 import { COLOR_OPTIONS } from "./ColorSensorDash";
+import { useCustomization } from "../../../../../context/CustomizationContext";
+import { getDisplayColor } from "../utils/colorGroups";
+import { displayGroup, showCaptions } from "../../../../settings/utils/displayOptions";
+import PortLabel from "../../../../settings/components/PortLabel";
 
 // Color mapping for visualization - matching the dashboard colors
 const COLOR_MAP = {
@@ -64,7 +68,11 @@ const UnknownIcon = () => (
  */
 const ColorSensorInstructionBlock = ({ configuration }) => {
     const { portStates, DEVICE_TYPES } = useBLE();
-    const { port, color } = configuration || {};
+    const { port, color: savedColor } = configuration || {};
+
+    // Simplify colors (#33): a folded color shows as its group's color
+    const { simplifyColors, displayOptions } = useCustomization();
+    const color = getDisplayColor(savedColor, simplifyColors);
 
     // Check if sensor is connected
     const isConnected = port && portStates?.[port]?.deviceType === DEVICE_TYPES.COLOR_SENSOR;
@@ -76,8 +84,17 @@ const ColorSensorInstructionBlock = ({ configuration }) => {
     const colorLabel =
         COLOR_OPTIONS.find((option) => option.value === color)?.label || color;
 
+    // "WAIT FOR" shows with captions (Settings > More > Labels); the color
+    // name with Color names (Settings > Sense > Color)
+    const captions = showCaptions(displayOptions);
+    const names = displayGroup(displayOptions, "color").names;
+    const fullText = isUnknown ? "WAIT TO SEE NOTHING" : `WAIT FOR ${colorLabel?.toUpperCase() || "COLOR"}`;
+    const waitText = isUnknown
+        ? [captions && "WAIT TO SEE", names && "NOTHING"].filter(Boolean).join(" ")
+        : [captions && "WAIT FOR", names && (colorLabel?.toUpperCase() || "COLOR")].filter(Boolean).join(" ");
+
     return (
-        <BaseInstructionBlock>
+        <BaseInstructionBlock label={`Color sensor ${port}: ${fullText.toLowerCase()}`}>
             <div className={styles.colorSensorVisualization}>
                 <div className={styles.sensorContainer}>
                     {/* Realistic sensor visualization with nested structure */}
@@ -97,9 +114,12 @@ const ColorSensorInstructionBlock = ({ configuration }) => {
                             </div>
                         </div>
                     </div>
-                    <div className={styles.sensorLabel}>{`COLOR SENSOR ${port}`}</div>
+                    <div className={styles.sensorLabel}><PortLabel
+                            kind="Color Sensor"
+                            port={port}
+                        /></div>
                 </div>
-                <div className={styles.waitLabel}>WAIT FOR {colorLabel?.toUpperCase() || "COLOR"}</div>
+                {waitText && <div className={styles.waitLabel}>{waitText}</div>}
             </div>
         </BaseInstructionBlock>
     );

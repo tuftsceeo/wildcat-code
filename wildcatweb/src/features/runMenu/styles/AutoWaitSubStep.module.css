@@ -1,0 +1,216 @@
+/* Auto-wait sub-step: smaller than a step, dashed, indented and joined to the
+   step above by a line */
+.subStep {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-1);
+    padding-left: var(--spacing-8);
+    margin: calc(var(--spacing-1) * -1) 0 var(--spacing-1);
+}
+
+.connector {
+    flex: none;
+    width: var(--spacing-3);
+    height: calc(var(--font-size-base) * 1.1);
+    border-left: var(--border-width-thin) solid var(--color-gray-medium);
+    border-bottom: var(--border-width-thin) solid var(--color-gray-medium);
+}
+
+.box {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-1);
+    border: var(--border-width-thin) dashed var(--panel-border);
+    border-radius: var(--radius-sm);
+    margin-top: var(--spacing-1);
+}
+
+.boxOpen {
+    border-style: solid;
+    border-color: var(--button-selected-border);
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    background: none;
+    border: none;
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    cursor: pointer;
+}
+
+.toggle:disabled {
+    cursor: default;
+}
+
+/* ✕ in the corner of the opened box: delete this pause */
+.deleteButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--color-gray-extreme);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    cursor: pointer;
+}
+
+.deleteButton:hover {
+    color: var(--panel-text);
+}
+
+/* A deleted pause: faint "+ WAIT" to add it back */
+.addButton {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    margin-top: var(--spacing-1);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    background: none;
+    border: var(--border-width-thin) dashed transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-gray-extreme);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+}
+
+/* Faint by color and no border (not opacity: that drops below 4.5:1) */
+.addButton:hover,
+.addButton:focus-visible {
+    color: var(--panel-text);
+    border-color: var(--panel-border);
+}
+
+.connectorFaint {
+    border-color: var(--color-gray-faint);
+}
+
+.toggle:focus-visible,
+.addButton:focus-visible,
+.deleteButton:focus-visible,
+.adjustButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}
+
+.icon {
+    width: var(--font-size-base);
+    height: var(--font-size-base);
+    flex: none;
+}
+
+.word {
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.number {
+    font-weight: var(--font-weight-bold);
+    color: var(--color-timer-main);
+}
+
+.adjust {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    padding: 0 var(--spacing-2) var(--spacing-2);
+}
+
+.adjustButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--font-size-base) * 2);
+    height: calc(var(--font-size-base) * 2);
+    border-radius: 50%;
+    border: var(--border-width-standard) solid var(--panel-border);
+    background: none;
+    color: var(--panel-text);
+    cursor: pointer;
+}
+
+.adjustButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.value {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--spacing-1) / 2);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-timer-main);
+}
+
+.dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: calc(var(--spacing-2) * 9);
+    gap: calc(var(--spacing-1) / 2);
+}
+
+.dot {
+    width: var(--spacing-2);
+    height: var(--spacing-2);
+    border-radius: 50%;
+    background-color: var(--color-timer-main);
+}
+
+:global(body.high-contrast) .dot,
+:global(body.high-contrast) .number,
+:global(body.high-contrast) .value {
+    color: var(--color-text);
+}
+
+:global(body.high-contrast) .dot {
+    background-color: var(--color-text);
+}
+
+/* Micro-animations (Group H): dots fill in, pop in, or shrink away. Once per
+   change, under 600 ms, never loop; off with Reduce motion or Little animations. */
+@keyframes dotFill {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+@keyframes dotPop {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+}
+
+@keyframes dotShrink {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playFill {
+        animation: dotFill 160ms ease-out 1 both;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playPop {
+        animation: dotPop 300ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playShrink {
+        animation: dotShrink 300ms ease-in 1 forwards;
+    }
+}

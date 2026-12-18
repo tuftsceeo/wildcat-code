@@ -134,14 +134,13 @@
     align-items: flex-end;
     justify-content: center;
     padding-bottom: var(--spacing-4);
-}
-
-.settingsContentWrapper.scrollable .gradientOverlay {
-    opacity: 1;
-}
-
-.settingsContentWrapper.atBottom .gradientOverlay {
+    /* Hidden unless there is more content below the visible area */
     opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.settingsContentWrapper.moreBelow .gradientOverlay {
+    opacity: 1;
 }
 
 /* Animations */

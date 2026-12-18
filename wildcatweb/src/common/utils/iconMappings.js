@@ -19,7 +19,10 @@ import {
     Clock, // For seconds
     EllipsisVertical, // For separating phrases in icon-only mode
     MousePointer, // For select action
+    Lightbulb, // For the hub light
+    LightbulbOff, // For the hub light turned off
 } from "lucide-react";
+import { ClockHandIcon } from "../../features/commandPanel/dashboards/motor/components/ClockHandIcon";
 
 // Color mapping for color sensor icons
 const COLOR_MAPPING = {
@@ -36,6 +39,28 @@ const COLOR_MAPPING = {
     red: "#EB3327",
     white: "#FFFFFF",
     unknown: "#FFFFFF",
+};
+
+// Spanish color words in descriptions (from es.json, plus feminine forms),
+// mapped to their COLOR_MAPPING key. "azul claro" is handled in
+// segmentDescriptionText.
+const SPANISH_COLOR_WORDS = {
+    negro: "black",
+    negra: "black",
+    rosa: "pink",
+    morado: "purple",
+    morada: "purple",
+    violeta: "purple",
+    azul: "blue",
+    turquesa: "teal",
+    verde: "green",
+    amarillo: "yellow",
+    amarilla: "yellow",
+    naranja: "orange",
+    rojo: "red",
+    roja: "red",
+    blanco: "white",
+    blanca: "white",
 };
 
 /**
@@ -173,6 +198,19 @@ export function getIconForConcept(concept, props = {}) {
         case "waits":
             return <Timer {...props} />;
 
+        // Motor position
+        case "position":
+            return <ClockHandIcon {...props} />;
+
+        // Hub light icons
+        case "light":
+        case "luz":
+            return <Lightbulb {...props} />;
+        case "off":
+        case "apagada":
+        case "apaga":
+            return <LightbulbOff {...props} />;
+
         // Selection icons
         case "select":
         case "seleccionar":
@@ -247,12 +285,23 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         let numberValue = null;
 
         // Check for multi-word color concepts first
+        const nextClean = (words[index + 1] || "").replace(/[.,;:!?]$/, "").toLowerCase();
         if (prevWord === "light" && lowerWord === "blue") {
             // Handle "light blue" as a single color concept
             iconType = "lightblue";
+        } else if (lowerWord === "azul" && nextClean === "claro") {
+            // Spanish "azul claro" (light blue): the dot goes on "azul"
+            iconType = "lightblue";
+        } else if (prevWord === "azul" && lowerWord === "claro") {
+            iconType = null;
         } else if (Object.keys(COLOR_MAPPING).includes(lowerWord)) {
             // Single word color
             iconType = lowerWord;
+        } else if (SPANISH_COLOR_WORDS[lowerWord]) {
+            iconType = SPANISH_COLOR_WORDS[lowerWord];
+        } else if (lowerWord === "nothing" || lowerWord === "nada") {
+            // Color sensor sees no color: same "?" dot as the Unknown choice
+            iconType = "unknown";
         }
         // Direction words
         else if (lowerWord === "clockwise" || lowerWord === "clockwise" || lowerWord === "horario") iconType = "clockwise";
@@ -266,8 +315,14 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         else if (lowerWord === "pressed") iconType = "pressed";
         else if (lowerWord === "released") iconType = "released";
         // Timer-related words
-        else if (lowerWord === "wait" || lowerWord === "waits") iconType = "wait";
+        else if (lowerWord === "wait" || lowerWord === "waits" || lowerWord === "esperar" || lowerWord === "espera") iconType = "wait";
         else if (lowerWord === "seconds") iconType = "seconds";
+        // Hub light words. "light blue" is a color (handled above), and before
+        // "off" the off icon alone says it
+        else if ((lowerWord === "light" || lowerWord === "luz") && !/^(blue|off|apagada)/i.test(words[index + 1] || "")) iconType = "light";
+        else if (lowerWord === "off" || lowerWord === "apagada" || lowerWord === "apaga") iconType = "off";
+        // Motor position words
+        else if (["position", "posición", "mark", "marca"].includes(lowerWord)) iconType = "position";
         // Selection words
         else if (lowerWord === "select" || lowerWord === "seleccionar") iconType = "select";
         // Choice words
@@ -275,7 +330,8 @@ export function segmentDescriptionText(text, includeBreaks = false) {
         // Port letters
         else if (/^[A-F]$/.test(cleanWord)) iconType = cleanWord;
         // Check if this is a number (for seconds in wait instructions)
-        else if (/^\d+$/.test(cleanWord)) {
+        // or a fraction of a turn (Position steps), e.g. "¼"
+        else if (/^[+\u2212-]?\d+°?$/.test(cleanWord) || /^[⅛¼⅜½⅝¾⅞]$/.test(cleanWord)) {
             iconType = "number";
             numberValue = cleanWord;
         }

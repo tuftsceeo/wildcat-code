@@ -71,6 +71,11 @@
     text-transform: uppercase;
     transition: all var(--transition-normal);
     transform: var(--button-scale-default);
+    /* Icon (#34) sits beside the label */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
     transform-origin: center;
 }
 
@@ -164,6 +169,13 @@
     transform: var(--button-scale-default);
     transform-origin: center;
     margin: 0; /* Remove margin from buttons */
+}
+
+/* Name within subtype buttons: may break at a soft hyphen when too long */
+.subtypeLabel {
+    min-width: 0;
+    hyphens: manual;
+    text-align: start;
 }
 
 /* Icon within subtype buttons */
@@ -320,7 +332,9 @@
 }
 
 .stopIcon {
-    color: var(--color-error-main);
+    color: var(--color-stop-sign);
+    fill: var(--color-stop-sign);
+    stroke: var(--color-on-stop-sign);
     animation: pulse 2s infinite;
     flex: 0.25;
     align-content: flex-end;

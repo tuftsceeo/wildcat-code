@@ -22,7 +22,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7); /* Darkened background for more emphasis */
+    background-color: var(--backdrop-color);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -34,11 +34,11 @@
 
 .overlay {
     background-color: var(--panel-bg);
-    border: var(--border-width-standard) solid var(--panel-border);
-    border-radius: var(--radius-md);
+    border: var(--border-width-standard) solid var(--dialog-border-color);
+    border-radius: var(--dialog-radius);
     width: 90%;
     max-width: 380px; /* Increased from 340px */
-    box-shadow: var(--glow-primary);
+    box-shadow: var(--dialog-shadow);
     animation: slideIn 0.3s ease-in-out;
     color: var(--panel-text);
     font-family: var(--font-family-active);
@@ -95,8 +95,19 @@
     animation: pulse 2s infinite;
 }
 
+/* Small app name above the title */
+.appName {
+    margin: 0 0 var(--spacing-1) 0;
+    font-family: var(--font-family-display);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-gray-bold);
+}
+
 .overlayTitle {
     margin: 0 0 var(--spacing-4) 0;
+    font-family: var(--font-family-display);
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
     text-transform: uppercase;
@@ -165,7 +176,7 @@
     padding: 0;
     background: none;
     border: none;
-    color: #8a8a8a;
+    color: var(--color-gray-bold);
     font-family: inherit;
     font-size: var(--font-size-xs);
     text-transform: none;
@@ -175,7 +186,7 @@
 
 .tryWithoutRobotButton:hover,
 .tryWithoutRobotButton:focus-visible {
-    color: #b0b0b0;
+    color: var(--panel-text);
 }
 
 /* Help instructions styles */
@@ -286,4 +297,63 @@
 
 .inlineConnectButton:active {
     transform: var(--button-scale-active);
+}
+/* Paper theme (handoff 5.9 dialog): picture first, card stroke border,
+   dialog radius, paper type. Scoped so the main app is unchanged. */
+:global(body[data-theme="paper"]) .overlayContainer {
+    background-color: var(--paper-scrim);
+}
+
+:global(body[data-theme="paper"]) .overlay {
+    border: var(--paper-stroke-card) solid var(--panel-border);
+    border-radius: var(--paper-radius-dialog);
+    min-width: 360px;
+    max-width: 480px;
+    box-shadow: none;
+    filter: var(--paper-shadow-dialog);
+    font-family: var(--paper-font-ui);
+}
+
+:global(body[data-theme="paper"]) .overlayContent {
+    padding: 28px;
+}
+
+:global(body[data-theme="paper"]) .bluetoothIcon,
+:global(body[data-theme="paper"]) .stepIconWrapper {
+    color: var(--color-text);
+}
+
+:global(body[data-theme="paper"]) .overlayTitle,
+:global(body[data-theme="paper"]) .helpTitle {
+    font-size: var(--paper-font-ui-title);
+    font-weight: var(--paper-font-weight-bold);
+    letter-spacing: var(--paper-font-ui-title-tracking);
+    color: var(--color-text);
+}
+
+:global(body[data-theme="paper"]) .stepContent {
+    font-size: var(--paper-font-ui-body);
+    color: var(--color-text);
+}
+
+:global(body[data-theme="paper"]) .connectButton,
+:global(body[data-theme="paper"]) .inlineConnectButton,
+:global(body[data-theme="paper"]) .backButton {
+    border-radius: var(--paper-radius-button);
+    font-family: var(--paper-font-ui);
+}
+
+:global(body[data-theme="paper"]) .helpButton,
+:global(body[data-theme="paper"]) .backButton {
+    border: var(--paper-stroke-button) solid var(--panel-border);
+    color: var(--color-text);
+}
+
+/* The question-mark SVG has a fixed blue fill: follow the text colour */
+:global(body[data-theme="paper"]) .helpButton svg {
+    fill: currentColor;
+}
+
+:global(body[data-theme="paper"]) .tryWithoutRobotButton {
+    color: var(--color-gray-bold);
 }

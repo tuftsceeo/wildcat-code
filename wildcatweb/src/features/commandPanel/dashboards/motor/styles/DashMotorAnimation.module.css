@@ -167,3 +167,17 @@
         opacity: 0.8;
     }
 }
+
+/* Micro-animation (Group H): one spin per tap at the chosen speed and
+   direction, easing out to a stop. Never loops; off with Reduce motion or
+   Little animations. */
+@keyframes spinOnce {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(var(--spin-turn)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playSpin {
+        animation: spinOnce var(--spin-ms) cubic-bezier(0.2, 0.6, 0.35, 1) 1;
+    }
+}

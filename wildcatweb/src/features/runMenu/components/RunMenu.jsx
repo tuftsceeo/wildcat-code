@@ -9,7 +9,11 @@
 
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import styles from "../styles/RunMenu.module.css";
-import { generatePythonCode } from "../../../code-generation/codeGenerator.js";
+import {
+    generatePythonCode,
+    needsAutoWait,
+    autoWaitSeconds,
+} from "../../../code-generation/codeGenerator.js";
 import { useBLE } from "../../bluetooth/context/BLEContext";
 import { useCustomization } from "../../../context/CustomizationContext";
 import { useMission } from "../../../context/MissionContext.js";
@@ -24,6 +28,9 @@ import {
     CircleStop,
     CircleAlert,
     RotateCw,
+    RotateCcw,
+    Lightbulb,
+    LightbulbOff,
     ArchiveRestore,
     ArchiveX,
     Timer,
@@ -39,14 +46,22 @@ import {
     GripVertical,
 } from "lucide-react";
 import DraggableStepButton from "./DraggableStepButton";
+import AutoWaitSubStep from "./AutoWaitSubStep";
+import { speedLevel } from "../../commandPanel/dashboards/motor/utils/directionUtils";
+import { ClockHandIcon } from "../../commandPanel/dashboards/motor/components/ClockHandIcon";
+import { getLightOption } from "../../commandPanel/dashboards/hubLight/utils/lightColors";
+import { getDisplayColor } from "../../commandPanel/dashboards/colorSensor/utils/colorGroups";
+import { toConfigArray } from "../../../common/utils/actionSubtypes";
 
 // Debug logging toggle - set to false to reduce console noise
 const DEBUG_RUN_MENU = false;
 
 const FilledCircleStop = (props) => {
     return React.cloneElement(<CircleStop />, {
-        fill: "#EB3327",
-        stroke: "white",
+        style: {
+            fill: "var(--color-stop-sign)",
+            stroke: "var(--color-on-stop-sign)",
+        },
         ...props,
     });
 };
@@ -67,6 +82,14 @@ const COLOR_MAPPING = {
 };
 
 /**
+ * Step names that may break at a soft hyphen when the button is too narrow
+ * (dyslexia font). Only the visible name uses these; labels keep the word.
+ */
+const SOFT_BREAK_NAMES = {
+    Counterclockwise: "Counter\u00ADclockwise",
+};
+
+/**
  * Mapping from instruction type/subtype to display info
  * Provides the name and icon to show on completed step buttons
  */
@@ -75,6 +98,26 @@ const INSTRUCTION_DISPLAY = {
         motor: {
             name: "Speed",
             icon: <RotateCw className={styles.commandIcon} />,
+        },
+        cw: {
+            name: "Clockwise",
+            icon: <RotateCw className={styles.commandIcon} />,
+        },
+        ccw: {
+            name: "Counterclockwise",
+            icon: <RotateCcw className={styles.commandIcon} />,
+        },
+        motorStop: {
+            name: "Stop",
+            icon: <CircleStop className={styles.commandIcon} />,
+        },
+        position: {
+            name: "Position",
+            icon: <ClockHandIcon className={styles.commandIcon} />,
+        },
+        lights: {
+            name: "Lights",
+            icon: <Lightbulb className={styles.commandIcon} />,
         },
     },
     input: {
@@ -150,6 +193,10 @@ export const RunMenu = ({
         stepCount,
         setStepCount,
         MAX_STEPS,
+        simplifyColors,
+        endOfRun,
+        autoWait,
+        autoWaitDefault,
     } = useCustomization();
 
     // Get mission context
@@ -177,7 +224,12 @@ export const RunMenu = ({
                 return;
             }
 
-            const code = generatePythonCode(slotData, portStates);
+            const code = generatePythonCode(slotData, portStates, {
+                simplifyColors,
+                endOfRun,
+                autoWait,
+                autoWaitDefault,
+            });
 
             if (DEBUG_RUN_MENU) {
                 console.log(
@@ -230,6 +282,10 @@ export const RunMenu = ({
         isConnected,
         slotData,
         portStates,
+        simplifyColors,
+        endOfRun,
+        autoWait,
+        autoWaitDefault,
         ble,
         isMissionMode,
         currentMission,
@@ -520,7 +576,9 @@ export const RunMenu = ({
             configuration.color
         ) {
             const colorValue =
-                COLOR_MAPPING[configuration.color] || COLOR_MAPPING.unknown;
+                COLOR_MAPPING[
+                    getDisplayColor(configuration.color, simplifyColors)
+                ] || COLOR_MAPPING.unknown;
             return {
                 name: INSTRUCTION_DISPLAY[type][subtype].name,
                 icon: React.cloneElement(
@@ -575,6 +633,45 @@ export const RunMenu = ({
                     }),
                 };
             }
+        }
+
+        // Clockwise / Counterclockwise: the speed animal of the first motor,
+        // facing the way the Speed step shows that direction
+        if (type === "action" && (subtype === "cw" || subtype === "ccw")) {
+            const first = [...toConfigArray(configuration)].sort((a, b) =>
+                (a.port || "").localeCompare(b.port || ""),
+            )[0];
+            const level = first ? speedLevel(first.speed) : null;
+            const LevelIcon =
+                level === "slow" ? Snail : level === "medium" ? Turtle : Rabbit;
+            return {
+                name: INSTRUCTION_DISPLAY[type][subtype].name,
+                icon: (
+                    <LevelIcon
+                        className={
+                            subtype === "ccw"
+                                ? styles.commandIcon + " " + styles.flippedHorizontally
+                                : styles.commandIcon
+                        }
+                    />
+                ),
+            };
+        }
+
+        // Hub light: the bulb in the light's color, or crossed out when off
+        if (type === "action" && subtype === "lights") {
+            const option = getLightOption(configuration?.color);
+            return {
+                name: INSTRUCTION_DISPLAY[type][subtype].name,
+                icon: option.hex ? (
+                    <Lightbulb
+                        className={styles.commandIcon}
+                        fill={option.hex}
+                    />
+                ) : (
+                    <LightbulbOff className={styles.commandIcon} />
+                ),
+            };
         }
 
         // Try to get the display info from our mapping
@@ -801,6 +898,23 @@ export const RunMenu = ({
     };
 
     /**
+     * Change the auto-wait pause after one action step (Undo can take it back)
+     * @param {number} index - The action step
+     * @param {number|null} seconds - New pause length; 0 deletes the pause;
+     *   null goes back to the Settings default
+     */
+    const setPauseSeconds = (index, seconds) => {
+        const newSlotData = [...slotData];
+        const { autoWaitSeconds: _old, ...step } = newSlotData[index];
+        newSlotData[index] = seconds === null ? step : { ...step, autoWaitSeconds: seconds };
+        window.dispatchEvent(
+            new CustomEvent("updateSlotData", {
+                detail: { slotData: newSlotData },
+            }),
+        );
+    };
+
+    /**
      * Add a new step before the stop step
      */
     const handleAddStep = () => {
@@ -927,7 +1041,7 @@ export const RunMenu = ({
                     {icon && (
                         <span className={styles.iconContainer}>{icon}</span>
                     )}
-                    <span className={styles.stepName}>{name}</span>
+                    <span className={styles.stepName}>{SOFT_BREAK_NAMES[name] || name}</span>
 
                     {cornerBadge}
                 </button>
@@ -960,7 +1074,25 @@ export const RunMenu = ({
                 </div>
             );
 
-            return stepWrapper;
+            // Settings > Actions > auto-wait: the pause after this action,
+            // drawn as an indented WAIT row (not a step), or a faint
+            // "+ WAIT" when it was deleted from this step
+            const showPause =
+                autoWait &&
+                slot?.type === "action" &&
+                needsAutoWait(slot, slotData[i + 1]);
+            if (!showPause) return stepWrapper;
+            return (
+                <React.Fragment key={i}>
+                    {stepWrapper}
+                    <AutoWaitSubStep
+                        stepNumber={i + 1}
+                        seconds={autoWaitSeconds(slot, autoWaitDefault)}
+                        onChange={(seconds) => setPauseSeconds(i, seconds)}
+                        disabled={isRunning || isMissionMode}
+                    />
+                </React.Fragment>
+            );
         });
     };
 

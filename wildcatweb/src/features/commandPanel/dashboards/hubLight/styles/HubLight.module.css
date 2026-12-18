@@ -1,0 +1,260 @@
+/* HubLight.module.css - Hub light dashboard and step picture (#37) */
+
+.hubLightDash {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: var(--spacing-3);
+    box-sizing: border-box;
+    background-color: var(--panel-bg);
+    border-radius: var(--radius-md);
+}
+
+.dashLabel {
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.preview {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-2);
+    background-color: var(--color-gray-faint);
+    border-radius: var(--radius-md);
+}
+
+/* Without the text, the box fits the hub picture */
+.previewCompact {
+    align-self: center;
+}
+
+.previewText {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    font-size: var(--font-size-sm);
+    color: var(--panel-text);
+}
+
+.previewValue {
+    font-weight: var(--font-weight-medium);
+}
+
+/* Hub drawing */
+.hubBody {
+    flex: none;
+    width: calc(var(--font-size-base) * 3.5);
+    aspect-ratio: 46 / 60;
+    box-sizing: border-box;
+    border-radius: var(--radius-md);
+    border: var(--border-width-thin) solid var(--color-gray-medium);
+    background-color: var(--color-gray-subtle);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12% 0 10%;
+}
+
+.hubLarge {
+    width: calc(var(--font-size-3xl) * 2);
+}
+
+.matrix {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4%;
+    width: 60%;
+}
+
+.matrixDot {
+    aspect-ratio: 1 / 1;
+    border-radius: 1px;
+    background-color: var(--color-gray-bold);
+}
+
+.hubButton {
+    width: 40%;
+    aspect-ratio: 1 / 1;
+    box-sizing: border-box;
+    border-radius: 50%;
+    border: var(--border-width-thin) solid var(--color-text);
+}
+
+.hubButtonOff {
+    background-color: var(--color-background);
+    border-color: var(--color-gray-medium);
+}
+
+/* Color circles (match the color sensor dashboard) */
+.paletteLabel {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--panel-text);
+    text-align: center;
+    text-transform: uppercase;
+    margin-top: var(--spacing-2);
+}
+
+.colorCircles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-2);
+}
+
+.colorCircle {
+    width: calc(var(--font-size-xl) * 1.2);
+    height: calc(var(--font-size-xl) * 1.2);
+    padding: 0;
+    border-radius: 50%;
+    border: var(--border-width-thin) solid var(--panel-border);
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-selection);
+    transform: var(--button-scale-default);
+}
+
+.colorCircle:hover {
+    transform: var(--button-scale-hover);
+    box-shadow: var(--selection-glow);
+}
+
+.colorCircle:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
+}
+
+.colorCircle.selected {
+    border-color: var(--color-primary-high);
+    box-shadow: var(--selection-glow);
+    transform: var(--selection-scale);
+}
+
+.offCircle {
+    background-color: var(--color-background);
+}
+
+.offIcon {
+    width: 80%;
+    height: 80%;
+    stroke: var(--color-gray-bold);
+}
+
+.selectedIndicator {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(var(--font-size-xs) * 1.2);
+    height: calc(var(--font-size-xs) * 1.2);
+    box-sizing: border-box;
+    background-color: var(--color-text);
+    border-radius: 50%;
+    border: var(--border-width-thin) solid var(--panel-border);
+}
+
+/* Step panel */
+.blockVisualization {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2);
+}
+
+.blockLabel {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+    text-align: center;
+}
+
+:global(body.high-contrast) .matrixDot {
+    background-color: var(--color-text);
+}
+
+:global(body.high-contrast) .offIcon {
+    stroke: var(--color-text);
+}
+
+/* Micro-animations (Group H): once per tap, under 600 ms, never loop; off with
+   Reduce motion or Little animations. The rainbow is built from theme colors
+   and turned with hue-rotate. */
+.hubSweep,
+.hubFade {
+    display: none;
+}
+
+@keyframes hubSweep {
+    0% { transform: translateX(-100%); opacity: 0; filter: hue-rotate(0deg); }
+    20% { opacity: 0.85; }
+    80% { opacity: 0.85; }
+    100% { transform: translateX(100%); opacity: 0; filter: hue-rotate(180deg); }
+}
+
+@keyframes hubGlow {
+    0%, 45% { box-shadow: 0 0 0 0 var(--glow-color); filter: brightness(0.6); }
+    75% { box-shadow: 0 0 var(--spacing-2) var(--spacing-1) var(--glow-color); filter: brightness(1.15); }
+    100% { box-shadow: 0 0 0 0 var(--glow-color); filter: brightness(1); }
+}
+
+@keyframes hubFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubBody {
+        position: relative;
+        overflow: hidden;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubSweep {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: linear-gradient(
+            90deg,
+            transparent,
+            var(--color-error-main),
+            var(--color-warning-main),
+            var(--color-success-main),
+            var(--color-info-main),
+            var(--color-primary-main),
+            transparent
+        );
+        animation: hubSweep 360ms ease-in-out 1 forwards;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .playGlow {
+        animation: hubGlow 560ms ease-out 1;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubButton {
+        position: relative;
+    }
+
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .hubFade {
+        display: block;
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background-color: var(--fade-color);
+        pointer-events: none;
+        animation: hubFade 400ms ease-in 1 forwards;
+    }
+}

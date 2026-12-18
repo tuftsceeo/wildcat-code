@@ -1,0 +1,14 @@
+.tray {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.tray > * {
+    pointer-events: auto;
+}
+
+.identity {
+    position: absolute;
+    pointer-events: none;
+}

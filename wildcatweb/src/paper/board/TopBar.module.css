@@ -1,0 +1,86 @@
+.bar {
+    position: relative;
+    box-sizing: border-box;
+    height: var(--paper-chrome-height);
+    margin: 0 auto;
+    padding: 0 var(--spacing-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper-chrome-bg);
+}
+
+.right,
+.left {
+    display: flex;
+    align-items: center;
+}
+
+/* Redo: the Undo artwork mirrored */
+.redo .art {
+    transform: scaleX(-1);
+}
+
+.icon {
+    width: var(--paper-hit-target-min);
+    height: var(--paper-hit-target-min);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.icon:disabled {
+    opacity: var(--paper-inactive-opacity);
+    outline: var(--paper-inactive-outline) dashed var(--paper-chrome-icon);
+    outline-offset: calc(-1 * var(--spacing-1));
+    cursor: default;
+}
+
+.icon:focus-visible {
+    outline: var(--paper-stroke-landing) solid var(--paper-focus-ring);
+    box-shadow: inset 0 0 0 calc(var(--paper-stroke-landing) / 2) var(--paper-focus-gap);
+}
+
+.art {
+    display: block;
+    flex: none;
+}
+
+.art > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The app-wide high-contrast rule styles every button; the artwork carries its own contrast */
+:global(body.high-contrast) .icon {
+    border: none;
+    background: transparent;
+}
+
+/* Bluetooth states (handoff 6.12): off = glyph at .5; connected = full opacity + dot */
+.bluetooth {
+    position: relative;
+}
+
+.off .art {
+    opacity: var(--paper-bluetooth-off-opacity);
+}
+
+.dot {
+    position: absolute;
+    /* Glyph's bottom-right (x + 16, y + 29), centred in the hit area */
+    left: calc(50% - 9.8px + 16px - 5.5px);
+    top: calc(50% - 20px + 29px - 5.5px);
+    box-sizing: border-box;
+    width: var(--paper-bluetooth-dot);
+    height: var(--paper-bluetooth-dot);
+    border-radius: 50%;
+    background: var(--paper-go-green);
+    border: var(--paper-stroke-button) solid var(--paper-chrome-icon);
+}

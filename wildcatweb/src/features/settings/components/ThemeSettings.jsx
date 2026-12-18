@@ -8,6 +8,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useCustomization } from "../../../context/CustomizationContext";
 import styles from "../styles/ThemeSettings.module.css";
+import rowStyles from "../styles/ActionSettings.module.css";
+import { SwitchRow } from "./SenseSettings";
 import { Blocks, Flower, Sparkles } from "lucide-react";
 
 const STORAGE_KEY = "wildcat-custom-colors";
@@ -230,9 +232,10 @@ const ThemeSettings = () => {
 
     // Define border thickness options
     const borderThicknesses = [
-        { id: "thin", name: "Thin", value: 0.5 },
-        { id: "medium", name: "Medium", value: 2 },
-        { id: "thick", name: "Thick", value: 4 },
+        // Each value has a rule in themes/tokens.css (body[data-border-thickness])
+        { id: "thin", name: "Thin", value: 2 },
+        { id: "medium", name: "Medium", value: 4 },
+        { id: "thick", name: "Thick", value: 6 },
         { id: "extra", name: "Extra Thick", value: 8 },
     ];
 
@@ -320,21 +323,33 @@ const ThemeSettings = () => {
                 })}
             </div>
 
-            {/* High Contrast Toggle */}
-            <div className={styles.section}>
-                <h3 className={styles.sectionTitle}>Accessibility</h3>
-                <div className={styles.setting}>
-                    <label className={styles.label}>
-                        <input
-                            type="checkbox"
-                            checked={highContrast}
-                            onChange={(e) => setHighContrast(e.target.checked)}
-                            className={styles.checkbox}
+            {/* High contrast and reading support, side by side */}
+            <div className={styles.columns}>
+                <section className={styles.section}>
+                    <h3 className={styles.sectionTitle}>Accessibility</h3>
+                    <div className={rowStyles.optionList}>
+                        <SwitchRow
+                            id="high-contrast"
+                            name="High contrast mode"
+                            hint="Increases contrast and uses thicker borders for better visibility."
+                            isOn={highContrast}
+                            onToggle={() => setHighContrast(!highContrast)}
                         />
-                        High Contrast Mode
-                    </label>
-                    <p className={styles.description}>Increases contrast and uses thicker borders for better visibility</p>
-                </div>
+                    </div>
+                </section>
+
+                <section className={styles.section}>
+                    <h3 className={styles.sectionTitle}>Reading Support</h3>
+                    <div className={rowStyles.optionList}>
+                        <SwitchRow
+                            id="dyslexia-font"
+                            name="OpenDyslexic font"
+                            hint={useDyslexiaFont ? "Designed to make reading easier." : "Standard font."}
+                            isOn={useDyslexiaFont}
+                            onToggle={() => setUseDyslexiaFont(!useDyslexiaFont)}
+                        />
+                    </div>
+                </section>
             </div>
 
             {/* Custom Color Controls - Only shown in high contrast mode */}
@@ -392,7 +407,7 @@ const ThemeSettings = () => {
             )}
 
             {/* Border Thickness Control */}
-            <div className={styles.section}>
+            <div className={styles.wideSection}>
                 <h3 className={styles.sectionTitle}>Border Thickness</h3>
                 <div className={styles.borderThicknessContainer}>
                     {borderThicknesses.map((option) => (
@@ -412,24 +427,6 @@ const ThemeSettings = () => {
                 </div>
             </div>
 
-            {/* Font options */}
-            <div className={styles.fontOptions}>
-                <h3 className={styles.fontOptionsHeader}>Reading Support</h3>
-
-                <div className={styles.fontToggle}>
-                    <span className={styles.toggleLabel}>OpenDyslexic font</span>
-                    <button
-                        className={`${styles.toggleSwitch} ${useDyslexiaFont ? styles.toggleSwitchActive : ""}`}
-                        onClick={() => setUseDyslexiaFont(!useDyslexiaFont)}
-                        role="switch"
-                        aria-checked={useDyslexiaFont}
-                    >
-                        <span className={`${styles.toggleHandle} ${useDyslexiaFont ? styles.toggleHandleActive : ""}`} />
-                    </button>
-                </div>
-
-                <p className={styles.fontDescription}>{useDyslexiaFont ? "Designed to make reading easier" : "Standard font"}</p>
-            </div>
         </div>
     );
 };

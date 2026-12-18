@@ -1,31 +1,22 @@
 /* VoiceSettings.module.css - Refactored with design token system */
 
 .container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
+    composes: page from "./SettingsLayout.module.css";
     animation: fadeIn 0.3s ease;
-    width: 100%;
-    max-width: 760px;
-    margin: 0 auto;
+}
+
+/* Volume and Sounds side by side */
+.columns {
+    composes: twoColumns from "./SettingsLayout.module.css";
 }
 
 .title {
-    font-size: var(--font-size-xl);
-    color: var(--color-text);
-    text-align: center;
-    margin-bottom: var(--spacing-8);
-    font-weight: var(--font-weight-bold);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wider);
+    composes: pageTitle from "./SettingsLayout.module.css";
+    margin-bottom: var(--spacing-2);
 }
 
 .sectionTitle {
-    font-size: var(--font-size-lg);
-    color: var(--color-text);
-    margin-bottom: var(--spacing-4);
-    font-weight: var(--font-weight-medium);
-    width: 100%;
+    composes: sectionTitle from "./SettingsLayout.module.css";
 }
 
 /* Preview section */
@@ -107,20 +98,23 @@
 /* Voice selection cards */
 .voiceOptions {
     width: 100%;
-    margin-bottom: var(--spacing-8);
+    margin-bottom: var(--spacing-2);
 }
 
+/* All the voices in one row (they wrap when there is no room) */
 .voiceCards {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: var(--spacing-3);
     width: 100%;
 }
 
 .voiceCard {
     display: flex;
     align-items: center;
-    padding: var(--spacing-4);
+    padding: var(--spacing-3);
+    box-sizing: border-box;
+    font-family: var(--font-family-active);
     background-color: var(--button-default-bg);
     border: var(--border-width-standard) solid var(--button-default-border);
     border-radius: var(--radius-md);
@@ -169,24 +163,24 @@
 
 .voiceName {
     font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
     color: var(--panel-text);
     margin-bottom: var(--spacing-1);
 }
 
 .voiceDescription {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--panel-text);
 }
 
 /* Volume control */
 .volumeControl {
-    width: 100%;
-    padding: var(--spacing-4) var(--spacing-6);
-    border-radius: var(--radius-md);
-    border: var(--border-width-standard) solid var(--panel-border);
+    min-width: 0;
 }
 
 .volumeSlider {
+    composes: card from "./SettingsLayout.module.css";
+    flex-direction: row;
     display: flex;
     align-items: center;
     gap: var(--spacing-3);
@@ -258,12 +252,24 @@ body[data-theme="pastel"] .voiceCard {
 body[data-theme="clean"] .voiceCard:hover:not(.selectedVoice),
 body[data-theme="pastel"] .voiceCard:hover:not(.selectedVoice) {
     border-color: var(--color-primary-main);
-    background-color: rgba(0, 0, 0, 0.05);
+    background-color: var(--panel-bg);
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .voiceCards {
-        grid-template-columns: 1fr;
-    }
+/* Read aloud: go back to the automatic setting */
+.autoButton {
+    margin-top: var(--spacing-1);
+    align-self: flex-start;
+    background: none;
+    border: var(--border-width-thin) solid var(--panel-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-xs);
+    padding: calc(var(--spacing-1) / 2) var(--spacing-2);
+    cursor: pointer;
+}
+
+.autoButton:focus-visible {
+    outline: var(--border-width-standard) solid var(--panel-border);
+    outline-offset: 2px;
 }

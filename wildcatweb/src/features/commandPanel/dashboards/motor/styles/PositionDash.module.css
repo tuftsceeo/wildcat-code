@@ -1,0 +1,239 @@
+/* PositionDash.module.css - Motor position step (#38): dashboard dial and
+   the same dial drawn in the middle panel. Colors come from theme tokens. */
+
+/* Dial size follows the screen-size scale factor each breakpoint sets
+   (132 px at 1280 x 800) */
+.positionGrid {
+    --dial-size: calc(146px * var(--scale-factor, 1));
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(var(--dial-size) + var(--spacing-8)), 1fr));
+    gap: var(--spacing-2);
+    max-width: calc(420px * var(--scale-factor, 1));
+}
+
+/* Labels stay on one line */
+.positionRow [class*="portLabel"],
+.status {
+    white-space: nowrap;
+}
+
+.positionRow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* The dial a student turns */
+.dial {
+    width: var(--dial-size);
+    height: var(--dial-size);
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+}
+
+.dial:active {
+    cursor: grabbing;
+}
+
+/* Keyboard focus: no ring around the motor (the board has none); the
+   track and tick marks brighten instead */
+.dial:focus {
+    outline: none;
+}
+
+.dial:focus-visible .track {
+    stroke: var(--color-gray-subtle);
+}
+
+.dial:focus-visible .tick {
+    stroke: var(--color-text);
+}
+
+.dialDisabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.status {
+    margin-top: var(--spacing-1);
+    color: var(--color-gray-bold);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+}
+
+.statusCw {
+    color: var(--color-motor-clockwise);
+}
+
+.statusCcw {
+    color: var(--color-motor-countercw);
+}
+
+/* Dial picture. Tone sets the arc and face color. */
+.dialSvg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    --dial-tone: var(--color-gray-medium);
+    --dial-face: var(--color-gray-medium);
+}
+
+.toneCw {
+    --dial-tone: var(--color-motor-clockwise);
+    --dial-face: var(--color-motor-clockwise);
+}
+
+.toneCcw {
+    --dial-tone: var(--color-motor-countercw);
+    --dial-face: var(--color-motor-clockwise);
+}
+
+.tick {
+    stroke: var(--color-gray-medium);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.track {
+    fill: none;
+    stroke: var(--color-gray-faint);
+    stroke-width: 6;
+}
+
+/* High contrast turns the track full white. Keep it thin so the colored arc,
+   the part that shows the chosen turn, stays the strongest mark. */
+:global(body.high-contrast) .track {
+    stroke-width: 2;
+}
+
+.arc {
+    fill: none;
+    stroke: var(--dial-tone);
+    stroke-width: 6;
+    stroke-linecap: round;
+}
+
+.face {
+    transform-box: view-box;
+    transform-origin: 66px 66px;
+    transition: transform var(--transition-standard);
+}
+
+.faceBack {
+    fill: var(--color-background);
+}
+
+.faceRing {
+    fill: none;
+    stroke: var(--dial-face);
+    stroke-width: 2.4;
+}
+
+.faceSpot {
+    fill: var(--dial-face);
+}
+
+.zeroMarker {
+    fill: var(--color-text);
+    stroke: var(--color-background);
+    stroke-width: 2;
+}
+
+/* A short wiggle shows the dial can be turned */
+@keyframes dialWiggle {
+    0%,
+    100% {
+        transform: rotate(0deg);
+    }
+    20% {
+        transform: rotate(14deg);
+    }
+    45% {
+        transform: rotate(-10deg);
+    }
+    70% {
+        transform: rotate(5deg);
+    }
+}
+
+.wiggle {
+    transform-box: view-box;
+    transform-origin: 66px 66px;
+    animation: dialWiggle 0.9s ease-in-out 0.6s 2;
+}
+
+:global(body[data-reduce-motion="true"]) .wiggle,
+:global(body[data-reduce-motion="true"]) .face {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wiggle,
+    .face {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Middle panel: one dial per motor */
+.blockContainer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--spacing-3);
+}
+
+.blockMotor {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+}
+
+.blockDial {
+    width: calc(106px * var(--scale-factor, 1));
+    height: calc(106px * var(--scale-factor, 1));
+}
+
+.blockLabel {
+    color: var(--color-text);
+    font-family: var(--font-family-active);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+    text-align: center;
+}
+
+/* The angle (Settings > Actions > Motor Position): "¼" or "+90°", with a
+   clock hand pointing where the motor stops */
+.angle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15em;
+    vertical-align: middle;
+}
+
+/* Fraction glyphs are small in most fonts, so they're drawn larger */
+.fraction {
+    font-size: 2em;
+    line-height: 1;
+}
+
+.angleHand {
+    width: 1.4em;
+    height: 1.4em;
+}
+
+/* Micro-animation (Group H): a tap swings the face to the angle with a slight
+   overshoot (under 600 ms). Off with Reduce motion or Little animations,
+   which leave the plain turn above. */
+@media (prefers-reduced-motion: no-preference) {
+    :global(body:not([data-reduce-motion="true"]):not([data-little-animations="false"])) .faceSwing {
+        transition: transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+}

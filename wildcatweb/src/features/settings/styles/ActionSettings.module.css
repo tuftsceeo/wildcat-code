@@ -1,0 +1,297 @@
+/* Actions settings tab (#36, #37, #38). Theme variables only. */
+
+.container {
+    composes: page from "./SettingsLayout.module.css";
+    animation: fadeIn 0.3s ease;
+}
+
+.title {
+    composes: pageTitle from "./SettingsLayout.module.css";
+}
+
+.subtitle {
+    composes: pageSubtitle from "./SettingsLayout.module.css";
+}
+
+/* Step cards: switch + that step's options, in the shared grid */
+.optionList {
+    composes: cardGrid from "./SettingsLayout.module.css";
+}
+
+.option {
+    composes: card from "./SettingsLayout.module.css";
+    transition: all var(--transition-normal);
+}
+
+.option:hover {
+    border-color: var(--button-default-border);
+}
+
+.optionLabel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-3);
+    cursor: pointer;
+}
+
+.locked .optionLabel {
+    cursor: not-allowed;
+}
+
+.optionName {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+}
+
+.optionHint,
+.lockReason {
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-bold);
+    font-family: var(--font-family-active);
+    line-height: var(--line-height-relaxed);
+}
+
+.lockReason {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+}
+
+/* Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 48px;
+    height: 24px;
+}
+
+.switchInput {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: inherit;
+}
+
+.switchSlider {
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-gray-medium);
+    border-radius: 24px;
+    transition: all var(--transition-normal);
+    pointer-events: none;
+}
+
+.switchSlider::before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--color-background);
+    border-radius: 50%;
+    transition: all var(--transition-normal);
+}
+
+.switchInput:checked + .switchSlider {
+    background-color: var(--color-secondary-main);
+}
+
+.switchInput:checked + .switchSlider::before {
+    transform: translateX(24px);
+}
+
+.switchInput:focus-visible + .switchSlider {
+    outline: var(--border-width-standard) solid var(--button-default-border);
+    outline-offset: 2px;
+}
+
+.locked .switchSlider {
+    opacity: 0.5;
+}
+
+/* High contrast */
+body.high-contrast .switchSlider {
+    border: var(--border-width-thin) solid var(--color-text);
+}
+
+body.high-contrast .switchInput:checked + .switchSlider {
+    background-color: var(--color-text);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+body[data-reduce-motion="true"] .container {
+    animation: none;
+}
+
+/* Sub-options under a switch (e.g. Motor Position display) */
+.subOptions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-2);
+    padding: var(--spacing-3) 0 0 var(--spacing-3);
+    border-top: var(--border-width-thin) solid var(--color-gray-faint);
+    border-left: var(--border-width-standard) solid var(--color-gray-faint);
+}
+
+/* Inside a card (Reading tab): the card frames them instead */
+.subOptionsPlain {
+    margin-top: 0;
+    padding: 0;
+    border: none;
+}
+
+.subOption {
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.subLegend {
+    padding: 0;
+    margin-bottom: var(--spacing-1);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--panel-text);
+    font-family: var(--font-family-active);
+}
+
+.subSwitchRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-3);
+    cursor: pointer;
+}
+
+.subSwitchRow .subLegend {
+    margin-bottom: 0;
+}
+
+.switchSmall {
+    width: 40px;
+    height: 20px;
+}
+
+.switchSmall .switchSlider::before {
+    height: 14px;
+    width: 14px;
+}
+
+.switchSmall .switchInput:checked + .switchSlider::before {
+    transform: translateX(20px);
+}
+
+/* Choice tiles: real radios, drawn as separate tiles. Label on line 1,
+   sample on line 2 at one size; a choice without a sample keeps an empty
+   second line so all tiles in a group are the same height. */
+.segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+}
+
+.segment {
+    position: relative;
+    flex: 1 0 auto;
+    min-width: 6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--spacing-1);
+    padding: var(--spacing-2) var(--spacing-3);
+    border: var(--border-width-thin) solid var(--button-default-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-family: var(--font-family-active);
+    color: var(--panel-text);
+    background-color: var(--color-transparent);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.segmentLabel {
+    line-height: var(--line-height-tight);
+}
+
+.segmentInput {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Selected: a heavy outline in the selected color, text stays the theme's
+   text color (a filled tile failed contrast in Pastel and High contrast).
+   The inset shadow thickens the border without changing the tile's size.
+   secondary-high keeps the outline at 3:1 or better in every theme. */
+.segmentSelected {
+    border-color: var(--color-secondary-high);
+    box-shadow: inset 0 0 0 var(--border-width-standard) var(--color-secondary-high);
+    background-color: var(--button-selected-bg);
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
+}
+
+.segment:has(.segmentInput:focus-visible) {
+    outline: var(--border-width-standard) solid var(--button-default-border);
+    outline-offset: 2px;
+}
+
+.segmentSample {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-1);
+    min-height: calc(var(--font-size-base) * 1.2);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-tight);
+}
+
+/* A choice without a sample keeps an empty second line, so tiles match.
+   A group where no choice has a sample (e.g. Undo) stays one line tall. */
+.segmented:not(:has(.segmentSample:not(:empty))) .segmentSample {
+    display: none;
+}
+
+:global(body.high-contrast) .segmentSelected {
+    border-color: var(--color-text);
+    box-shadow: inset 0 0 0 var(--border-width-thick) var(--color-text);
+}
+
+/* A second group of switches on the same tab (e.g. Pacing on the Actions tab) */
+.sectionTitle {
+    composes: sectionTitle from "./SettingsLayout.module.css";
+}
+
+/* Same dot size as the Wait dashboard (.timeDot) */
+.sampleDots {
+    display: inline-flex;
+    gap: var(--spacing-1);
+    align-items: center;
+}
+
+.sampleDots span {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+    border-radius: 50%;
+    background-color: currentColor;
+}

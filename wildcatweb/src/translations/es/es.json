@@ -55,9 +55,12 @@
         "yellow": "amarillo",
         "white": "blanco",
         "black": "negro",
-        "pink": "pink",
+        "pink": "rosa",
         "orange": "naranja",
-        "azure": "azur"
+        "lightblue": "azul claro",
+        "azure": "azul claro",
+        "purple": "morado",
+        "teal": "turquesa"
     },
 
     "complexity": {
@@ -65,11 +68,18 @@
             "templates": {
                 "motor_action": "{port} {direction} {speed}",
                 "motor_stop": "{port} se detiene",
+                "motor_position": "{port} posición {mark}",
+                "motor_position_fraction": "{port} posición {fraction} {direction}",
+                "motor_position_zero": "{port} posición 0",
+                "motor_position_hidden": "{port} posición",
                 "wait_action": "Esperar {seconds}",
                 "button_action": "{port} esperar {condition}",
                 "color_action": "{port} esperar {color}",
+                "color_none": "{port} esperar nada",
                 "default_message": "Seleccionar acción o sensor",
-                "stop_message": "Detener programa"
+                "stop_message": "Detener programa",
+                "light_action": "Luz de color {color}",
+                "light_off": "Luz apagada"
             }
         },
 
@@ -77,11 +87,18 @@
             "templates": {
                 "motor_action": "{port} gira {direction} {speed}",
                 "motor_stop": "{port} se detiene",
+                "motor_position": "{port} gira a {mark}",
+                "motor_position_fraction": "{port} gira a {fraction} {direction}",
+                "motor_position_zero": "{port} gira a 0",
+                "motor_position_hidden": "{port} gira a su lugar",
                 "wait_action": "Esperar {seconds} segundos",
                 "button_action": "{port} esperar {condition}",
                 "color_action": "{port} esperar por {color}",
+                "color_none": "{port} esperar a no ver nada",
                 "default_message": "Seleccionar acción o sensor",
-                "stop_message": "Programa detenido"
+                "stop_message": "Programa detenido",
+                "light_action": "Luz del hub de color {color}",
+                "light_off": "Luz del hub apagada"
             }
         },
 
@@ -89,11 +106,18 @@
             "templates": {
                 "motor_action": "{port} gira {direction} a velocidad {speed}.",
                 "motor_stop": "{port} se detiene.",
+                "motor_position": "{port} gira a la marca {mark}.",
+                "motor_position_fraction": "{port} gira a {fraction} de vuelta {direction}.",
+                "motor_position_zero": "{port} gira a su marca 0.",
+                "motor_position_hidden": "{port} gira al lugar elegido.",
                 "wait_action": "El robot espera {seconds} segundos.",
                 "button_action": "Esperar hasta que {port} esté {condition}.",
-                "color_action": "Esperar hasta que {port} detecte {color}.",
+                "color_action": "Esperar hasta que {port} vea {color}.",
+                "color_none": "Esperar hasta que {port} no vea nada.",
                 "default_message": "Seleccionar una acción o sensor",
-                "stop_message": "El programa se ha detenido."
+                "stop_message": "El programa se ha detenido.",
+                "light_action": "La luz del hub se pone de color {color}.",
+                "light_off": "La luz del hub se apaga."
             }
         },
 
@@ -101,11 +125,18 @@
             "templates": {
                 "motor_action": "{port} rota {direction} a velocidad {speed}.",
                 "motor_stop": "{port} se detiene.",
+                "motor_position": "{port} rota hasta la marca {mark}.",
+                "motor_position_fraction": "{port} rota hasta {fraction} de vuelta {direction} desde su marca 0.",
+                "motor_position_zero": "{port} rota hasta su marca 0.",
+                "motor_position_hidden": "{port} rota hasta la posición elegida.",
                 "wait_action": "El robot espera {seconds} segundos.",
                 "button_action": "El robot espera hasta que {port} esté {condition}.",
-                "color_action": "El robot espera hasta que {port} detecte {color}.",
+                "color_action": "El robot espera hasta que {port} vea {color}.",
+                "color_none": "El robot espera hasta que {port} no vea nada.",
                 "default_message": "Seleccionar una acción o sensor",
-                "stop_message": "El programa se ha detenido."
+                "stop_message": "El programa se ha detenido.",
+                "light_action": "El robot pone la luz del hub de color {color}.",
+                "light_off": "El robot apaga la luz del hub."
             }
         },
 
@@ -113,11 +144,18 @@
             "templates": {
                 "motor_action": "{port} rota {direction} a velocidad {speed}.",
                 "motor_stop": "{port} se detiene.",
+                "motor_position": "{port} rota hasta la posición {mark}, medida desde su marca 0.",
+                "motor_position_fraction": "{port} rota hasta {fraction} de vuelta {direction}, medido desde su marca 0.",
+                "motor_position_zero": "{port} rota hasta su marca 0.",
+                "motor_position_hidden": "{port} rota hasta la posición elegida, medida desde su marca 0.",
                 "wait_action": "El robot espera {seconds} segundos.",
                 "button_action": "El robot pausa la ejecución hasta que el botón en {port} esté {condition}.",
                 "color_action": "El robot pausa la ejecución hasta que el sensor de color en {port} detecte {color}.",
+                "color_none": "El robot pausa la ejecución hasta que el sensor de color en {port} no detecte ningún color.",
                 "default_message": "Seleccionar una acción o sensor",
-                "stop_message": "El programa se ha detenido."
+                "stop_message": "El programa se ha detenido.",
+                "light_action": "El robot pone la luz del botón del hub de color {color}.",
+                "light_off": "El robot apaga la luz del botón del hub."
             }
         }
     }
