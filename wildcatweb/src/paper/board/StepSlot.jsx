@@ -8,10 +8,16 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { G, slotRect } from "./layout";
 import { box, CardLayer, GlyphLayer, labelFor, EmptySpot, SPOT_X, SPOT_Y } from "./Tile";
 import { hasValueSpot, isIncomplete } from "../model";
+import { runPhaseFor, RUN_TAG, RUN_SPOKEN } from "../run/runPhase";
 import styles from "./StepSlot.module.css";
 
 const RIGHT_X = SPOT_X;
 const RIGHT_Y = SPOT_Y;
+
+/** Run-state outline (option A): gap outside the slot, clear of the 1.03 running lift */
+const RUN_OUTSET = 12;
+/** Run-state tag: how far its top sits above the slot */
+const RUN_TAG_DY = 32;
 
 const SENSOR_ID = {
     color: { value: "colorSensor", w: 85.52, h: 85.52 },
@@ -205,6 +211,8 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
     }
     const spotClass = [styles.incomplete, nudge > 0 && (nudge % 2 ? styles.nudgeA : styles.nudgeB)].filter(Boolean).join(" ");
     const r = slotRect(index);
+    // Run state (option A): solid outline, filled number and tag on the running step
+    const phase = running ? runPhaseFor(step) : null;
     const cls = [styles.slot, step ? styles.filled : styles.empty, step && !running && "a-edgelift", running && "lifted", running && styles.running, done && styles.done, dragging && !valueOnly && styles.dragging, pressed > 0 && !sensorArrived && (pressed % 2 ? styles.pressA : styles.pressB)]
         .filter(Boolean)
         .join(" ");
@@ -215,7 +223,13 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                 style={box(G.STEP_X + G.NUMBER_DX, r.y, G.NUMBER_W, G.WIDE_H)}
                 aria-hidden="true"
             >
-                {index + 1}
+                {phase ? (
+                    <span className={styles.numberBadge} data-phase={phase}>
+                        {index + 1}
+                    </span>
+                ) : (
+                    index + 1
+                )}
             </div>
             <div
                 ref={slotRef}
@@ -227,7 +241,8 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                 data-incomplete={isIncomplete(step) ? "true" : undefined}
                 role="group"
                 tabIndex={0}
-                aria-label={`Step ${index + 1}: ${describe(step)}`}
+                aria-label={`Step ${index + 1}: ${describe(step)}${phase ? `, ${RUN_SPOKEN[phase]}` : ""}`}
+                aria-current={phase ? "step" : undefined}
             >
                 {step && (!dragging || valueOnly) && (
                     <>
@@ -257,6 +272,21 @@ const StepSlot = ({ index, step, level, running, done, renderTimerValue, draggin
                     </>
                 )}
             </div>
+            {phase && (
+                <>
+                    <div
+                        className={styles.runOutline}
+                        data-phase={phase}
+                        style={box(r.x - RUN_OUTSET, r.y - RUN_OUTSET, r.w + 2 * RUN_OUTSET, r.h + 2 * RUN_OUTSET)}
+                        aria-hidden="true"
+                    />
+                    <div className={styles.runTagRow} style={box(r.x, r.y - RUN_TAG_DY, r.w + RUN_OUTSET, RUN_TAG_DY)} aria-hidden="true">
+                        <span className={styles.runTag} data-phase={phase}>
+                            {RUN_TAG[phase]}
+                        </span>
+                    </div>
+                </>
+            )}
         </>
     );
 };

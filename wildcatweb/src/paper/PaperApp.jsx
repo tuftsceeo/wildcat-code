@@ -14,6 +14,7 @@ import {
 } from "../features/bluetooth/context/BLEContext";
 import BluetoothUI from "../features/bluetooth/components/BluetoothUI";
 import usePaperRun from "./run/usePaperRun";
+import { runPhaseFor } from "./run/runPhase";
 import TimerStepper from "./stepper/TimerStepper";
 import { CustomizationProvider, useCustomization } from "../context/CustomizationContext";
 import CustomizationPage from "../features/settings/components/CustomizationPage";
@@ -48,15 +49,27 @@ const PaperRun = ({ steps, simplifyColors, children }) => {
         usePaperRun({ simplifyColors });
     const bluetoothRef = useRef(null);
 
-    // Polite announcement of each newly finished step
+    // Polite announcement of each newly finished step, and of a sensor step
+    // that is now the child's turn (run-state option A)
     const [announcement, setAnnouncement] = useState("");
     const announced = useRef([]);
+    const turnAnnounced = useRef(null);
     useEffect(() => {
         const done = completedStepIndexes || [];
         const fresh = done.filter((i) => !announced.current.includes(i));
         announced.current = done.slice();
-        if (fresh.length) setAnnouncement(`Step ${fresh[fresh.length - 1] + 1} done`);
-    }, [completedStepIndexes]);
+        const parts = [];
+        if (fresh.length) parts.push(`Step ${fresh[fresh.length - 1] + 1} done`);
+        const waiting =
+            activeStepIndex !== null &&
+            activeStepIndex !== undefined &&
+            runPhaseFor((steps || [])[activeStepIndex]) === "waiting";
+        if (waiting && turnAnnounced.current !== activeStepIndex) {
+            parts.push(`Step ${activeStepIndex + 1}: your turn`);
+        }
+        turnAnnounced.current = waiting ? activeStepIndex : null;
+        if (parts.length) setAnnouncement(parts.join(". "));
+    }, [completedStepIndexes, activeStepIndex, steps]);
     // Program end: "Program finished", or "Stopped" after Stop
     const stoppedByUser = useRef(false);
     const wasRunning = useRef(false);

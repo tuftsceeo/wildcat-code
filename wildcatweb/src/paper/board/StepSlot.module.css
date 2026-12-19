@@ -26,6 +26,61 @@
     transition: transform var(--paper-dur-short) var(--paper-ease-out);
 }
 
+/* Run state (option A): solid outline around the running step, green while it
+   plays, amber while it waits for the child; static, so Still needs nothing more */
+.runOutline {
+    position: absolute;
+    box-sizing: border-box;
+    border: var(--paper-stroke-run) solid var(--paper-run-play);
+    border-radius: 24px;
+    pointer-events: none;
+}
+
+.runOutline[data-phase="waiting"] {
+    border-color: var(--paper-run-wait);
+}
+
+.runTagRow {
+    position: absolute;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    pointer-events: none;
+}
+
+.runTag {
+    padding: 2px 14px;
+    border-radius: 24px;
+    background: var(--paper-run-play);
+    color: rgb(255, 255, 255);
+    font-family: var(--paper-font-mono);
+    font-weight: 700;
+    font-size: var(--paper-font-run-tag);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.runTag[data-phase="waiting"] {
+    background: var(--paper-run-wait);
+}
+
+/* Filled step number while the step runs */
+.numberBadge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--paper-run-play);
+    color: rgb(255, 255, 255);
+}
+
+.numberBadge[data-phase="waiting"] {
+    background: var(--paper-run-wait);
+}
+
 .part {
     position: absolute;
 }

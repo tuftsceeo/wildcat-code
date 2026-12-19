@@ -1997,6 +1997,9 @@ body[data-theme="paper"] {
     --paper-go-green: rgb(75, 164, 80);
     --paper-go-panel: rgb(201, 229, 198);
     --paper-stop-red: rgb(233, 54, 40);
+    /* Run state on the board (option A): white text on either is 5:1 or more */
+    --paper-run-play: rgb(46, 125, 50);
+    --paper-run-wait: rgb(180, 83, 9);
     --paper-text-body: var(--color-text);
     --paper-text-muted: rgb(89, 89, 89);
     --paper-scrim: rgba(0, 0, 0, 0.35);
@@ -2012,6 +2015,7 @@ body[data-theme="paper"] {
     --paper-font-board-header: 26px;
     --paper-font-board-header-tracking: 0.18em;
     --paper-font-board-number: 32px;
+    --paper-font-run-tag: 21px;
     --paper-font-board-value: 44px;
     --paper-font-board-value-stepper: 44px;
     --paper-font-ui-title: 20px;
@@ -2035,6 +2039,7 @@ body[data-theme="paper"] {
     --paper-chrome-height: 56px;
     --paper-stroke-landing: 4px;
     --paper-stroke-dialog: 0px;
+    --paper-stroke-run: 7px;
     --paper-focus-gap: rgb(255, 255, 255);
     --paper-inactive-opacity: 0.4;
     --paper-inactive-outline: 0px;
